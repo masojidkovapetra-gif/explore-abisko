@@ -568,6 +568,37 @@ export function TodayTab({
         </div>
       </section>
 
+      {/* Nature, Lake Torneträsk & Sámi Culture Entry */}
+      <button
+        type="button"
+        id="today-nature-card"
+        onClick={() => onOpenDoCategory("nature", false)}
+        className="surface-card flex w-full items-center justify-between gap-3 p-4 text-left transition-transform active:scale-[0.99]"
+      >
+        <div className="flex min-w-0 items-center gap-3">
+          <img
+            src="./images/nature-canyon.jpg"
+            alt="Abisko Canyon turquoise water"
+            className="night-media-filter h-12 w-12 shrink-0 rounded-xl object-cover"
+          />
+          <div className="min-w-0">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[var(--season-primary)]">
+              Field Guide
+            </p>
+            <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
+              Nature, Lake &amp; Sámi Culture
+            </p>
+            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+              Animals, mountains, flowers, Torneträsk &amp; Sápmi
+            </p>
+          </div>
+        </div>
+        <ChevronRight
+          strokeWidth={1.75}
+          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+        />
+      </button>
+
       {/* Saved Places (if any) */}
       {savedLookup.length > 0 && (
         <section id="saved-places-section" className="surface-card p-4">

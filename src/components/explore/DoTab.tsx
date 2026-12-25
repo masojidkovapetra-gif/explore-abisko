@@ -2,25 +2,23 @@ import { useState } from "react";
 import {
   AlertTriangle,
   Bookmark,
-  CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   Compass,
   ExternalLink,
   Footprints,
   Map,
   MapPin,
-  ShieldAlert,
   Snowflake,
   Trees,
-  XCircle,
 } from "lucide-react";
 import type { DoCategory, SeasonId } from "@/lib/types";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "@/data/skiAndActivities";
-import { PARK_RULES, WILDLIFE } from "@/data/natureAndPlan";
 import { getSeasonProfile } from "@/lib/seasons";
 import { ExploreValleyMap } from "@/components/map/ExploreValleyMap";
+import { NatureSection } from "./NatureSection";
 
 interface DoTabProps {
   activeCategory: DoCategory;
@@ -37,7 +35,7 @@ const CATEGORIES: { id: DoCategory; label: string }[] = [
   { id: "hikes", label: "Hikes & Lakes" },
   { id: "ski", label: "Ski & Snow" },
   { id: "activities", label: "Activities" },
-  { id: "nature", label: "Nature & Rules" },
+  { id: "nature", label: "Nature & Sámi" },
 ];
 
 export function DoTab({
@@ -537,94 +535,50 @@ export function DoTab({
         </section>
       )}
 
-      {/* NATURE, WILDLIFE & NATIONAL PARK RULES */}
-      {showNature && (
-        <section className="space-y-3">
-          <div className="flex items-center gap-2 px-1">
-            <Trees className="h-4 w-4 text-[var(--accent-go)]" />
-            <h2 className="text-xs font-bold uppercase tracking-[0.11em] text-[var(--text-muted)]">
-              Abisko National Park &amp; Wildlife
-            </h2>
-          </div>
-
-          {/* Strict Park Rules */}
-          <div className="surface-card p-4">
-            <div className="flex items-start gap-2.5">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-stop)]" />
-              <div>
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                  National Park Rules (Stricter than Allemansrätten)
-                </h3>
-                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                  Founded in 1909, Abisko National Park protects fragile Arctic
-                  tundra and Sámi reindeer grazing land.
-                </p>
-              </div>
+      {/* NATURE, MOUNTAINS, FLOWERS, LAKE TORNETRÄSK & SÁMI CULTURE */}
+      {showNature &&
+        (activeCategory === "nature" ? (
+          <NatureSection activeSeason={activeSeason} />
+        ) : (
+          <section className="space-y-2.5">
+            <div className="flex items-center gap-2 px-1">
+              <Trees strokeWidth={1.75} className="h-4 w-4 text-[var(--season-primary)]" />
+              <h2 className="text-xs font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
+                Nature, Lake &amp; Sámi Culture
+              </h2>
             </div>
 
-            <div className="mt-3 grid grid-cols-1 gap-2">
-              {PARK_RULES.map((rule) => (
-                <div
-                  key={rule.id}
-                  className="surface-elevated flex items-start gap-2.5 rounded-2xl p-3"
-                >
-                  {rule.allowed ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-go)]" />
-                  ) : (
-                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-stop)]" />
-                  )}
-                  <div className="text-xs">
-                    <p className="font-bold text-[var(--text-primary)]">
-                      {rule.title}
-                    </p>
-                    <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
-                      {rule.detail}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Wildlife Guide */}
-          <div className="surface-card p-4">
-            <h3 className="text-sm font-bold text-[var(--text-primary)]">
-              Arctic Wildlife &amp; Sámi Heritage
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Abisko lies within Sápmi, the traditional grazing homeland of the
-              Gabna and Laevas Sámi villages. Stop by{" "}
-              <strong className="text-[var(--text-primary)]">Naturum Abisko</strong>{" "}
-              (free visitor center next to STF) for geology, flora, and Sámi exhibits.
-            </p>
-
-            <div className="mt-3 space-y-2">
-              {WILDLIFE.map((sp) => (
-                <div
-                  key={sp.name}
-                  className="surface-elevated rounded-2xl p-3 text-xs"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-[var(--text-primary)]">
-                      {sp.name}{" "}
-                      <span className="font-normal text-[var(--text-muted)]">
-                        ({sp.localName})
-                      </span>
-                    </span>
-                    <span className="mono-num text-[10.5px] text-[var(--accent-sky)]">
-                      {sp.bestSeason}
-                    </span>
-                  </div>
-                  <p className="mt-1 text-[var(--text-secondary)]">
-                    <strong>Where:</strong> {sp.where}
+            <button
+              type="button"
+              onClick={() => {
+                onChangeCategory("nature");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="surface-card flex w-full items-center justify-between gap-3 overflow-hidden p-3.5 text-left transition-transform active:scale-[0.99]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src="./images/nature-wildlife.jpg"
+                  alt="Abisko wildlife and birch forest"
+                  className="night-media-filter h-14 w-14 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-[var(--text-primary)]">
+                    Explore Abisko Field Guide
                   </p>
-                  <p className="mt-0.5 text-[var(--text-muted)]">{sp.note}</p>
+                  <p className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)]">
+                    Animals · Mountains &amp; Geology · Alpine Flowers · Lake Torneträsk · Sámi Culture · Park Rules
+                  </p>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+              </div>
+              <ChevronRight
+                strokeWidth={1.75}
+                className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+              />
+            </button>
+          </section>
+        ))}
     </div>
   );
 }
+
