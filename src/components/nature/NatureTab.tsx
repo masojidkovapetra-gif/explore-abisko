@@ -34,6 +34,8 @@ import {
 
 interface NatureTabProps {
   activeSeason: SeasonId;
+  topic: NatureTopicId;
+  onChangeTopic: (topic: NatureTopicId) => void;
 }
 
 const CHAPTERS: {
@@ -50,8 +52,11 @@ const CHAPTERS: {
   { id: "rules", label: "Park Rules", Icon: ShieldAlert },
 ];
 
-export function NatureTab({ activeSeason }: NatureTabProps) {
-  const [topic, setTopic] = useState<NatureTopicId>("animals");
+export function NatureTab({
+  activeSeason,
+  topic,
+  onChangeTopic,
+}: NatureTabProps) {
   const [animalFilter, setAnimalFilter] = useState<
     "All" | "Mammals" | "Birds" | "Lake"
   >("All");
@@ -176,7 +181,7 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
                 role="tab"
                 aria-selected={active}
                 onClick={() => {
-                  setTopic(id);
+                  onChangeTopic(id);
                   setExpandedId(null);
                   setShowOffSeasonFlora(false);
                 }}

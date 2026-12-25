@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowLeft } from "lucide-react";
 import type {
   AuroraSnapshot,
   AuroraSubTabId,
@@ -10,6 +11,7 @@ import type {
   ThemePreference,
   WeatherSnapshot,
 } from "@/lib/types";
+import type { NatureTopicId } from "@/data/natureDeepDive";
 import { DEMO_SCENARIOS } from "@/data/demoScenarios";
 import { computeAbiskoAstronomy } from "@/lib/astronomy";
 import { fetchAuroraLive, fetchWeatherLive } from "@/lib/liveFeeds";
@@ -23,6 +25,80 @@ import { AuroraHubTab } from "./aurora/AuroraHubTab";
 import { ExploreTab } from "./explore/ExploreTab";
 import { NatureTab } from "./nature/NatureTab";
 import { GuideTab } from "./guide/GuideTab";
+
+interface NavView {
+  tab: MainTabId;
+  auroraSub: AuroraSubTabId;
+  exploreSub: ExploreSubTabId;
+  natureTopic: NatureTopicId;
+  guideSub: GuideSubTabId;
+}
+
+interface HistoryPayload {
+  exploreAbiskoNav: true;
+  depth: number;
+  view: NavView;
+  stack: NavView[];
+}
+
+const INITIAL_NAV: NavView = {
+  tab: "today",
+  auroraSub: "now",
+  exploreSub: "hikes",
+  natureTopic: "animals",
+  guideSub: "stay",
+};
+
+function isSameNav(a: NavView, b: NavView): boolean {
+  if (a.tab !== b.tab) return false;
+  if (a.tab === "aurora") return a.auroraSub === b.auroraSub;
+  if (a.tab === "explore") return a.exploreSub === b.exploreSub;
+  if (a.tab === "nature") return a.natureTopic === b.natureTopic;
+  if (a.tab === "guide") return a.guideSub === b.guideSub;
+  return true;
+}
+
+function getNavLabel(v: NavView): string {
+  if (v.tab === "today") return "Today";
+  if (v.tab === "aurora") {
+    const map: Record<AuroraSubTabId, string> = {
+      now: "Aurora",
+      spots: "Aurora Spots",
+      camera: "Aurora Photo",
+      sky: "Night Sky",
+    };
+    return map[v.auroraSub];
+  }
+  if (v.tab === "explore") {
+    const map: Record<ExploreSubTabId, string> = {
+      hikes: "Trails",
+      ski: "Skiing",
+      activities: "Tours",
+      map: "Valley Map",
+    };
+    return map[v.exploreSub];
+  }
+  if (v.tab === "nature") {
+    const map: Record<NatureTopicId, string> = {
+      animals: "Wildlife",
+      flowers: "Flora",
+      mountains: "Geology",
+      water: "Waters",
+      aurora: "Aurora Science",
+      sami: "Sámi",
+      rules: "Park Rules",
+    };
+    return map[v.natureTopic];
+  }
+  const guideMap: Record<GuideSubTabId, string> = {
+    stay: "Stay",
+    eat: "Eat",
+    transport: "Travel",
+    seasons: "Practical",
+    stories: "About",
+  };
+  return guideMap[v.guideSub];
+}
 
 const THEME_STORAGE_KEY = "explore-abisko-theme-pref-v1";
 const LIVE_CACHE_KEY = "explore-abisko-live-cache-v1";
@@ -110,10 +186,17 @@ function loadThemePref(): ThemePreference {
 }
 
 export function ExploreAbiskoApp() {
-  const [activeTab, setActiveTab] = useState<MainTabId>("today");
-  const [auroraSubTab, setAuroraSubTab] = useState<AuroraSubTabId>("now");
-  const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTabId>("hikes");
-  const [guideSubTab, setGuideSubTab] = useState<GuideSubTabId>("stay");
+  const [navView, setNavView] = useState<NavView>(INITIAL_NAV);
+  const [navStack, setNavStack] = useState<NavView[]>([]);
+  const navViewRef = useRef<NavView>(INITIAL_NAV);
+  const navStackRef = useRef<NavView[]>([]);
+  const browserDepthRef = useRef<number>(0);
+
+  const activeTab = navView.tab;
+  const auroraSubTab = navView.auroraSub;
+  const exploreSubTab = navView.exploreSub;
+  const natureTopic = navView.natureTopic;
+  const guideSubTab = navView.guideSub;
 
   const [themePref, setThemePref] = useState<ThemePreference>(() =>
     loadThemePref()
@@ -312,24 +395,114 @@ export function ExploreAbiskoApp() {
     activeSeason !== "summer" &&
     !astronomy.isMidnightSun;
 
+  useEffect(() => {
+    try {
+      const rootPayload: HistoryPayload = {
+        exploreAbiskoNav: true,
+        depth: 0,
+        view: INITIAL_NAV,
+        stack: [],
+      };
+      window.history.replaceState(rootPayload, "");
+    } catch {
+      // Ignore History API restrictions
+    }
+
+    const onPopState = (event: PopStateEvent) => {
+      const state = event.state as Partial<HistoryPayload> | null;
+      if (state && state.exploreAbiskoNav && state.view) {
+        const nextView = state.view;
+        const nextStack = Array.isArray(state.stack) ? state.stack : [];
+        const nextDepth = typeof state.depth === "number" ? state.depth : 0;
+        navViewRef.current = nextView;
+        navStackRef.current = nextStack;
+        browserDepthRef.current = nextDepth;
+        setNavView(nextView);
+        setNavStack(nextStack);
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        navViewRef.current = INITIAL_NAV;
+        navStackRef.current = [];
+        browserDepthRef.current = 0;
+        setNavView(INITIAL_NAV);
+        setNavStack([]);
+      }
+    };
+
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigateTo = useCallback(
+    (patch: Partial<NavView>, scrollTop = true) => {
+      const prev = navViewRef.current;
+      const next: NavView = { ...prev, ...patch };
+      if (!isSameNav(prev, next)) {
+        const nextStack = [...navStackRef.current.slice(-39), prev];
+        const nextDepth = browserDepthRef.current + 1;
+        navViewRef.current = next;
+        navStackRef.current = nextStack;
+        browserDepthRef.current = nextDepth;
+        setNavView(next);
+        setNavStack(nextStack);
+        try {
+          const payload: HistoryPayload = {
+            exploreAbiskoNav: true,
+            depth: nextDepth,
+            view: next,
+            stack: nextStack,
+          };
+          window.history.pushState(payload, "");
+        } catch {
+          // Ignore History API restrictions
+        }
+      }
+      if (scrollTop) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+      }
+    },
+    []
+  );
+
+  const handleGoBack = useCallback(() => {
+    if (browserDepthRef.current > 0) {
+      window.history.back();
+      return;
+    }
+    const prevStack = navStackRef.current;
+    if (prevStack.length > 0) {
+      const target = prevStack[prevStack.length - 1];
+      const nextStack = prevStack.slice(0, -1);
+      navViewRef.current = target;
+      navStackRef.current = nextStack;
+      setNavView(target);
+      setNavStack(nextStack);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
+    if (navViewRef.current.tab !== "today") {
+      navViewRef.current = INITIAL_NAV;
+      navStackRef.current = [];
+      setNavView(INITIAL_NAV);
+      setNavStack([]);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+  }, []);
+
   const handleChangeTab = (tab: MainTabId) => {
-    setActiveTab(tab);
-    window.scrollTo({ top: 0, behavior: "instant" });
+    navigateTo({ tab }, true);
   };
 
   const handleOpenExplore = (sub: ExploreSubTabId) => {
-    setExploreSubTab(sub);
-    handleChangeTab("explore");
+    navigateTo({ tab: "explore", exploreSub: sub }, true);
   };
 
   const handleOpenGuide = (sub: GuideSubTabId) => {
-    setGuideSubTab(sub);
-    handleChangeTab("guide");
+    navigateTo({ tab: "guide", guideSub: sub }, true);
   };
 
   const handleOpenGearGuide = () => {
-    setGuideSubTab("seasons");
-    setActiveTab("guide");
+    navigateTo({ tab: "guide", guideSub: "seasons" }, false);
     setTimeout(() => {
       document
         .getElementById("gear-rental-section")
@@ -338,13 +511,18 @@ export function ExploreAbiskoApp() {
   };
 
   const handleOpenSaved = () => {
-    setActiveTab("today");
+    navigateTo({ tab: "today" }, false);
     setTimeout(() => {
       document
         .getElementById("saved-places-section")
         ?.scrollIntoView({ behavior: "smooth" });
     }, 60);
   };
+
+  const showBackButton = activeTab !== "today";
+  const backTarget =
+    navStack.length > 0 ? navStack[navStack.length - 1] : INITIAL_NAV;
+  const backLabel = getNavLabel(backTarget);
 
   return (
     <div className="min-h-dvh pb-28">
@@ -362,6 +540,24 @@ export function ExploreAbiskoApp() {
       />
 
       <main className="mx-auto max-w-lg px-4 pt-2 pb-6">
+        {showBackButton && (
+          <div className="mb-2.5 flex items-center">
+            <button
+              type="button"
+              id="in-app-back-btn"
+              onClick={handleGoBack}
+              className="surface-card inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-transform active:scale-95"
+              aria-label={`Back to ${backLabel}`}
+            >
+              <ArrowLeft
+                strokeWidth={2}
+                className="h-3.5 w-3.5 text-[var(--season-primary)]"
+              />
+              <span>Back to {backLabel}</span>
+            </button>
+          </div>
+        )}
+
         {activeTab === "today" && (
           <TodayTab
             weather={liveWeather}
@@ -387,10 +583,7 @@ export function ExploreAbiskoApp() {
         {activeTab === "aurora" && (
           <AuroraHubTab
             subTab={auroraSubTab}
-            onChangeSubTab={(sub) => {
-              setAuroraSubTab(sub);
-              window.scrollTo({ top: 0, behavior: "instant" });
-            }}
+            onChangeSubTab={(sub) => navigateTo({ auroraSub: sub }, true)}
             verdict={verdict}
             tonightVerdict={tonightVerdict}
             weather={activeWeather}
@@ -408,7 +601,7 @@ export function ExploreAbiskoApp() {
         {activeTab === "explore" && (
           <ExploreTab
             subTab={exploreSubTab}
-            onChangeSubTab={setExploreSubTab}
+            onChangeSubTab={(sub) => navigateTo({ exploreSub: sub }, false)}
             activeSeason={activeSeason}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
@@ -416,12 +609,18 @@ export function ExploreAbiskoApp() {
           />
         )}
 
-        {activeTab === "nature" && <NatureTab activeSeason={activeSeason} />}
+        {activeTab === "nature" && (
+          <NatureTab
+            activeSeason={activeSeason}
+            topic={natureTopic}
+            onChangeTopic={(t) => navigateTo({ natureTopic: t }, false)}
+          />
+        )}
 
         {activeTab === "guide" && (
           <GuideTab
             subTab={guideSubTab}
-            onChangeSubTab={setGuideSubTab}
+            onChangeSubTab={(sub) => navigateTo({ guideSub: sub }, false)}
             activeSeason={activeSeason}
             onSelectSeason={(s) => setSelectedSeason(s)}
             savedIds={savedIds}
