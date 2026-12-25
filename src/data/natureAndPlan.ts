@@ -255,3 +255,101 @@ export const PACKING_ITEMS: PackingItem[] = [
     note: "For 24-hour Midnight Sun brightness (and spring snow glare!).",
   },
 ];
+
+export interface GearRentalSpot {
+  id: string;
+  name: string;
+  who: string;
+  hub: string;
+  items: string;
+  tip: string;
+  url?: string;
+}
+
+export interface PracticalTip {
+  id: string;
+  title: string;
+  tag: string;
+  detail: string;
+}
+
+export const GEAR_RENTALS: GearRentalSpot[] = [
+  {
+    id: "rent-stf",
+    name: "STF Shop Fjällboden & Rental",
+    who: "Open to everyone",
+    hub: "Abisko Turiststation",
+    items:
+      "Nordic touring skis, cross-country skis, snowshoes, winter overalls & boots, poles, pulka sleds, summer tents, sleeping bags & Trangia stoves.",
+    tip: "Pre-book by email (abisko.butik@stfturist.se) at least a week ahead in high season — popular sizes sell out. Even offers one-way Kungsleden rental (drop off in Nikkaluokta). STF members get 15% off.",
+    url: "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/shop/",
+  },
+  {
+    id: "rent-aml",
+    name: "Abisko Mountain Lodge (AML)",
+    who: "Lodge & tour guests",
+    hub: "Abisko Östra",
+    items:
+      "Warm expedition winter suits, boots, snowshoes, ski-touring gear & avalanche safety kits (transceiver, shovel, probe) for lodge guests and guided tours.",
+    tip: "Ask at reception or when booking your stay/backcountry guide — ideal if staying in Abisko Östra without carrying heavy winter gear.",
+    url: "https://abiskomountainlodge.se/",
+  },
+  {
+    id: "rent-guesthouse",
+    name: "Abisko Guesthouse & Activities",
+    who: "Guests & tour bookings",
+    hub: "Abisko Östra",
+    items:
+      "Thermal snowsuits, insulated Arctic boots, snowshoes, and slip-on microspikes (broddar).",
+    tip: "Conveniently right next to GF Supermarket — thermal overalls and boots are automatically included on their guided snowmobile, husky & aurora tours.",
+    url: "https://abiskoguesthouse.com/",
+  },
+  {
+    id: "rent-tours",
+    name: "Guided Tours (Gear Usually Included)",
+    who: "Tour participants",
+    hub: "Valley-wide",
+    items:
+      "Expedition overalls, Arctic boots, helmets, crampons & ice axes (ice climbing), and tripods (aurora photo tours).",
+    tip: "Always check what your booked tour includes before paying separately to rent a snowsuit for the same day.",
+  },
+];
+
+export const PRACTICAL_TIPS: PracticalTip[] = [
+  {
+    id: "tip-cashless",
+    title: "Card Only — No ATM in Abisko",
+    tag: "Money",
+    detail:
+      "Sweden is nearly 100% cashless. Visa, Mastercard, and Apple/Google Pay work everywhere (trains, STF, GF Supermarket, restaurants). There is no ATM in Abisko.",
+  },
+  {
+    id: "tip-pharmacy",
+    title: "No Pharmacy — Pre-Order Pickup Only",
+    tag: "Health & Mail",
+    detail:
+      "Bring any personal prescription medication with you. GF Supermarket acts as an Apoteket, PostNord, and Systembolaget pickup agent (ombud) for online orders placed days ahead; nearest walk-in pharmacy & outdoor gear shops are in Kiruna (95 km).",
+  },
+  {
+    id: "tip-batteries",
+    title: "Cold Kills Phone Batteries Fast",
+    tag: "Sub-Zero Tech",
+    detail:
+      "Below −15°C, phones can drop from 60% to 0% in minutes. Keep your phone and a small power bank inside an inner coat pocket close to body heat.",
+  },
+  {
+    id: "tip-dryroom",
+    title: "Use Lodge Drying Rooms (Torkrum)",
+    tag: "Local Habit",
+    detail:
+      "STF, lodges, and mountain cabins have heated drying rooms. Shake snow off boots outside and hang gloves, shells, and liners overnight so everything starts warm and dry.",
+  },
+  {
+    id: "tip-tapwater",
+    title: "Crystal-Clear Tap & Stream Water",
+    tag: "Water",
+    detail:
+      "Tap water in Abisko is pure Arctic mountain water — bring a reusable bottle or thermos instead of buying plastic bottles. In summer, fast-flowing alpine streams above trails are generally drinkable.",
+  },
+];
+

@@ -327,6 +327,16 @@ export function ExploreAbiskoApp() {
     handleChangeTab("guide");
   };
 
+  const handleOpenGearGuide = () => {
+    setGuideSubTab("seasons");
+    setActiveTab("guide");
+    setTimeout(() => {
+      document
+        .getElementById("gear-rental-section")
+        ?.scrollIntoView({ behavior: "smooth" });
+    }, 80);
+  };
+
   const handleOpenSaved = () => {
     setActiveTab("today");
     setTimeout(() => {
@@ -402,6 +412,7 @@ export function ExploreAbiskoApp() {
             activeSeason={activeSeason}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
+            onOpenGearGuide={handleOpenGearGuide}
           />
         )}
 

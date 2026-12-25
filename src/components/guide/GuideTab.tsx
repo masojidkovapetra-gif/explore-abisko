@@ -19,7 +19,12 @@ import {
 } from "lucide-react";
 import type { GuideSubTabId, HubId, SeasonId } from "@/lib/types";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
-import { PACKING_ITEMS, TRANSPORT_OPTIONS } from "@/data/natureAndPlan";
+import {
+  GEAR_RENTALS,
+  PACKING_ITEMS,
+  PRACTICAL_TIPS,
+  TRANSPORT_OPTIONS,
+} from "@/data/natureAndPlan";
 import { ABISKO_STORIES } from "@/data/abiskoStories";
 import { SEASONS } from "@/lib/seasons";
 import { loadCheckedPacking, saveCheckedPacking } from "@/lib/bookmarks";
@@ -600,6 +605,142 @@ export function GuideTab({
               </article>
             );
           })}
+
+          {/* Where to Rent Gear in Abisko */}
+          <article
+            id="gear-rental-section"
+            className="surface-card overflow-hidden"
+          >
+            <div className="relative h-36 w-full overflow-hidden">
+              <img
+                src="./images/eat-fjallboden.jpg"
+                alt="STF Shop Fjällboden outdoor gear rental in Abisko"
+                loading="lazy"
+                className="night-media-filter h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(16,16,14,0.12) 25%, rgba(16,16,14,0.84) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="font-display text-lg font-semibold text-white">
+                  Where to Rent Gear
+                </h2>
+                <p className="text-[11px] text-white/80">
+                  Skis, snowshoes, winter suits, boots &amp; tents
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {GEAR_RENTALS.map((spot) => {
+                const isOpen = expandedId === spot.id;
+                return (
+                  <div key={spot.id} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(spot.id)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                          {spot.who} · {spot.hub}
+                        </span>
+                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                          {spot.name}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+
+                    {isOpen && (
+                      <div className="mt-2 space-y-2 leading-relaxed text-[var(--text-secondary)]">
+                        <p>
+                          <strong className="font-semibold text-[var(--text-primary)]">
+                            Available:{" "}
+                          </strong>
+                          {spot.items}
+                        </p>
+                        <p>
+                          <strong className="font-semibold text-[var(--season-primary)]">
+                            Tip:{" "}
+                          </strong>
+                          {spot.tip}
+                        </p>
+                        {spot.url && (
+                          <a
+                            href={spot.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
+                          >
+                            <span>Rental info</span>
+                            <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          {/* Practical Abisko Tips */}
+          <section className="surface-card overflow-hidden">
+            <div className="px-4 pt-4 pb-1">
+              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                Practical Tips
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Cashless payments, batteries, drying rooms &amp; tap water
+              </p>
+            </div>
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {PRACTICAL_TIPS.map((tip) => {
+                const isOpen = expandedId === tip.id;
+                return (
+                  <div key={tip.id} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(tip.id)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                          {tip.tag}
+                        </span>
+                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                          {tip.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {tip.detail}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
           {/* Offline Packing Checklist */}
           <section className="surface-card p-4">

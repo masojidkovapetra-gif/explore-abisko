@@ -25,6 +25,7 @@ interface ExploreTabProps {
   activeSeason: SeasonId;
   savedIds: string[];
   onToggleSave: (id: string) => void;
+  onOpenGearGuide?: () => void;
 }
 
 const SEASON_GEAR_BANNER: Record<
@@ -59,6 +60,7 @@ export function ExploreTab({
   activeSeason,
   savedIds,
   onToggleSave,
+  onOpenGearGuide,
 }: ExploreTabProps) {
   const [hikeFilter, setHikeFilter] = useState<"season" | "short" | "no-car">(
     "season"
@@ -189,6 +191,15 @@ export function ExploreTab({
               <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
                 {gearBanner.detail}
               </p>
+              {onOpenGearGuide && (
+                <button
+                  type="button"
+                  onClick={onOpenGearGuide}
+                  className="mt-2 font-semibold text-[var(--season-primary)]"
+                >
+                  Where to rent gear in Abisko →
+                </button>
+              )}
             </div>
           </div>
 
