@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
   AlertTriangle,
+  Backpack,
   BedDouble,
   Bookmark,
   BookOpen,
   Bus,
-  Calendar,
   Car,
   CarTaxiFront,
   CheckSquare,
@@ -54,8 +54,8 @@ const SUB_TABS: {
   { id: "stay", label: "Stay", Icon: BedDouble },
   { id: "eat", label: "Eat", Icon: Utensils },
   { id: "transport", label: "Travel", Icon: TrainFront },
-  { id: "seasons", label: "Seasons", Icon: Calendar },
-  { id: "stories", label: "Stories", Icon: BookOpen },
+  { id: "seasons", label: "Practical", Icon: Backpack },
+  { id: "stories", label: "About", Icon: BookOpen },
 ];
 
 const HUBS: { id: HubFilter; label: string }[] = [
@@ -654,92 +654,9 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 4. SEASONS, PACKING & SAFETY */}
+      {/* 4. PRACTICAL — Gear Rental, Tips, Packing, Safety & Seasonal Guide */}
       {subTab === "seasons" && (
-        <section className="space-y-3" aria-label="Seasons and packing">
-          {SEASONS.map((s) => {
-            const isActive = s.id === activeSeason;
-            const isOpen = expandedId === s.id;
-            return (
-              <article
-                key={s.id}
-                className="surface-card overflow-hidden"
-                style={{
-                  borderColor: isActive ? "var(--season-primary)" : undefined,
-                  borderWidth: isActive ? "1.5px" : undefined,
-                }}
-              >
-                <div className="relative h-36 w-full overflow-hidden">
-                  <img
-                    src={s.heroImage}
-                    alt={s.heroAlt}
-                    loading="lazy"
-                    className="night-media-filter h-full w-full object-cover"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(16,16,14,0.12) 0%, rgba(16,16,14,0.8) 100%)",
-                    }}
-                  />
-                  <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
-                    <span className="mono-num rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
-                      {s.months} · {s.typicalTempC}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onSelectSeason(s.id)}
-                      className="rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md"
-                      style={{
-                        background: isActive
-                          ? "var(--season-primary)"
-                          : "rgba(255,255,255,0.22)",
-                        color: "#ffffff",
-                      }}
-                    >
-                      {isActive ? "Active" : "Preview"}
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(s.id)}
-                    className="absolute inset-x-4 bottom-3 text-left text-white"
-                  >
-                    <h2 className="text-base font-bold text-white">{s.name}</h2>
-                    <p className="text-xs text-white/85">{s.tagline}</p>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(s.id)}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-xs text-[var(--text-secondary)]"
-                >
-                  <span>
-                    {s.daylight} · Aurora: {s.auroraChance}
-                  </span>
-                  {isOpen ? (
-                    <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
-                  ) : (
-                    <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
-                  )}
-                </button>
-
-                {isOpen && (
-                  <ul className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs text-[var(--text-secondary)]">
-                    {s.whatToExpect.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            );
-          })}
-
+        <section className="space-y-3" aria-label="Practical visitor info">
           {/* Where to Rent Gear in Abisko */}
           <article
             id="gear-rental-section"
@@ -939,12 +856,102 @@ export function GuideTab({
               </div>
             </div>
           </section>
+
+          {/* What to Expect by Season */}
+          <div className="px-1 pt-2">
+            <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+              What to Expect by Season
+            </h2>
+          </div>
+
+          {SEASONS.map((s) => {
+            const isActive = s.id === activeSeason;
+            const isOpen = expandedId === s.id;
+            return (
+              <article
+                key={s.id}
+                className="surface-card overflow-hidden"
+                style={{
+                  borderColor: isActive ? "var(--season-primary)" : undefined,
+                  borderWidth: isActive ? "1.5px" : undefined,
+                }}
+              >
+                <div className="relative h-36 w-full overflow-hidden">
+                  <img
+                    src={s.heroImage}
+                    alt={s.heroAlt}
+                    loading="lazy"
+                    className="night-media-filter h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(16,16,14,0.12) 0%, rgba(16,16,14,0.8) 100%)",
+                    }}
+                  />
+                  <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
+                    <span className="mono-num rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
+                      {s.months} · {s.typicalTempC}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectSeason(s.id)}
+                      className="rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md"
+                      style={{
+                        background: isActive
+                          ? "var(--season-primary)"
+                          : "rgba(255,255,255,0.22)",
+                        color: "#ffffff",
+                      }}
+                    >
+                      {isActive ? "Active" : "Preview"}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(s.id)}
+                    className="absolute inset-x-4 bottom-3 text-left text-white"
+                  >
+                    <h3 className="text-base font-bold text-white">{s.name}</h3>
+                    <p className="text-xs text-white/85">{s.tagline}</p>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(s.id)}
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-xs text-[var(--text-secondary)]"
+                >
+                  <span>
+                    {s.daylight} · Aurora: {s.auroraChance}
+                  </span>
+                  {isOpen ? (
+                    <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                  ) : (
+                    <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <ul className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs text-[var(--text-secondary)]">
+                    {s.whatToExpect.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            );
+          })}
         </section>
       )}
 
-      {/* 5. STORIES — Northern Lights, Geology, Locals & STF Heritage */}
+      {/* 5. ABOUT — Northern Lights, Geology, Locals & STF Heritage */}
       {subTab === "stories" && (
-        <section className="space-y-4" aria-label="Abisko stories and background">
+        <section className="space-y-4" aria-label="About Abisko">
           {ABISKO_STORIES.map((chapter) => (
             <article key={chapter.id} className="surface-card overflow-hidden">
               <div className="relative h-40 w-full overflow-hidden">
