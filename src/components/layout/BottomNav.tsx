@@ -1,0 +1,81 @@
+import {
+  BedDouble,
+  Compass,
+  Mountain,
+  Sparkles,
+  Sun,
+} from "lucide-react";
+import type { MainTabId } from "@/lib/types";
+
+interface BottomNavProps {
+  activeTab: MainTabId;
+  onChangeTab: (tab: MainTabId) => void;
+  auroraGo?: boolean;
+}
+
+const TABS: {
+  id: MainTabId;
+  label: string;
+  Icon: typeof Sun;
+}[] = [
+  { id: "today", label: "Today", Icon: Sun },
+  { id: "aurora", label: "Aurora", Icon: Sparkles },
+  { id: "do", label: "Do", Icon: Mountain },
+  { id: "stay", label: "Stay & Eat", Icon: BedDouble },
+  { id: "plan", label: "Plan", Icon: Compass },
+];
+
+export function BottomNav({
+  activeTab,
+  onChangeTab,
+  auroraGo = false,
+}: BottomNavProps) {
+  return (
+    <nav
+      aria-label="Primary navigation"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    >
+      <div className="glass-bar grid grid-cols-5 gap-1 rounded-[24px] p-1.5">
+        {TABS.map(({ id, label, Icon }) => {
+          const isActive = activeTab === id;
+          return (
+            <button
+              key={id}
+              id={`nav-tab-${id}`}
+              type="button"
+              onClick={() => onChangeTab(id)}
+              aria-current={isActive ? "page" : undefined}
+              className="relative flex flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-2 text-[10.5px] font-semibold transition-all"
+              style={{
+                background: isActive ? "var(--bg-surface-elevated)" : "transparent",
+                color: isActive ? "var(--text-primary)" : "var(--text-muted)",
+              }}
+            >
+              <div className="relative">
+                <Icon
+                  className="h-[18px] w-[18px]"
+                  style={{
+                    color:
+                      isActive && id === "aurora"
+                        ? "var(--accent-go)"
+                        : isActive
+                          ? "var(--accent-sky)"
+                          : "currentColor",
+                  }}
+                />
+                {id === "aurora" && auroraGo && !isActive && (
+                  <span
+                    className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full"
+                    style={{ background: "var(--accent-go)" }}
+                    aria-hidden="true"
+                  />
+                )}
+              </div>
+              <span className="truncate">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
