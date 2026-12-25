@@ -93,11 +93,11 @@ export function StayEatTab({ savedIds, onToggleSave }: StayEatTabProps) {
                 className="shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
                 style={{
                   background: active
-                    ? "var(--accent-sky-soft)"
+                    ? "var(--season-primary)"
                     : "var(--bg-surface-elevated)",
-                  color: active ? "var(--accent-sky)" : "var(--text-secondary)",
+                  color: active ? "#ffffff" : "var(--text-secondary)",
                   border: active
-                    ? "1px solid var(--accent-sky)"
+                    ? "1px solid var(--season-primary)"
                     : "1px solid var(--border-subtle)",
                 }}
               >

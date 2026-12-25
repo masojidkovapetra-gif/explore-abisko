@@ -154,6 +154,8 @@ export function ExploreAbiskoApp() {
 
   useEffect(() => {
     const root = document.documentElement;
+    root.setAttribute("data-season", activeSeason);
+
     if (resolvedTheme === "nordic-day") {
       root.setAttribute("data-theme", "nordic-day");
     } else if (resolvedTheme === "red-night") {
@@ -162,6 +164,13 @@ export function ExploreAbiskoApp() {
       root.removeAttribute("data-theme");
     }
 
+    const dayThemeColors: Record<SeasonId, string> = {
+      winter: "#F1F5FB",
+      spring: "#F0F9FA",
+      summer: "#F3F8F3",
+      autumn: "#FBF6F1",
+    };
+
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
       themeMeta.setAttribute(
@@ -169,11 +178,11 @@ export function ExploreAbiskoApp() {
         resolvedTheme === "red-night"
           ? "#050101"
           : resolvedTheme === "arctic-night"
-            ? "#05090F"
-            : "#F3F6FA"
+            ? "#050911"
+            : dayThemeColors[activeSeason]
       );
     }
-  }, [resolvedTheme]);
+  }, [resolvedTheme, activeSeason]);
 
   const handleCycleTheme = useCallback(() => {
     setThemePref((prev) => {

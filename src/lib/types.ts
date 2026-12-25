@@ -4,13 +4,7 @@ export type AuroraSubTabId = "now" | "spots" | "camera" | "sky";
 
 export type ThemePreference = "auto" | "dark" | "red-night";
 
-export type SeasonId =
-  | "polar-night"
-  | "arctic-winter"
-  | "spring-winter"
-  | "midnight-sun"
-  | "golden-autumn"
-  | "early-winter";
+export type SeasonId = "winter" | "spring" | "summer" | "autumn";
 
 export type DemoScenarioId = "blue-hole" | "overcast" | "storm";
 

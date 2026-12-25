@@ -59,7 +59,7 @@ export function BottomNav({
                       isActive && id === "aurora"
                         ? "var(--accent-go)"
                         : isActive
-                          ? "var(--accent-sky)"
+                          ? "var(--season-primary)"
                           : "currentColor",
                   }}
                 />

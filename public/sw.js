@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v1";
-const API_CACHE = "explore-abisko-api-v1";
+const STATIC_CACHE = "explore-abisko-pwa-v2";
+const API_CACHE = "explore-abisko-api-v2";
 
 const PRECACHE_URLS = [
   "./",
@@ -7,7 +7,10 @@ const PRECACHE_URLS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
-  "./images/abisko-valley-hero.jpg",
+  "./images/season-winter.jpg",
+  "./images/season-spring.jpg",
+  "./images/season-summer.jpg",
+  "./images/season-autumn.jpg",
   "./images/aurora-lapporten.jpg",
   "./images/arctic-night-sky.jpg",
 ];

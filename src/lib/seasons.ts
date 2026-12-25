@@ -8,7 +8,9 @@ export interface SeasonProfile {
   tagline: string;
   typicalTempC: string;
   daylight: string;
-  auroraChance: "Prime" | "Strong" | "Fading" | "None (Too Bright)";
+  auroraChance: "Prime" | "Strong" | "Fading" | "None (Midnight Sun)";
+  heroImage: string;
+  heroAlt: string;
   vibe: string;
   whatToExpect: string[];
   bestActivities: string[];
@@ -18,193 +20,149 @@ export interface SeasonProfile {
 
 export const SEASONS: SeasonProfile[] = [
   {
-    id: "polar-night",
-    name: "Polar Night",
-    shortName: "Polar Night",
-    months: "Dec – Jan",
-    tagline: "Pastel Arctic twilight, deep stillness & prime aurora skies",
-    typicalTempC: "-10°C to -25°C",
-    daylight: "0h direct sun · Blue/pink twilight 10:00–13:30",
+    id: "winter",
+    name: "Arctic Winter",
+    shortName: "Winter",
+    months: "Nov – Mar",
+    tagline: "Polar Night pastels, deep snow & prime Northern Lights",
+    typicalTempC: "-8°C to -25°C",
+    daylight: "Blue-hour twilight (Dec–Jan) → bright snow sun (Feb–Mar)",
     auroraChance: "Prime",
-    vibe: "Dreamlike blue-hour landscapes and long dark windows where Northern Lights can appear as early as 16:00.",
+    heroImage: "./images/season-winter.jpg",
+    heroAlt:
+      "Frozen Lake Torneträsk, frosted birch trees, and pastel rose-cobalt twilight behind Lapporten in winter",
+    vibe: "Long starry nights under Abisko's famous Blue Hole, pastel rose horizons over Lapporten, and crisp powder snow.",
     whatToExpect: [
-      "The sun stays just below the horizon from early Dec to early Jan, painting Lapporten in glowing rose and cobalt.",
-      "Lake Torneträsk usually freezes over in late December — ice ridges start forming along the shore.",
-      "Long dark nights give 14+ hours of aurora potential whenever the Blue Hole clears.",
+      "Dec–Jan brings Polar Night: dreamlike pink and cobalt twilight around midday and 14+ hours of dark aurora skies.",
+      "Feb–Mar brings back crisp golden sunshine on deep winter snowpack — ideal for skiing, snowshoeing, and evening aurora hunts.",
+      "Lake Torneträsk freezes solidly from late December through winter, creating sculpted ice ridges along the shore.",
     ],
     bestActivities: [
       "Aurora Sky Station & lake shore aurora walks",
-      "Snowshoe walks to Stornabben or Njakajaure",
-      "Dog sledding, ice climbing & Arctic sauna",
+      "Stornabben & Njakajaure winter snowshoe loops",
+      "Husky safaris, Nuolja off-piste, ice climbing & sauna",
     ],
     watchOut:
-      "Extreme cold snaps (-25°C to -30°C) happen fast. Keep phone batteries warm in an inner pocket and bring a headlamp even at 14:30.",
+      "Cold snaps hit -25°C quickly and peak Feb–Mar dinner tables & Sky Station tickets sell out weeks ahead. Keep phones in an inner pocket.",
     packingHighlights: [
-      "Merino wool base + fleece mid + thick down parka",
-      "Insulated winter boots (1 size up for wool socks)",
-      "Mittens over thin liner gloves + chemical hand warmers",
-      "Headlamp with red-light mode + power bank",
+      "Merino wool base + fleece mid + windproof down parka",
+      "Insulated winter boots + warm mittens & liner gloves",
+      "Microspikes/ice cleats for packed village & canyon trails",
+      "Headlamp with red-light mode + inner-pocket power bank",
     ],
   },
   {
-    id: "arctic-winter",
-    name: "Arctic Winter Light",
-    shortName: "Winter",
-    months: "Feb – Mar",
-    tagline: "Crisp golden sun returns, peak snowpack & vibrant aurora nights",
-    typicalTempC: "-6°C to -18°C",
-    daylight: "6h → 13h daylight · Bright snow reflections",
-    auroraChance: "Prime",
-    vibe: "Abisko's peak winter sweet spot: sunny powder days for skiing and hikes, followed by pitch-black starry nights.",
-    whatToExpect: [
-      "Full winter snowpack locks in across the valley; Lake Torneträsk is solid for ice fishing and cross-country skiing.",
-      "Daytime Aurora Sky Station chairlift opens mid-February for panoramic rides and Nuolja off-piste.",
-      "March equinox geomagnetic activity often brings vivid, fast-moving aurora curtains.",
-    ],
-    bestActivities: [
-      "Nuolja off-piste & Björkliden/Riksgränsen skiing",
-      "Cross-country trails, husky tours & ice fishing",
-      "Stornabben winter sunset & evening aurora hunts",
-    ],
-    watchOut:
-      "Peak international season — dinner tables at Brasserie Fjällköket & Restaurant Kungsleden and Sky Station tickets sell out weeks ahead.",
-    packingHighlights: [
-      "Sunglasses or ski goggles (snow glare is intense!)",
-      "Windproof outer shell + warm down layer for evening",
-      "Microspikes/ice cleats for packed village & canyon paths",
-      "SPF lip balm & face cream (cold dry wind)",
-    ],
-  },
-  {
-    id: "spring-winter",
-    name: "Spring-Winter (Vårvinter)",
-    shortName: "Spring-Winter",
+    id: "spring",
+    name: "Arctic Spring (Vårvinter)",
+    shortName: "Spring",
     months: "Apr – May",
-    tagline: "Endless sunny snow days, spring skiing & quiet mountain thaw",
-    typicalTempC: "-5°C to +6°C",
-    daylight: "15h → 24h daylight · Midnight Sun starts late May",
+    tagline: "Sun-drenched snow, glacial skies & midnight-sun spring skiing",
+    typicalTempC: "-5°C to +7°C",
+    daylight: "15h → 24h daylight · Endless bright snow reflections",
     auroraChance: "Fading",
-    vibe: "Scandinavians' favorite secret season: sun-baked snow in April, legendary spring skiing at Riksgränsen, then rapid snowmelt in late May.",
+    heroImage: "./images/season-spring.jpg",
+    heroAlt:
+      "Sunlit white snow slopes, turquoise ice-edge water on Lake Torneträsk, and glacial blue skies over Lapporten in spring",
+    vibe: "Scandinavians' favorite secret season: dazzling blue skies and warm sun on snow in April, legendary spring skiing at Riksgränsen, and roaring canyon snowmelt in May.",
     whatToExpect: [
-      "April offers warm afternoon sun on solid snow — perfect for long ski tours and picnic breaks on frozen lakes.",
-      "Northern Lights fade out around mid-April as nights grow too bright.",
-      "Mid-to-late May is shoulder thaw season: melting trails, slushy snow, and temporary breaks in some guided tours.",
+      "April delivers long, sun-soaked days over solid snow — perfect for cross-country ski picnics and lakeside sun.",
+      "Northern Lights fade out around mid-April as the Arctic sky grows bright well past midnight.",
+      "May transitions dramatically into spring thaw: rushing turquoise waterfalls in Abisko Canyon and migrating Arctic birds.",
     ],
     bestActivities: [
-      "Spring freeride & midnight-sun skiing at Riksgränsen",
-      "Sunny cross-country skiing & snowshoeing (April)",
-      "Bird migration & rushing snowmelt in Abisko Canyon (May)",
+      "Riksgränsen spring freeride & midnight-sun skiing",
+      "Sunny cross-country skiing & Björkliden slopes (April)",
+      "Abisko Canyon & Silverfallet snowmelt walks (May)",
     ],
     watchOut:
-      "Lake ice softens in May — stay off Torneträsk ice once spring melt begins. Waterproof boots are essential in late May.",
+      "Snow glare is intense — wear UV400 sunglasses and sunscreen. Stay off softening lake ice once May melt begins.",
     packingHighlights: [
-      "UV400 sunglasses + sunscreen (strong snow reflection)",
-      "Breathable layers you can shed in sunny weather",
-      "Waterproof hiking boots & gaiters for May thaw",
+      "UV400 sunglasses / ski goggles + high-SPF sunscreen",
+      "Breathable layers you can unzip in warm afternoon sun",
+      "Waterproof hiking boots for slushy late-May trails",
     ],
   },
   {
-    id: "midnight-sun",
+    id: "summer",
     name: "Midnight Sun Summer",
     shortName: "Summer",
     months: "Jun – Aug",
-    tagline: "24-hour golden light, alpine wildflowers & legendary hiking trails",
+    tagline: "24-hour golden light, emerald birch valleys & crystal lakes",
     typicalTempC: "+8°C to +18°C",
     daylight: "24h continuous daylight (late May – mid Jul)",
-    auroraChance: "None (Too Bright)",
-    vibe: "Hike at midnight in warm golden light with emerald canyons, crystal glacial lakes, and rare Arctic orchids.",
+    auroraChance: "None (Midnight Sun)",
+    heroImage: "./images/season-summer.jpg",
+    heroAlt:
+      "Lush green mountain birch forest, wildflowers, and sunlit sapphire Lake Torneträsk facing Lapporten in summer",
+    vibe: "Hike at midnight in soft golden sunshine through wildflower meadows, turquoise glacial canyons, and clear mountain lakes.",
     whatToExpect: [
-      "The sun never sets from late May to mid-July — take the evening chairlift up Njullá to watch the Midnight Sun over Torneträsk.",
-      "High mountain trails (Trollsjön, Kungsleden, Lapporten) usually open snow-free from late June onward.",
-      "Weather shifts rapidly in the mountains: +18°C sunshine can turn to +4°C wind and rain within an hour.",
+      "The sun never sets from late May to mid-July — ride the evening chairlift up Mt. Njullá for Midnight Sun views.",
+      "High trails (Kungsleden, Trollsjön, Mt. Njullá, Lapporten) open snow-free from late June through August.",
+      "Mountain weather changes quickly: +18°C valley sunshine can turn into +5°C ridge wind and rain within an hour.",
     ],
     bestActivities: [
-      "Kungsleden, Trollsjön, Njullá & Lapporten hikes",
-      "Easy lake walks: Stornabben, Njakajaure & Silverfallet",
-      "Midnight Sun chairlift & Lake Torneträsk swimming/sauna",
+      "Small hikes & lakes: Stornabben, Njakajaure & Abisko Canyon",
+      "Bucket-list hikes: Trollsjön, Kungsleden, Kårsafallen & Njullá",
+      "Midnight Sun chairlift, kayaking & refreshing lake sauna",
     ],
     watchOut:
-      "Mosquitoes peak from late June through July in sheltered birch forest — carry repellent and a lightweight head net!",
+      "Mosquitoes peak from late June through July in calm birch forest — pack repellent and a lightweight head net!",
     packingHighlights: [
       "Sturdy waterproof hiking boots & wool hiking socks",
-      "Wind/rain shell jacket + warm fleece (even in July)",
-      "Mosquito repellent & head net + sleep mask for 24h sun",
-      "Refillable bottle (most mountain streams are drinkable!)",
+      "Wind/rain shell jacket + packable warm fleece",
+      "Mosquito repellent, head net & sleep mask for 24h sun",
+      "Refillable bottle (most clear mountain streams are drinkable)",
     ],
   },
   {
-    id: "golden-autumn",
+    id: "autumn",
     name: "Golden Autumn (Ruska)",
     shortName: "Autumn",
     months: "Sep – Oct",
-    tagline: "Fiery crimson tundra, zero mosquitoes & aurora reflected on water",
+    tagline: "Blazing crimson tundra, crisp air & aurora reflected on water",
     typicalTempC: "-2°C to +10°C",
-    daylight: "14h → 7h · Crisp dark nights return",
+    daylight: "14h → 7h · Crisp starry aurora nights return",
     auroraChance: "Strong",
-    vibe: "Photographers' absolute dream: flaming red and gold mountain birch by day, and mirror-like Northern Lights reflecting on unfrozen Lake Torneträsk by night.",
+    heroImage: "./images/season-autumn.jpg",
+    heroAlt:
+      "Crimson and golden birch tundra along mirror-calm Lake Torneträsk reflecting snow-dusted Lapporten peaks in autumn",
+    vibe: "Photographers' ultimate season: flaming crimson and amber birch hills by day, zero mosquitoes, and mirror-like Northern Lights on unfrozen Lake Torneträsk by night.",
     whatToExpect: [
-      "Peak Ruska foliage hits around mid-September; mosquitoes disappear after the first frost.",
-      "Unfrozen Lake Torneträsk & Lake Njakajaure create double-aurora reflections impossible in mid-winter.",
-      "First snow dustings coat Lapporten and Njullá by late September / October.",
+      "Peak Ruska foliage erupts around mid-September; first frost clears out summer mosquitoes completely.",
+      "Unfrozen Lake Torneträsk and Lake Njakajaure reflect dancing green aurora across calm dark water.",
+      "Fresh snow dustings crown Lapporten and Njullá by late September and October, while crowds stay peaceful.",
     ],
     bestActivities: [
-      "Autumn foliage walks: Njakajaure, Stornabben & Abisko Canyon",
-      "Aurora photography over unfrozen Lake Torneträsk",
-      "Quiet Kungsleden & Kårsafallen day hikes",
+      "Foliage walks: Lake Njakajaure, Stornabben & Nissunjåkka",
+      "Aurora reflections along unfrozen Torneträsk shoreline",
+      "Quiet autumn Kungsleden & Kårsafallen day hikes",
     ],
     watchOut:
-      "Check STF opening hours after late September — Bistro Storstugan merges into Restaurant Kungsleden and daytime chairlift closes until winter.",
+      "Check STF seasonal transitions after late September — Bistro Storstugan merges into Restaurant Kungsleden and daytime chairlift pauses until winter.",
     packingHighlights: [
-      "Warm down jacket & beanie for chilly aurora evenings",
-      "Waterproof hiking boots for frosty/wet boardwalks",
-      "Headlamp + tripod for Torneträsk aurora reflections",
-    ],
-  },
-  {
-    id: "early-winter",
-    name: "Early Winter",
-    shortName: "Early Winter",
-    months: "Nov",
-    tagline: "Quiet village, first snowfall & dark skies before peak crowds",
-    typicalTempC: "-3°C to -14°C",
-    daylight: "5h → 1h · Fast transition toward Polar Night",
-    auroraChance: "Strong",
-    vibe: "Peaceful, uncrowded Abisko with long dark nights for aurora hunting while winter snow slowly builds.",
-    whatToExpect: [
-      "Dark skies arrive early in the afternoon and Aurora Sky Station evening openings are underway.",
-      "Snow cover varies week to week — some years are deep white, others have thin frost and icy paths.",
-      "Quiet shoulder period before December's holiday rush.",
-    ],
-    bestActivities: [
-      "Uncrowded aurora viewing from Stornabben & Torneträsk shore",
-      "Crisp canyon & shoreline walks (bring microspikes!)",
-      "Cozy sauna evenings & slow photography days",
-    ],
-    watchOut:
-      "Snowmobiling, skiing, and some husky tours depend on early snow depth. Ice cleats (broddar) are lifesavers on icy village trails.",
-    packingHighlights: [
-      "Slip-on ice cleats / microspikes (crucial in Nov!)",
-      "Full winter insulation for standing still under aurora",
-      "Headlamp (dusk starts by 14:00)",
+      "Warm packable down jacket, beanie & gloves for aurora nights",
+      "Waterproof boots for frosty morning boardwalks",
+      "Headlamp + lightweight tripod for lake reflection photos",
     ],
   },
 ];
 
 export function detectSeasonForDate(date: Date): SeasonId {
   const month = date.getMonth() + 1; // 1-12
-  if (month === 12 || month === 1) return "polar-night";
-  if (month === 2 || month === 3) return "arctic-winter";
-  if (month === 4 || month === 5) return "spring-winter";
-  if (month >= 6 && month <= 8) return "midnight-sun";
-  if (month === 9 || month === 10) return "golden-autumn";
-  return "early-winter";
+  if (month === 11 || month === 12 || month <= 3) return "winter";
+  if (month === 4 || month === 5) return "spring";
+  if (month >= 6 && month <= 8) return "summer";
+  return "autumn";
 }
 
 export function getSeasonProfile(id: SeasonId): SeasonProfile {
   return SEASONS.find((s) => s.id === id) ?? SEASONS[0];
 }
 
-export function getLayeringAdvice(feelsLikeC: number, seasonId: SeasonId): {
+export function getLayeringAdvice(
+  feelsLikeC: number,
+  seasonId: SeasonId
+): {
   headline: string;
   layers: string;
 } {
@@ -229,7 +187,7 @@ export function getLayeringAdvice(feelsLikeC: number, seasonId: SeasonId): {
         "Thermal base, breathable fleece, waterproof wind shell, and grippy boots (pack ice cleats if paths are frozen).",
     };
   }
-  if (seasonId === "midnight-sun") {
+  if (seasonId === "summer") {
     return {
       headline: "Arctic Summer Layers",
       layers:

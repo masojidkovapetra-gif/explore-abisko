@@ -5,12 +5,13 @@
   --font-jetbrains: "JetBrains Mono";
 
   /* Arctic Night (default dark & Aurora tab) */
-  --bg-canvas: #05090f;
-  --bg-canvas-top: #0d1927;
-  --bg-surface: rgba(15, 23, 35, 0.88);
-  --bg-surface-solid: #0f1723;
-  --bg-surface-elevated: rgba(24, 36, 54, 0.94);
-  --bg-surface-glass: rgba(10, 16, 26, 0.96);
+  --bg-canvas: #050911;
+  --bg-canvas-top: #0f1d32;
+  --bg-canvas-glow: rgba(56, 189, 248, 0.08);
+  --bg-surface: rgba(15, 23, 36, 0.88);
+  --bg-surface-solid: #0f1724;
+  --bg-surface-elevated: rgba(24, 37, 56, 0.94);
+  --bg-surface-glass: rgba(9, 15, 25, 0.96);
   --bg-surface-subtle: rgba(255, 255, 255, 0.05);
 
   --border-subtle: rgba(255, 255, 255, 0.09);
@@ -18,8 +19,8 @@
   --specular-top: rgba(255, 255, 255, 0.09);
 
   --text-primary: #f4f7fb;
-  --text-secondary: #a7b6ca;
-  --text-muted: #7488a3;
+  --text-secondary: #a8b7cc;
+  --text-muted: #768ba6;
 
   --accent-go: #3ce6a8;
   --accent-go-soft: rgba(60, 230, 168, 0.15);
@@ -30,6 +31,12 @@
   --accent-sky: #38bdf8;
   --accent-sky-soft: rgba(56, 189, 248, 0.15);
   --accent-storm: #2dd4bf;
+
+  --season-primary: #38bdf8;
+  --season-primary-soft: rgba(56, 189, 248, 0.16);
+  --season-secondary: #3ce6a8;
+  --season-secondary-soft: rgba(60, 230, 168, 0.15);
+  --season-scrim: rgba(7, 14, 28, 0.86);
 
   --map-water: #091a2c;
   --map-water-deep: #061220;
@@ -45,26 +52,69 @@
   --slider-track: rgba(255, 255, 255, 0.16);
   --slider-thumb: #f4f7fb;
 
-  --shadow-card: 0 12px 32px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 var(--specular-top);
-  --shadow-floating: 0 20px 44px -12px rgba(0, 0, 0, 0.75), inset 0 1px 0 var(--specular-top);
+  --shadow-card: 0 14px 34px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 var(--specular-top);
+  --shadow-floating: 0 20px 44px -12px rgba(0, 0, 0, 0.76), inset 0 1px 0 var(--specular-top);
 }
 
+/* Subtle dark-mode seasonal atmosphere (non-red-night) */
+[data-season="winter"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
+  --bg-canvas: #050912;
+  --bg-canvas-top: #11213a;
+  --bg-canvas-glow: rgba(125, 179, 255, 0.12);
+  --season-primary: #60a5fa;
+  --season-primary-soft: rgba(96, 165, 250, 0.18);
+  --season-secondary: #3ce6a8;
+  --season-secondary-soft: rgba(60, 230, 168, 0.15);
+}
+
+[data-season="spring"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
+  --bg-canvas: #040d12;
+  --bg-canvas-top: #0c2633;
+  --bg-canvas-glow: rgba(34, 211, 238, 0.12);
+  --season-primary: #22d3ee;
+  --season-primary-soft: rgba(34, 211, 238, 0.18);
+  --season-secondary: #2dd4bf;
+  --season-secondary-soft: rgba(45, 212, 191, 0.16);
+}
+
+[data-season="summer"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
+  --bg-canvas: #060e0a;
+  --bg-canvas-top: #102a1d;
+  --bg-canvas-glow: rgba(52, 211, 153, 0.12);
+  --season-primary: #34d399;
+  --season-primary-soft: rgba(52, 211, 153, 0.18);
+  --season-secondary: #fbbf24;
+  --season-secondary-soft: rgba(251, 191, 36, 0.16);
+}
+
+[data-season="autumn"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
+  --bg-canvas: #100906;
+  --bg-canvas-top: #2a170d;
+  --bg-canvas-glow: rgba(251, 146, 60, 0.13);
+  --season-primary: #fb923c;
+  --season-primary-soft: rgba(251, 146, 60, 0.18);
+  --season-secondary: #fbbf24;
+  --season-secondary-soft: rgba(251, 191, 36, 0.16);
+}
+
+/* Base Nordic Day */
 [data-theme="nordic-day"] {
-  --bg-canvas: #f3f6fa;
-  --bg-canvas-top: #dce8f4;
-  --bg-surface: rgba(255, 255, 255, 0.95);
+  --bg-canvas: #f2f6fb;
+  --bg-canvas-top: #d6e4f7;
+  --bg-canvas-glow: rgba(37, 99, 235, 0.08);
+  --bg-surface: rgba(255, 255, 255, 0.94);
   --bg-surface-solid: #ffffff;
-  --bg-surface-elevated: #edf2f7;
-  --bg-surface-glass: rgba(250, 252, 255, 0.97);
-  --bg-surface-subtle: rgba(15, 28, 46, 0.045);
+  --bg-surface-elevated: #edf2f8;
+  --bg-surface-glass: rgba(250, 252, 255, 0.96);
+  --bg-surface-subtle: rgba(15, 28, 46, 0.042);
 
-  --border-subtle: rgba(15, 28, 46, 0.09);
-  --border-strong: rgba(15, 28, 46, 0.18);
-  --specular-top: rgba(255, 255, 255, 0.85);
+  --border-subtle: rgba(15, 28, 46, 0.085);
+  --border-strong: rgba(15, 28, 46, 0.17);
+  --specular-top: rgba(255, 255, 255, 0.9);
 
-  --text-primary: #0c1824;
-  --text-secondary: #3f556b;
-  --text-muted: #667c92;
+  --text-primary: #0c1826;
+  --text-secondary: #3f556c;
+  --text-muted: #647b92;
 
   --accent-go: #059669;
   --accent-go-soft: rgba(5, 150, 105, 0.12);
@@ -76,9 +126,15 @@
   --accent-sky-soft: rgba(2, 132, 199, 0.12);
   --accent-storm: #0d9488;
 
+  --season-primary: #1d6fd6;
+  --season-primary-soft: rgba(29, 111, 214, 0.12);
+  --season-secondary: #059669;
+  --season-secondary-soft: rgba(5, 150, 105, 0.12);
+  --season-scrim: rgba(11, 20, 40, 0.86);
+
   --map-water: #cbe2f4;
-  --map-water-deep: #b3d4ee;
-  --map-land: #edf2f6;
+  --map-water-deep: #b2d3ee;
+  --map-land: #edf2f7;
   --map-contour: #d4dfe9;
   --map-mountain: #d8e2ec;
   --map-road: #7c91a6;
@@ -88,19 +144,129 @@
   --map-pin-text: #ffffff;
 
   --slider-track: rgba(15, 28, 46, 0.16);
-  --slider-thumb: #0c1824;
+  --slider-thumb: #0c1826;
 
-  --shadow-card: 0 10px 28px -16px rgba(15, 28, 46, 0.14), 0 1px 2px rgba(15, 28, 46, 0.04);
-  --shadow-floating: 0 18px 40px -12px rgba(15, 28, 46, 0.18), 0 2px 6px rgba(15, 28, 46, 0.06);
+  --shadow-card: 0 12px 30px -18px rgba(15, 28, 46, 0.15), 0 1px 2px rgba(15, 28, 46, 0.045);
+  --shadow-floating: 0 20px 42px -12px rgba(15, 28, 46, 0.18), 0 2px 6px rgba(15, 28, 46, 0.06);
 }
 
+/* WINTER — Polar Blue-Hour & Frosted Rose */
+[data-theme="nordic-day"][data-season="winter"] {
+  --bg-canvas: #f1f5fb;
+  --bg-canvas-top: #d4e2f9;
+  --bg-canvas-glow: rgba(190, 140, 210, 0.14);
+  --bg-surface-elevated: #eaf0f9;
+  --bg-surface-glass: rgba(246, 250, 255, 0.96);
+  --accent-sky: #1d64c8;
+  --accent-sky-soft: rgba(29, 100, 200, 0.12);
+  --accent-go: #047857;
+  --accent-go-soft: rgba(4, 120, 87, 0.12);
+  --season-primary: #1d64c8;
+  --season-primary-soft: rgba(29, 100, 200, 0.13);
+  --season-secondary: #047857;
+  --season-secondary-soft: rgba(4, 120, 87, 0.12);
+  --season-scrim: rgba(14, 22, 48, 0.86);
+  --map-water: #c7dff6;
+  --map-water-deep: #accdf0;
+  --map-land: #eef3fa;
+  --map-pin: #1d64c8;
+  --map-pin-active: #047857;
+}
+
+/* SPRING — Glacial Cerulean & Sunlit Snow */
+[data-theme="nordic-day"][data-season="spring"] {
+  --bg-canvas: #f0f9fa;
+  --bg-canvas-top: #c8edf4;
+  --bg-canvas-glow: rgba(6, 182, 212, 0.13);
+  --bg-surface-elevated: #e5f3f6;
+  --bg-surface-glass: rgba(244, 252, 254, 0.96);
+  --accent-sky: #0284a8;
+  --accent-sky-soft: rgba(2, 132, 168, 0.12);
+  --accent-go: #0d9488;
+  --accent-go-soft: rgba(13, 148, 136, 0.12);
+  --season-primary: #0284a8;
+  --season-primary-soft: rgba(2, 132, 168, 0.13);
+  --season-secondary: #0d9488;
+  --season-secondary-soft: rgba(13, 148, 136, 0.13);
+  --season-scrim: rgba(7, 34, 46, 0.84);
+  --map-water: #bde5ee;
+  --map-water-deep: #9cd6e4;
+  --map-land: #edf6f7;
+  --map-pin: #0284a8;
+  --map-pin-active: #0d9488;
+}
+
+/* SUMMER — Midnight Sun Gold & Alpine Birch Emerald */
+[data-theme="nordic-day"][data-season="summer"] {
+  --bg-canvas: #f3f8f3;
+  --bg-canvas-top: #d7ecd9;
+  --bg-canvas-glow: rgba(234, 179, 8, 0.12);
+  --bg-surface-elevated: #e8f2e9;
+  --bg-surface-glass: rgba(247, 252, 247, 0.96);
+  --text-primary: #0f1f16;
+  --text-secondary: #3b5746;
+  --text-muted: #5d7968;
+  --accent-sky: #0e7490;
+  --accent-sky-soft: rgba(14, 116, 144, 0.12);
+  --accent-go: #15803d;
+  --accent-go-soft: rgba(21, 128, 61, 0.12);
+  --accent-wait: #b45309;
+  --accent-wait-soft: rgba(217, 119, 6, 0.13);
+  --season-primary: #15803d;
+  --season-primary-soft: rgba(21, 128, 61, 0.13);
+  --season-secondary: #ca8a04;
+  --season-secondary-soft: rgba(202, 138, 4, 0.14);
+  --season-scrim: rgba(12, 28, 18, 0.84);
+  --map-water: #c4e2ee;
+  --map-water-deep: #a9d2e3;
+  --map-land: #eaf3ea;
+  --map-contour: #cfe0cf;
+  --map-mountain: #d6e4d6;
+  --map-pin: #0e7490;
+  --map-pin-active: #15803d;
+}
+
+/* AUTUMN — Ruska Burnt Copper, Crimson Birch & Warm Gold */
+[data-theme="nordic-day"][data-season="autumn"] {
+  --bg-canvas: #fbf6f1;
+  --bg-canvas-top: #f6dec8;
+  --bg-canvas-glow: rgba(220, 86, 36, 0.12);
+  --bg-surface-elevated: #f5ebe1;
+  --bg-surface-glass: rgba(254, 249, 244, 0.96);
+  --border-subtle: rgba(68, 32, 12, 0.095);
+  --border-strong: rgba(68, 32, 12, 0.18);
+  --text-primary: #22130b;
+  --text-secondary: #5e4232;
+  --text-muted: #8a6a57;
+  --accent-sky: #c2410c;
+  --accent-sky-soft: rgba(194, 65, 12, 0.12);
+  --accent-go: #0f766e;
+  --accent-go-soft: rgba(15, 118, 110, 0.12);
+  --accent-wait: #b45309;
+  --accent-wait-soft: rgba(180, 83, 9, 0.14);
+  --season-primary: #c2410c;
+  --season-primary-soft: rgba(194, 65, 12, 0.13);
+  --season-secondary: #b45309;
+  --season-secondary-soft: rgba(180, 83, 9, 0.14);
+  --season-scrim: rgba(34, 17, 9, 0.86);
+  --map-water: #c7dbe8;
+  --map-water-deep: #aec8da;
+  --map-land: #f5ece3;
+  --map-contour: #e4d4c4;
+  --map-mountain: #e8d8c8;
+  --map-pin: #c2410c;
+  --map-pin-active: #0f766e;
+}
+
+/* RED NIGHT VISION — Strictly preserved monochrome dim-red */
 [data-theme="red-night"] {
   --bg-canvas: #040101;
   --bg-canvas-top: #0b0202;
+  --bg-canvas-glow: rgba(220, 48, 48, 0.04);
   --bg-surface: rgba(18, 4, 4, 0.94);
   --bg-surface-solid: #120404;
   --bg-surface-elevated: rgba(31, 7, 7, 0.96);
-  --bg-surface-glass: rgba(13, 2, 2, 0.96);
+  --bg-surface-glass: rgba(13, 2, 2, 0.97);
   --bg-surface-subtle: rgba(220, 48, 48, 0.085);
 
   --border-subtle: rgba(220, 48, 48, 0.22);
@@ -120,6 +286,12 @@
   --accent-sky: #c43535;
   --accent-sky-soft: rgba(196, 53, 53, 0.16);
   --accent-storm: #e84545;
+
+  --season-primary: #c43535;
+  --season-primary-soft: rgba(196, 53, 53, 0.17);
+  --season-secondary: #e03e3e;
+  --season-secondary-soft: rgba(224, 62, 62, 0.17);
+  --season-scrim: rgba(10, 2, 2, 0.92);
 
   --map-water: #0b0202;
   --map-water-deep: #070101;
@@ -162,14 +334,15 @@ html[data-theme="nordic-day"] {
 body {
   min-height: 100dvh;
   background:
-    radial-gradient(110% 48% at 50% -6%, var(--bg-canvas-top) 0%, transparent 64%),
+    radial-gradient(95% 42% at 82% 4%, var(--bg-canvas-glow) 0%, transparent 60%),
+    radial-gradient(115% 46% at 32% -6%, var(--bg-canvas-top) 0%, transparent 66%),
     linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas) 100%)
     fixed;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
   overflow-x: hidden;
-  transition: background-color 220ms ease, color 220ms ease;
+  transition: background-color 300ms ease, color 220ms ease;
 }
 
 .surface-card {
@@ -179,24 +352,25 @@ body {
     var(--bg-surface-solid) 100%
   );
   border: 1px solid var(--border-subtle);
-  border-radius: 24px;
+  border-radius: 26px;
   box-shadow: var(--shadow-card);
-  transition: background-color 200ms ease, border-color 200ms ease, transform 160ms ease;
+  transition: background-color 280ms ease, border-color 240ms ease, transform 160ms ease, box-shadow 240ms ease;
 }
 
 .surface-elevated {
   background: var(--bg-surface-elevated);
   border: 1px solid var(--border-subtle);
   box-shadow: inset 0 1px 0 var(--specular-top);
-  transition: background-color 200ms ease, border-color 200ms ease;
+  transition: background-color 260ms ease, border-color 240ms ease;
 }
 
 .glass-bar {
   background: var(--bg-surface-glass);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-floating);
+  transition: background-color 260ms ease, border-color 240ms ease;
 }
 
 .mono-num {
@@ -239,6 +413,17 @@ body {
   }
 }
 
+@keyframes photoReveal {
+  0% {
+    opacity: 0.25;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 .animate-aurora-slow {
   animation: auroraDrift 11s ease-in-out infinite;
 }
@@ -251,10 +436,15 @@ body {
   animation: cloudDrift 14s ease-in-out infinite;
 }
 
+.animate-photo-reveal {
+  animation: photoReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-aurora-slow,
   .animate-aurora-fast,
-  .animate-cloud-drift {
+  .animate-cloud-drift,
+  .animate-photo-reveal {
     animation: none;
   }
 }

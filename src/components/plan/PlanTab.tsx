@@ -176,103 +176,127 @@ export function PlanTab({
         </div>
       )}
 
-      {/* SEASONS EXPLORER */}
+      {/* SEASONS EXPLORER (4 Photo-Driven Arctic Seasons) */}
       {section === "seasons" && (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {SEASONS.map((s) => {
             const isActive = s.id === activeSeason;
             const auroraTone =
               s.auroraChance === "Prime"
-                ? { bg: "var(--accent-go-soft)", fg: "var(--accent-go)" }
+                ? { bg: "rgba(16, 185, 129, 0.28)", fg: "#a7f3d0" }
                 : s.auroraChance === "Strong"
-                  ? { bg: "var(--accent-sky-soft)", fg: "var(--accent-sky)" }
+                  ? { bg: "rgba(56, 189, 248, 0.28)", fg: "#bae6fd" }
                   : s.auroraChance === "Fading"
-                    ? { bg: "var(--accent-wait-soft)", fg: "var(--accent-wait)" }
-                    : { bg: "var(--bg-surface-elevated)", fg: "var(--text-muted)" };
+                    ? { bg: "rgba(251, 191, 36, 0.28)", fg: "#fde68a" }
+                    : { bg: "rgba(255, 255, 255, 0.2)", fg: "#f8fafc" };
 
             return (
               <article
                 key={s.id}
-                className="surface-card p-4"
+                className="surface-card overflow-hidden"
                 style={{
-                  borderColor: isActive ? "var(--accent-sky)" : undefined,
+                  borderColor: isActive ? "var(--season-primary)" : undefined,
+                  borderWidth: isActive ? "1.5px" : undefined,
                 }}
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
+                {/* Dedicated Season Landscape Banner */}
+                <div className="relative h-40 w-full overflow-hidden">
+                  <img
+                    src={s.heroImage}
+                    alt={s.heroAlt}
+                    className="night-media-filter h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(6,12,20,0.2) 0%, rgba(6,12,20,0.45) 50%, rgba(6,12,20,0.88) 100%)",
+                    }}
+                  />
+
+                  <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="mono-num rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--text-primary)]">
+                      <span className="mono-num rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-bold text-white backdrop-blur-md">
                         {s.months}
                       </span>
                       <span
-                        className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
-                        style={{ background: auroraTone.bg, color: auroraTone.fg }}
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold backdrop-blur-md"
+                        style={{
+                          background: auroraTone.bg,
+                          color: auroraTone.fg,
+                        }}
                       >
                         <Sparkles className="h-2.5 w-2.5" />
                         Aurora: {s.auroraChance}
                       </span>
                     </div>
-                    <h2 className="mt-1.5 text-base font-extrabold text-[var(--text-primary)]">
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectSeason(s.id)}
+                      className="shrink-0 rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-md transition-colors"
+                      style={{
+                        background: isActive
+                          ? "var(--season-primary)"
+                          : "rgba(255,255,255,0.2)",
+                        color: "#ffffff",
+                      }}
+                    >
+                      {isActive ? "Active Theme" : "Switch Theme"}
+                    </button>
+                  </div>
+
+                  <div className="absolute inset-x-3.5 bottom-3 text-white">
+                    <h2 className="text-lg font-extrabold tracking-tight text-white">
                       {s.name}
                     </h2>
-                    <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                      {s.tagline}
+                    <p className="mt-0.5 text-xs text-white/85">{s.tagline}</p>
+                  </div>
+                </div>
+
+                <div className="p-4">
+                  <div className="mono-num grid grid-cols-2 gap-2 text-[11px]">
+                    <div className="surface-elevated rounded-xl p-2.5">
+                      <span className="block text-[10px] uppercase text-[var(--text-muted)]">
+                        Typical Temp
+                      </span>
+                      <span className="font-bold text-[var(--text-primary)]">
+                        {s.typicalTempC}
+                      </span>
+                    </div>
+                    <div className="surface-elevated rounded-xl p-2.5">
+                      <span className="block text-[10px] uppercase text-[var(--text-muted)]">
+                        Daylight
+                      </span>
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {s.daylight}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {s.whatToExpect.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="mt-3 rounded-xl bg-[var(--bg-surface-subtle)] p-3 text-xs">
+                    <p className="text-[var(--text-secondary)]">
+                      <strong className="text-[var(--accent-go)]">
+                        Best for:{" "}
+                      </strong>
+                      {s.bestActivities.join(" · ")}
+                    </p>
+                    <p className="mt-1.5 text-[var(--text-secondary)]">
+                      <strong className="text-[var(--accent-wait)]">
+                        Watch out:{" "}
+                      </strong>
+                      {s.watchOut}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onSelectSeason(s.id)}
-                    className="shrink-0 rounded-xl px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
-                    style={{
-                      background: isActive
-                        ? "var(--accent-sky-soft)"
-                        : "var(--bg-surface-elevated)",
-                      color: isActive
-                        ? "var(--accent-sky)"
-                        : "var(--text-secondary)",
-                    }}
-                  >
-                    {isActive ? "Active" : "Preview"}
-                  </button>
-                </div>
-
-                <div className="mono-num mt-3 grid grid-cols-2 gap-2 text-[11px]">
-                  <div className="surface-elevated rounded-xl p-2.5">
-                    <span className="block text-[10px] uppercase text-[var(--text-muted)]">
-                      Typical Temp
-                    </span>
-                    <span className="font-bold text-[var(--text-primary)]">
-                      {s.typicalTempC}
-                    </span>
-                  </div>
-                  <div className="surface-elevated rounded-xl p-2.5">
-                    <span className="block text-[10px] uppercase text-[var(--text-muted)]">
-                      Light
-                    </span>
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {s.daylight}
-                    </span>
-                  </div>
-                </div>
-
-                <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {s.whatToExpect.map((point) => (
-                    <li key={point} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-sky)]" />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-3 rounded-xl bg-[var(--bg-surface-subtle)] p-2.5 text-xs">
-                  <p className="text-[var(--text-secondary)]">
-                    <strong className="text-[var(--accent-go)]">Best for: </strong>
-                    {s.bestActivities.join(" · ")}
-                  </p>
-                  <p className="mt-1 text-[var(--text-secondary)]">
-                    <strong className="text-[var(--accent-wait)]">Watch out: </strong>
-                    {s.watchOut}
-                  </p>
                 </div>
               </article>
             );
