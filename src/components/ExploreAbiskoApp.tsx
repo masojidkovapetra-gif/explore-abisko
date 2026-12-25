@@ -163,13 +163,6 @@ export function ExploreAbiskoApp() {
       root.removeAttribute("data-theme");
     }
 
-    const dayThemeColors: Record<SeasonId, string> = {
-      winter: "#F6F8FB",
-      spring: "#F5F9FA",
-      summer: "#F5F8F6",
-      autumn: "#FAF7F4",
-    };
-
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
       themeMeta.setAttribute(
@@ -177,8 +170,8 @@ export function ExploreAbiskoApp() {
         resolvedTheme === "red-night"
           ? "#050101"
           : resolvedTheme === "arctic-night"
-            ? "#050911"
-            : dayThemeColors[activeSeason]
+            ? "#0C0E11"
+            : "#F6F4EF"
       );
     }
   }, [resolvedTheme, activeSeason]);

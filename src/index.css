@@ -5,219 +5,160 @@
   --font-jakarta: "Plus Jakarta Sans";
   --font-jetbrains: "JetBrains Mono";
 
-  /* Arctic Night (Dark Mode & Aurora tab) */
-  --bg-canvas: #060a12;
-  --bg-canvas-top: #0f1b2e;
-  --bg-canvas-glow: rgba(56, 189, 248, 0.06);
-  --bg-surface: rgba(14, 21, 34, 0.92);
-  --bg-surface-solid: #0e1522;
-  --bg-surface-elevated: #162133;
-  --bg-surface-glass: rgba(9, 14, 24, 0.96);
-  --bg-surface-subtle: rgba(255, 255, 255, 0.04);
+  /* Warm Obsidian Dark (Aurora tab & Dark mode) */
+  --bg-canvas: #0c0e11;
+  --bg-canvas-top: #0c0e11;
+  --bg-canvas-glow: transparent;
+  --bg-surface: rgba(20, 23, 28, 0.94);
+  --bg-surface-solid: #14171c;
+  --bg-surface-elevated: #1c2028;
+  --bg-surface-glass: rgba(14, 16, 20, 0.95);
+  --bg-surface-subtle: #181b21;
 
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --specular-top: rgba(255, 255, 255, 0.07);
+  --border-subtle: rgba(244, 242, 236, 0.08);
+  --border-strong: rgba(244, 242, 236, 0.16);
+  --specular-top: rgba(244, 242, 236, 0.05);
 
-  --text-primary: #f3f6fb;
-  --text-secondary: #a2b1c6;
-  --text-muted: #6f829c;
+  --text-primary: #f4f2ec;
+  --text-secondary: #a8a69e;
+  --text-muted: #76746c;
 
-  --accent-go: #34d99f;
-  --accent-go-soft: rgba(52, 217, 159, 0.14);
-  --accent-wait: #e8b339;
-  --accent-wait-soft: rgba(232, 179, 57, 0.14);
-  --accent-stop: #e8687a;
-  --accent-stop-soft: rgba(232, 104, 122, 0.14);
-  --accent-sky: #4eb8f0;
-  --accent-sky-soft: rgba(78, 184, 240, 0.14);
-  --accent-storm: #2dd4bf;
+  --accent-go: #4ade80;
+  --accent-go-soft: rgba(74, 222, 128, 0.13);
+  --accent-wait: #d4a359;
+  --accent-wait-soft: rgba(212, 163, 89, 0.14);
+  --accent-stop: #d97777;
+  --accent-stop-soft: rgba(217, 119, 119, 0.14);
+  --accent-sky: #8fa9be;
+  --accent-sky-soft: rgba(143, 169, 190, 0.15);
+  --accent-storm: #5eead4;
 
-  --season-primary: #5ea5f2;
-  --season-primary-soft: rgba(94, 165, 242, 0.15);
-  --season-ink: #ffffff;
-  --season-scrim: rgba(7, 13, 24, 0.84);
+  --season-primary: #8fa9be;
+  --season-primary-soft: rgba(143, 169, 190, 0.16);
+  --season-ink: #0c0e11;
+  --season-scrim: rgba(10, 11, 14, 0.78);
 
-  --map-water: #0a1929;
-  --map-water-deep: #06111d;
-  --map-land: #111b28;
-  --map-contour: #1b2a3c;
-  --map-mountain: #152130;
-  --map-road: #55677e;
-  --map-rail: #3a4a5e;
-  --map-pin: #4eb8f0;
-  --map-pin-active: #34d99f;
-  --map-pin-text: #051018;
+  --map-water: #121a24;
+  --map-water-deep: #0c121a;
+  --map-land: #171a20;
+  --map-contour: #232730;
+  --map-mountain: #1d212a;
+  --map-road: #585c66;
+  --map-rail: #3d414a;
+  --map-pin: #8fa9be;
+  --map-pin-active: #4ade80;
+  --map-pin-text: #0c0e11;
 
-  --slider-track: rgba(255, 255, 255, 0.16);
-  --slider-thumb: #f3f6fb;
+  --slider-track: rgba(244, 242, 236, 0.16);
+  --slider-thumb: #f4f2ec;
 
-  --shadow-card: 0 8px 24px -16px rgba(0, 0, 0, 0.65);
-  --shadow-floating: 0 18px 40px -14px rgba(0, 0, 0, 0.72);
+  --shadow-card: 0 2px 14px -8px rgba(0, 0, 0, 0.5);
+  --shadow-floating: 0 14px 36px -14px rgba(0, 0, 0, 0.65);
 }
 
-/* Restrained dark-mode seasonal tints */
+/* Subtle muted accents in dark mode */
 [data-season="winter"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
-  --bg-canvas: #060a12;
-  --bg-canvas-top: #101d33;
-  --season-primary: #6ca8f0;
-  --season-primary-soft: rgba(108, 168, 240, 0.16);
+  --season-primary: #93afc6;
+  --season-primary-soft: rgba(147, 175, 198, 0.16);
 }
 
 [data-season="spring"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
-  --bg-canvas: #050c10;
-  --bg-canvas-top: #0d222c;
-  --season-primary: #3cc6d9;
-  --season-primary-soft: rgba(60, 198, 217, 0.16);
+  --season-primary: #7fb3a6;
+  --season-primary-soft: rgba(127, 179, 166, 0.16);
 }
 
 [data-season="summer"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
-  --bg-canvas: #060d09;
-  --bg-canvas-top: #102419;
-  --season-primary: #45c787;
-  --season-primary-soft: rgba(69, 199, 135, 0.16);
+  --season-primary: #88b691;
+  --season-primary-soft: rgba(136, 182, 145, 0.16);
 }
 
 [data-season="autumn"]:not([data-theme="nordic-day"]):not([data-theme="red-night"]) {
-  --bg-canvas: #0f0907;
-  --bg-canvas-top: #26160e;
-  --season-primary: #e88a50;
-  --season-primary-soft: rgba(232, 138, 80, 0.16);
+  --season-primary: #d18c6a;
+  --season-primary-soft: rgba(209, 140, 106, 0.16);
 }
 
-/* Base Minimalist Nordic Day */
+/* WARM SCANDINAVIAN MINIMAL — Linen Canvas, Pure White Cards, Charcoal Ink */
 [data-theme="nordic-day"] {
-  --bg-canvas: #f4f6fa;
-  --bg-canvas-top: #dfe8f5;
+  --bg-canvas: #f6f4ef;
+  --bg-canvas-top: #f6f4ef;
   --bg-canvas-glow: transparent;
   --bg-surface: #ffffff;
   --bg-surface-solid: #ffffff;
-  --bg-surface-elevated: #eff3f8;
-  --bg-surface-glass: rgba(252, 253, 255, 0.96);
-  --bg-surface-subtle: #f7f9fc;
+  --bg-surface-elevated: #eeebe4;
+  --bg-surface-glass: rgba(250, 249, 245, 0.94);
+  --bg-surface-subtle: #f8f6f2;
 
-  --border-subtle: rgba(15, 25, 40, 0.075);
-  --border-strong: rgba(15, 25, 40, 0.15);
+  --border-subtle: rgba(28, 27, 24, 0.08);
+  --border-strong: rgba(28, 27, 24, 0.16);
   --specular-top: rgba(255, 255, 255, 0.9);
 
-  --text-primary: #111b27;
-  --text-secondary: #4a5c70;
-  --text-muted: #76879b;
+  --text-primary: #1c1b18;
+  --text-secondary: #57544c;
+  --text-muted: #848076;
 
-  --accent-go: #1e7a56;
-  --accent-go-soft: rgba(30, 122, 86, 0.1);
-  --accent-wait: #9e5d18;
-  --accent-wait-soft: rgba(158, 93, 24, 0.1);
-  --accent-stop: #b33048;
-  --accent-stop-soft: rgba(179, 48, 72, 0.09);
-  --accent-sky: #245294;
-  --accent-sky-soft: rgba(36, 82, 148, 0.1);
-  --accent-storm: #1b7f79;
+  --accent-go: #2e6b4e;
+  --accent-go-soft: rgba(46, 107, 78, 0.1);
+  --accent-wait: #94622b;
+  --accent-wait-soft: rgba(148, 98, 43, 0.1);
+  --accent-stop: #9e3d42;
+  --accent-stop-soft: rgba(158, 61, 66, 0.09);
+  --accent-sky: #2d4356;
+  --accent-sky-soft: rgba(45, 67, 86, 0.09);
+  --accent-storm: #35635b;
 
-  --season-primary: #245294;
-  --season-primary-soft: rgba(36, 82, 148, 0.1);
+  --season-primary: #2d4356;
+  --season-primary-soft: rgba(45, 67, 86, 0.09);
   --season-ink: #ffffff;
-  --season-scrim: rgba(12, 20, 36, 0.8);
+  --season-scrim: rgba(18, 18, 16, 0.72);
 
-  --map-water: #d4e4f4;
-  --map-water-deep: #bfd7ee;
-  --map-land: #f1f4f8;
-  --map-contour: #dce4ee;
-  --map-mountain: #e0e7f0;
-  --map-road: #8c9eb2;
-  --map-rail: #a2b2c4;
-  --map-pin: #245294;
-  --map-pin-active: #1e7a56;
+  --map-water: #d7e2ea;
+  --map-water-deep: #c5d4df;
+  --map-land: #f2efe9;
+  --map-contour: #e3dfd7;
+  --map-mountain: #e8e4dc;
+  --map-road: #9e9a90;
+  --map-rail: #b0aca2;
+  --map-pin: #2d4356;
+  --map-pin-active: #1c1b18;
   --map-pin-text: #ffffff;
 
-  --slider-track: rgba(15, 25, 40, 0.14);
-  --slider-thumb: #111b27;
+  --slider-track: rgba(28, 27, 24, 0.14);
+  --slider-thumb: #1c1b18;
 
-  --shadow-card: 0 2px 12px -6px rgba(15, 25, 40, 0.07), 0 1px 2px rgba(15, 25, 40, 0.03);
-  --shadow-floating: 0 12px 32px -10px rgba(15, 25, 40, 0.14), 0 1px 3px rgba(15, 25, 40, 0.05);
+  --shadow-card: 0 1px 3px rgba(28, 27, 24, 0.04), 0 6px 20px -12px rgba(28, 27, 24, 0.08);
+  --shadow-floating: 0 10px 30px -12px rgba(28, 27, 24, 0.14), 0 1px 3px rgba(28, 27, 24, 0.05);
 }
 
-/* WINTER — Polar Slate Blue & Quiet Frost */
+/* WINTER — Deep Fjord Slate on Warm Linen */
 [data-theme="nordic-day"][data-season="winter"] {
-  --bg-canvas: #f4f6fa;
-  --bg-canvas-top: #dce6f5;
-  --bg-surface-elevated: #eef2f8;
-  --bg-surface-subtle: #f6f8fc;
-  --bg-surface-glass: rgba(250, 252, 255, 0.96);
-  --accent-sky: #245294;
-  --accent-sky-soft: rgba(36, 82, 148, 0.1);
-  --season-primary: #245294;
-  --season-primary-soft: rgba(36, 82, 148, 0.1);
-  --season-scrim: rgba(14, 22, 42, 0.8);
-  --map-water: #d2e3f5;
-  --map-water-deep: #bdd5ef;
-  --map-land: #f1f4f9;
-  --map-pin: #245294;
+  --season-primary: #2d4356;
+  --season-primary-soft: rgba(45, 67, 86, 0.09);
+  --accent-sky: #2d4356;
+  --accent-sky-soft: rgba(45, 67, 86, 0.09);
 }
 
-/* SPRING — Glacial Teal & Crisp Snow */
+/* SPRING — Muted Glacier Sage on Warm Linen */
 [data-theme="nordic-day"][data-season="spring"] {
-  --bg-canvas: #f4f9fa;
-  --bg-canvas-top: #d7edf1;
-  --bg-surface-elevated: #ebf4f6;
-  --bg-surface-subtle: #f5fafb;
-  --bg-surface-glass: rgba(250, 253, 254, 0.96);
-  --accent-sky: #0d6f82;
-  --accent-sky-soft: rgba(13, 111, 130, 0.1);
-  --season-primary: #0d6f82;
-  --season-primary-soft: rgba(13, 111, 130, 0.1);
-  --season-scrim: rgba(10, 32, 42, 0.78);
-  --map-water: #cde7ee;
-  --map-water-deep: #b3dbe6;
-  --map-land: #f0f6f7;
-  --map-pin: #0d6f82;
+  --season-primary: #3b6360;
+  --season-primary-soft: rgba(59, 99, 96, 0.1);
+  --accent-sky: #3b6360;
+  --accent-sky-soft: rgba(59, 99, 96, 0.1);
 }
 
-/* SUMMER — Nordic Pine Sage & Clean Linen */
+/* SUMMER — Calm Birch Pine on Warm Linen */
 [data-theme="nordic-day"][data-season="summer"] {
-  --bg-canvas: #f5f8f5;
-  --bg-canvas-top: #ddece0;
-  --bg-surface-elevated: #ecf3ed;
-  --bg-surface-subtle: #f6faf7;
-  --bg-surface-glass: rgba(251, 253, 251, 0.96);
-  --text-primary: #132119;
-  --text-secondary: #465e50;
-  --text-muted: #6f8578;
-  --accent-sky: #216845;
-  --accent-sky-soft: rgba(33, 104, 69, 0.1);
-  --accent-go: #216845;
-  --accent-go-soft: rgba(33, 104, 69, 0.1);
-  --season-primary: #216845;
-  --season-primary-soft: rgba(33, 104, 69, 0.1);
-  --season-scrim: rgba(13, 28, 19, 0.78);
-  --map-water: #cfe4ed;
-  --map-water-deep: #b8d6e3;
-  --map-land: #eff4ef;
-  --map-pin: #216845;
-  --map-pin-active: #145334;
+  --season-primary: #3a5a40;
+  --season-primary-soft: rgba(58, 90, 64, 0.1);
+  --accent-sky: #3a5a40;
+  --accent-sky-soft: rgba(58, 90, 64, 0.1);
 }
 
-/* AUTUMN — Muted Ruska Terracotta & Warm Alabaster */
+/* AUTUMN — Warm Ruska Clay on Warm Linen */
 [data-theme="nordic-day"][data-season="autumn"] {
-  --bg-canvas: #f9f5f1;
-  --bg-canvas-top: #f1e1d2;
-  --bg-surface-elevated: #f3ece5;
-  --bg-surface-subtle: #faf7f4;
-  --bg-surface-glass: rgba(253, 251, 248, 0.96);
-  --border-subtle: rgba(54, 30, 14, 0.08);
-  --border-strong: rgba(54, 30, 14, 0.16);
-  --text-primary: #211610;
-  --text-secondary: #614b3d;
-  --text-muted: #8c7465;
-  --accent-sky: #a34922;
-  --accent-sky-soft: rgba(163, 73, 34, 0.1);
-  --season-primary: #a34922;
-  --season-primary-soft: rgba(163, 73, 34, 0.1);
-  --season-scrim: rgba(30, 17, 10, 0.8);
-  --map-water: #d2dfe9;
-  --map-water-deep: #bccfde;
-  --map-land: #f5efe9;
-  --map-pin: #a34922;
+  --season-primary: #8c4a32;
+  --season-primary-soft: rgba(140, 74, 50, 0.1);
+  --accent-sky: #8c4a32;
+  --accent-sky-soft: rgba(140, 74, 50, 0.1);
 }
 
 /* RED NIGHT VISION — Strictly preserved dim-red monochrome */
@@ -294,10 +235,6 @@ html[data-theme="nordic-day"] {
 
 body {
   min-height: 100dvh;
-  background:
-    radial-gradient(120% 42% at 50% -8%, var(--bg-canvas-top) 0%, transparent 62%),
-    var(--bg-canvas)
-    fixed;
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans);
