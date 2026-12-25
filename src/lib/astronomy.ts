@@ -210,6 +210,78 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     }
   }
 
+  const abiskoHour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Stockholm",
+      hour: "2-digit",
+      hour12: false,
+    }).format(now)
+  );
+  const timeGreeting =
+    abiskoHour >= 5 && abiskoHour < 12
+      ? "Good morning in Abisko"
+      : abiskoHour >= 12 && abiskoHour < 17
+        ? "Good afternoon in Abisko"
+        : abiskoHour >= 17 && abiskoHour < 22
+          ? "Good evening in Abisko"
+          : "Quiet Arctic night in Abisko";
+
+  let daylightSummary = "";
+  if (isMidnightSun) {
+    daylightSummary = "Midnight Sun — 24 hours of bright Arctic daylight";
+  } else if (isPolarNight) {
+    // Check if there is midday twilight remaining today
+    let twilightMinsLeft = 0;
+    if (sunAltitudeDeg > -12) {
+      for (let step = 1; step <= 48; step++) {
+        const probe = new Date(now.getTime() + step * 15 * 60_000);
+        if (SunCalc.getPosition(probe, lat, lon).altitude <= -12) {
+          twilightMinsLeft = step * 15;
+          break;
+        }
+      }
+    }
+    if (twilightMinsLeft > 0) {
+      const h = Math.floor(twilightMinsLeft / 60);
+      const m = twilightMinsLeft % 60;
+      const leftStr = h > 0 ? `${h}h ${m > 0 ? `${m}m` : ""}`.trim() : `${m}m`;
+      daylightSummary = `Polar Night — about ${leftStr} of soft blue twilight left`;
+    } else if (isValidDate(times.nauticalDawn) && isValidDate(times.nauticalDusk)) {
+      daylightSummary = `Polar Night — blue twilight glow ${formatAbiskoTime(times.nauticalDawn)}–${formatAbiskoTime(times.nauticalDusk)}`;
+    } else {
+      daylightSummary = "Polar Night — dark sky now, soft southern glow near midday";
+    }
+  } else if (sunAltitudeDeg > 0 && isValidDate(times.sunset)) {
+    const diffMs = times.sunset.getTime() - now.getTime();
+    if (diffMs > 0) {
+      const totalMins = Math.round(diffMs / 60_000);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      const leftStr = h > 0 ? `${h}h ${m > 0 ? `${m}m` : ""}`.trim() : `${m}m`;
+      daylightSummary = `${leftStr} of daylight left (sunset at ${formatAbiskoTime(times.sunset)})`;
+    } else {
+      daylightSummary = `Sunset at ${formatAbiskoTime(times.sunset)} — evening twilight`;
+    }
+  } else if (sunAltitudeDeg > -6 && isValidDate(times.dusk)) {
+    const diffMs = times.dusk.getTime() - now.getTime();
+    if (diffMs > 0) {
+      const mins = Math.max(10, Math.round(diffMs / 60_000));
+      daylightSummary = `Golden twilight — ~${mins} min of light left before dusk`;
+    } else {
+      daylightSummary = isValidDate(times.sunrise)
+        ? `Dark evening — sunrise at ${formatAbiskoTime(times.sunrise)}`
+        : "Evening dusk settling over the valley";
+    }
+  } else if (isValidDate(times.sunrise) && isValidDate(times.sunset)) {
+    const dayHrs = Math.max(
+      1,
+      Math.round((times.sunset.getTime() - times.sunrise.getTime()) / 3_600_000)
+    );
+    daylightSummary = `Dark outside now · Daylight ${formatAbiskoTime(times.sunrise)}–${formatAbiskoTime(times.sunset)} (~${dayHrs}h)`;
+  } else {
+    daylightSummary = `${skyState} at 68.35° N`;
+  }
+
   return {
     localTimeStr: formatAbiskoTime(now),
     localDateStr: formatAbiskoDate(now),
@@ -228,6 +300,8 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     darkStartsAt,
     hoursUntilDark,
     shortWaitForDark,
+    daylightSummary,
+    timeGreeting,
     twilightSchedule,
   };
 }

@@ -119,6 +119,8 @@ export interface AstronomyData {
   darkStartsAt: string | null;
   hoursUntilDark: number | null;
   shortWaitForDark: string | null;
+  daylightSummary: string;
+  timeGreeting: string;
   twilightSchedule: {
     label: string;
     time: string;
