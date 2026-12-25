@@ -28,6 +28,7 @@ import type {
 import { computeFeelsLikeC, windCompassLabel } from "@/lib/liveFeeds";
 import { getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
 import { HIKES } from "@/data/hikes";
+import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 
 interface TodayTabProps {
@@ -234,6 +235,10 @@ export function TodayTab({
 
   const todayIdeas = SEASON_TODAY_IDEAS[activeSeason];
   const conditionTip = getTodayConditionTip(weather);
+
+  const featuredTours = ACTIVITIES.filter((a) =>
+    a.seasons.includes(activeSeason)
+  ).slice(0, 5);
 
   // Featured dining & grocery quick picks for "Are you hungry?"
   const hungryPicks = [
@@ -499,6 +504,65 @@ export function TodayTab({
                 strokeWidth={1.75}
                 className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
               />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* 3b. Guided Tours & Lessons — Swipeable Photo Rail */}
+      <section className="space-y-2.5" aria-label="Guided tours and lessons">
+        <div className="flex items-baseline justify-between gap-2 px-1">
+          <div>
+            <h2 className="text-base font-bold tracking-tight text-[var(--text-primary)]">
+              Guided tours &amp; lessons
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+              Snowmobile, ice climbing, STF ski lessons, aurora &amp; Sámi tours
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenExplore("activities")}
+            className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--season-primary)]"
+          >
+            All {ACTIVITIES.length} →
+          </button>
+        </div>
+
+        <div className="no-scrollbar flex gap-2.5 overflow-x-auto pb-1">
+          {featuredTours.map((tour) => (
+            <button
+              key={tour.id}
+              type="button"
+              onClick={() => onOpenExplore("activities")}
+              className="surface-card w-44 shrink-0 overflow-hidden text-left transition-transform active:scale-[0.99]"
+            >
+              <div className="relative h-24 w-full overflow-hidden">
+                <img
+                  src={tour.image}
+                  alt={tour.name}
+                  loading="lazy"
+                  className="night-media-filter h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(6,12,20,0.08) 35%, rgba(6,12,20,0.78) 100%)",
+                  }}
+                />
+                <span className="absolute top-2 left-2 rounded-full bg-black/50 px-2 py-0.5 text-[9.5px] font-medium text-white backdrop-blur-md">
+                  {tour.duration}
+                </span>
+              </div>
+              <div className="p-2.5">
+                <p className="line-clamp-2 text-xs leading-snug font-bold text-[var(--text-primary)]">
+                  {tour.name}
+                </p>
+                <p className="mono-num mt-1 truncate text-[10px] text-[var(--text-muted)]">
+                  {tour.priceGuide}
+                </p>
+              </div>
             </button>
           ))}
         </div>

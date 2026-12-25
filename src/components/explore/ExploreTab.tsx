@@ -419,7 +419,7 @@ export function ExploreTab({
         </section>
       )}
 
-      {/* 3. GUIDED & SEASONAL ACTIVITIES */}
+      {/* 3. GUIDED & SEASONAL ACTIVITIES — Real Photo for Every Tour */}
       {subTab === "activities" && (
         <section className="space-y-3" aria-label="Arctic activities">
           <div className="flex items-center justify-between px-1">
@@ -441,40 +441,89 @@ export function ExploreTab({
                 : `Filter for ${season.shortName}`}
             </button>
             <span className="mono-num text-[11px] text-[var(--text-muted)]">
-              {filteredActivities.length} activities
+              {filteredActivities.length} experiences
             </span>
           </div>
 
           {filteredActivities.map((act) => (
-            <article key={act.id} className="surface-card p-4">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]">
-                    {act.category} · {act.duration}
-                  </span>
-                  {act.bookAhead && (
-                    <span className="rounded-full bg-[var(--accent-wait-soft)] px-2.5 py-0.5 text-[10px] font-semibold text-[var(--accent-wait)]">
-                      Book Ahead
+            <article key={act.id} className="surface-card overflow-hidden">
+              <div className="relative h-40 w-full overflow-hidden">
+                <img
+                  src={act.image}
+                  alt={act.name}
+                  loading="lazy"
+                  className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(6,12,20,0.12) 35%, rgba(6,12,20,0.84) 100%)",
+                  }}
+                />
+                <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
+                      {act.category} · {act.duration}
                     </span>
+                    {act.bookAhead && (
+                      <span className="rounded-full bg-amber-600/90 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                        Book Ahead
+                      </span>
+                    )}
+                  </div>
+                  {act.bookingUrl && (
+                    <a
+                      href={act.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 rounded-full bg-black/48 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/70"
+                      aria-label={`More info about ${act.name}`}
+                    >
+                      <ExternalLink strokeWidth={1.75} className="h-3.5 w-3.5" />
+                    </a>
                   )}
                 </div>
-                <span className="mono-num text-[11px] font-semibold text-[var(--text-muted)]">
-                  {act.priceGuide}
-                </span>
+
+                <div className="absolute inset-x-4 bottom-3 text-white">
+                  <h2 className="text-base font-bold leading-snug text-white">
+                    {act.name}
+                  </h2>
+                  {act.provider && (
+                    <p className="mt-0.5 line-clamp-1 text-[11px] text-white/80">
+                      {act.provider}
+                    </p>
+                  )}
+                </div>
               </div>
 
-              <h2 className="mt-2 text-base font-bold text-[var(--text-primary)]">
-                {act.name}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {act.summary}
-              </p>
-              <p className="mt-2.5 rounded-xl bg-[var(--bg-surface-subtle)] p-2.5 text-xs text-[var(--text-secondary)]">
-                <strong className="font-semibold text-[var(--season-primary)]">
-                  Good to know:{" "}
-                </strong>
-                {act.insiderTip}
-              </p>
+              <div className="p-4 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="mono-num font-semibold text-[var(--season-primary)]">
+                    {act.priceGuide}
+                  </span>
+                  {act.bookingUrl && (
+                    <a
+                      href={act.bookingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      <span>Details</span>
+                      <ExternalLink strokeWidth={1.75} className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+                <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                  {act.summary}
+                </p>
+                <p className="mt-2.5 rounded-xl bg-[var(--bg-surface-subtle)] p-2.5 text-[var(--text-secondary)]">
+                  <strong className="font-semibold text-[var(--text-primary)]">
+                    Good to know:{" "}
+                  </strong>
+                  {act.insiderTip}
+                </p>
+              </div>
             </article>
           ))}
         </section>

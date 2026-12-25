@@ -19,17 +19,21 @@ export const SKI_OPTIONS: SkiOption[] = [
   {
     id: "abisko-xc",
     name: "Abisko Cross-Country & Kungsleden Ski",
-    image: "./images/place-abisko-park.jpg",
+    image: "./images/activity-stf-ski.jpg",
     style: "Cross-Country",
     location: "STF Turiststation, Abisko Canyon & Kungsleden",
-    distanceFromAbisko: "0 km (rent skis at STF Fjällboden)",
+    distanceFromAbisko: "0 km (rent skis & book lessons at STF)",
     seasonWindow: "Jan – Late Apr",
     seasons: ["winter", "spring"],
     level: "Beginner to Intermediate",
     avalancheGear: false,
     summary:
       "Glide silently through snow-draped birch forests along groomed valley loops (3–10 km) or take metal-edged touring skis south along the winter-marked Kungsleden toward Abiskojaure.",
-    tip: "In Feb–Apr, cross-country skiing across the birch valley in crisp sunshine with Lapporten ahead is pure magic.",
+    tip: "Never skied before? Book a Try Nordic Ski Touring lesson directly with STF Abisko — skis, boots & poles are available at Shop Fjällboden.",
+    link: {
+      label: "STF Ski Activities",
+      url: "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/",
+    },
   },
   {
     id: "bjorkliden-resort",
@@ -67,8 +71,107 @@ export const SKI_OPTIONS: SkiOption[] = [
 
 export const ACTIVITIES: ActivityItem[] = [
   {
+    id: "northern-lights-tours",
+    name: "Guided Northern Lights Tours",
+    image: "./images/activity-aurora-tour.jpg",
+    category: "Winter",
+    hub: "turiststation",
+    duration: "3 – 4 h (evening)",
+    seasons: ["autumn", "winter", "spring"],
+    bookAhead: true,
+    noCarNeeded: true,
+    familyFriendly: true,
+    provider: "Lights Over Lapland · Abisko Guesthouse · STF",
+    bookingUrl: "https://lightsoverlapland.com/",
+    summary:
+      "Join expert local aurora photographers and guides in Abisko National Park or on a minibus aurora chase toward clear skies along Lake Torneträsk, with warm expedition suits, hot drinks, and camera setup help.",
+    insiderTip:
+      "Choose a walking photo tour inside the National Park on clear nights, or a vehicle aurora chase if clouds linger over the valley.",
+    priceGuide: "~1,295 – 2,295 SEK",
+  },
+  {
+    id: "stf-ski-lessons",
+    name: "Ski & Nordic Touring Lessons (STF Abisko)",
+    image: "./images/activity-stf-ski.jpg",
+    category: "Winter",
+    hub: "turiststation",
+    duration: "2.5 h – full day",
+    seasons: ["winter", "spring"],
+    bookAhead: true,
+    noCarNeeded: true,
+    familyFriendly: true,
+    provider: "STF Abisko Turiststation",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/activities/abisko-try-nordic-ski-touring/",
+    summary:
+      "Learn classic cross-country skiing, Nordic backcountry touring (turskidåkning), or intro alpine ski-touring with certified STF mountain guides right from Abisko Turiststation.",
+    insiderTip:
+      "Pre-book both your lesson and ski rentals via STF Shop Fjällboden at least a week ahead during Feb–Apr peak season.",
+    priceGuide: "~950 – 1,800 SEK (lessons) · Multi-day courses available",
+  },
+  {
+    id: "ice-climbing",
+    name: "Frozen Waterfall Ice Climbing",
+    image: "./images/activity-ice-climbing.jpg",
+    category: "Winter",
+    hub: "turiststation",
+    duration: "3 – 4 h",
+    seasons: ["winter", "spring"],
+    bookAhead: true,
+    noCarNeeded: true,
+    familyFriendly: false,
+    provider: "STF Abisko · Abisko Adventure · Mountain Lodge",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/activities/abisko-ice-climbing-in-morning/",
+    summary:
+      "Beginner-friendly guided climbs on shimmering blue frozen waterfalls in Abisko Canyon and nearby frozen cliffs using crampons, ice axes, harnesses, and safe top-rope belays.",
+    insiderTip:
+      "Zero prior climbing experience needed — all technical gear, boots, helmets & warm drinks are included by certified guides.",
+    priceGuide: "~1,600 – 2,200 SEK",
+  },
+  {
+    id: "snowmobiling",
+    name: "Snowmobile Excursion (Day or Aurora)",
+    image: "./images/activity-snowmobile.jpg",
+    category: "Winter",
+    hub: "ostra",
+    duration: "2 – 4 h",
+    seasons: ["winter", "spring"],
+    bookAhead: true,
+    noCarNeeded: true,
+    familyFriendly: false,
+    provider: "Abisko Guesthouse · Visit Abisko",
+    bookingUrl: "https://abiskoguesthouse.com/snowmobile-tour/",
+    summary:
+      "Drive your own snowmobile (or ride cozy in a passenger sled) along designated mountain corridors outside Abisko Östra into wide Arctic valleys, frozen highland lakes, or toward Låktatjåkko.",
+    insiderTip:
+      "Snowmobiles are strictly prohibited inside Abisko National Park, so all guided tours depart from Abisko Östra. Valid driver's license required to drive; warm overalls & helmets provided.",
+    priceGuide: "~1,500 – 2,600 SEK",
+  },
+  {
+    id: "sami-culture-tours",
+    name: "Sámi Culture & Reindeer Tours",
+    image: "./images/activity-sami-tour.jpg",
+    category: "Year-Round",
+    hub: "ostra",
+    duration: "Half-day – 7 h",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    bookAhead: true,
+    noCarNeeded: true,
+    familyFriendly: true,
+    provider: "Nutti Sámi Siida · Visit Abisko · Abisko Guesthouse",
+    bookingUrl:
+      "https://abiskoguesthouse.com/project/visit-the-sami-and-reindeer-in-jukkasjarvi/",
+    summary:
+      "Meet Sámi hosts, hand-feed reindeer, step inside a warm traditional lávvu around an open hearth, and learn about the Eight Sámi Seasons, joik vocal tradition, and Indigenous life in Sápmi.",
+    insiderTip:
+      "Day excursions from Abisko & Björkliden include round-trip transfer to Nutti Sámi Siida in Jukkasjärvi (often combinable with the Icehotel).",
+    priceGuide: "~1,500 – 2,400 SEK (with transfer)",
+  },
+  {
     id: "aurora-sky-station",
     name: "STF Aurora Sky Station Chairlift",
+    image: "./images/eat-skystation.jpg",
     category: "Year-Round",
     hub: "turiststation",
     duration: "2 – 4 h",
@@ -76,6 +179,9 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
+    provider: "STF Abisko Turiststation",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/guides/aurora-sky-station/",
     summary:
       "20-minute open chairlift rising to 900 m on Mt. Njullá. Open evenings in winter for Northern Lights, daytime Feb–Apr for winter views, and Jun–Sep for hiking & Midnight Sun.",
     insiderTip:
@@ -85,6 +191,7 @@ export const ACTIVITIES: ActivityItem[] = [
   {
     id: "husky-sledding",
     name: "Arctic Dog Sledding (Husky Safari)",
+    image: "./images/activity-husky.jpg",
     category: "Winter",
     hub: "ostra",
     duration: "2 – 4 h",
@@ -92,15 +199,19 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
+    provider: "Abisko Guesthouse · Kiruna Husky Operators",
+    bookingUrl:
+      "https://abiskoguesthouse.com/project/dog-sledding-excursion-to-kiruna/",
     summary:
       "Mush your own team of eager Alaskan huskies (or ride cozy in the guide's sled) across quiet snowy tundra trails outside the National Park boundaries.",
     insiderTip:
-      "Most local operators pick you up right at your lodge in Abisko Östra or Turiststation and lend arctic boots & thermal suits.",
+      "Most local operators include pickup directly from your lodge in Abisko Östra or Turiststation and lend arctic boots & thermal suits.",
     priceGuide: "~1,900 – 2,900 SEK",
   },
   {
     id: "sauna-ice-plunge",
     name: "Wood-Fired Sauna & Torneträsk Plunge",
+    image: "./images/activity-sauna.jpg",
     category: "Year-Round",
     hub: "turiststation",
     duration: "1.5 – 2 h",
@@ -108,47 +219,17 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
+    provider: "STF · Abisko Guesthouse · Mountain Lodge",
     summary:
       "Warm up in a steaming wood-fired Nordic sauna overlooking Lake Torneträsk, then brave a quick plunge into crystal-clear Arctic water (or roll in fresh powder snow!).",
     insiderTip:
-      "STF Turiststation has a public sauna included for guests, and Abisko Guesthouse & Mountain Lodge offer private sauna bookings.",
+      "STF Turiststation has a sauna included for guests, and Abisko Guesthouse & Mountain Lodge offer private sauna bookings.",
     priceGuide: "Included for guests or ~250–600 SEK private",
-  },
-  {
-    id: "ice-climbing",
-    name: "Frozen Waterfall Ice Climbing",
-    category: "Winter",
-    hub: "turiststation",
-    duration: "3 – 4 h",
-    seasons: ["winter", "spring"],
-    bookAhead: true,
-    noCarNeeded: true,
-    familyFriendly: false,
-    summary:
-      "Beginner-friendly guided climbs on shimmering blue frozen waterfalls inside Abisko Canyon using crampons, ice axes, and top-rope belays.",
-    insiderTip:
-      "No prior climbing experience needed — all technical gear is provided by certified guides (Abisko Mountain Lodge / Lights Over Lapland).",
-    priceGuide: "~1,600 – 2,200 SEK",
-  },
-  {
-    id: "ice-fishing",
-    name: "Arctic Char Ice Fishing on Torneträsk",
-    category: "Winter",
-    hub: "ostra",
-    duration: "3 h",
-    seasons: ["winter", "spring"],
-    bookAhead: false,
-    noCarNeeded: true,
-    familyFriendly: true,
-    summary:
-      "Drill a hole through a meter of crystal-clear Torneträsk ice, sit on a reindeer hide with hot lingonberry juice, and jig for wild Arctic char.",
-    insiderTip:
-      "Especially relaxing in sunny March and April when the frozen lake feels like an endless white desert.",
-    priceGuide: "~1,100 – 1,500 SEK guided",
   },
   {
     id: "snowshoe-safari",
     name: "Guided Snowshoeing in National Park",
+    image: "./images/place-abisko-park.jpg",
     category: "Winter",
     hub: "turiststation",
     duration: "2.5 – 3 h",
@@ -156,31 +237,35 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: false,
     noCarNeeded: true,
     familyFriendly: true,
+    provider: "STF Abisko · Abisko Adventure",
     summary:
       "Step off the packed paths into deep untouched powder to track moose, arctic hare, and ptarmigan through silent snow-laden mountain birch forests.",
     insiderTip:
       "You can also rent snowshoes independently at STF Shop Fjällboden or Abisko Guesthouse for Stornabben and Njakajaure.",
-    priceGuide: "Rental ~250 SEK · Guided ~1,100 SEK",
+    priceGuide: "Rental ~250 SEK · Guided ~950–1,200 SEK",
   },
   {
-    id: "snowmobiling",
-    name: "Snowmobile Excursion (Outside Park)",
+    id: "ice-fishing",
+    name: "Arctic Char Ice Fishing on Torneträsk",
+    image: "./images/animal-arctic-char.jpg",
     category: "Winter",
     hub: "ostra",
-    duration: "2 – 4 h",
+    duration: "3 h",
     seasons: ["winter", "spring"],
-    bookAhead: true,
+    bookAhead: false,
     noCarNeeded: true,
-    familyFriendly: false,
+    familyFriendly: true,
+    provider: "Abisko Guesthouse · Local Guides",
     summary:
-      "Ride out along designated mountain trails east of Abisko Östra into wide-open Arctic valleys and frozen highland lakes.",
+      "Drill a hole through a meter of crystal-clear Torneträsk ice, sit on a reindeer hide with hot lingonberry juice, and jig for wild Arctic char.",
     insiderTip:
-      "Snowmobiles are strictly prohibited inside Abisko National Park, so all guided tours launch from the Abisko Östra corridor. Valid driver's license required to drive.",
-    priceGuide: "~1,600 – 2,500 SEK",
+      "Especially relaxing in sunny March and April when the frozen lake feels like an endless white desert.",
+    priceGuide: "~1,100 – 1,500 SEK guided",
   },
   {
     id: "midnight-sun-lake",
     name: "Midnight Sun & Lake Torneträsk Kayaking / Boat",
+    image: "./images/nature-tornetrask.jpg",
     category: "Summer",
     hub: "turiststation",
     duration: "2 – 3 h",
@@ -188,6 +273,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: false,
     noCarNeeded: true,
     familyFriendly: true,
+    provider: "STF Abisko · Local Guides",
     summary:
       "Paddle calm morning bays or take a boat shuttle across Lake Torneträsk under golden 24-hour summer light or crisp autumn skies.",
     insiderTip:

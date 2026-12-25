@@ -200,6 +200,7 @@ export interface SkiOption {
 export interface ActivityItem {
   id: string;
   name: string;
+  image: string;
   category: "Winter" | "Year-Round" | "Summer";
   hub: HubId;
   duration: string;
@@ -207,6 +208,8 @@ export interface ActivityItem {
   bookAhead: boolean;
   noCarNeeded: boolean;
   familyFriendly: boolean;
+  provider?: string;
+  bookingUrl?: string;
   summary: string;
   insiderTip: string;
   priceGuide: string;

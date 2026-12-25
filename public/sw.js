@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v6";
-const API_CACHE = "explore-abisko-api-v6";
+const STATIC_CACHE = "explore-abisko-pwa-v7";
+const API_CACHE = "explore-abisko-api-v7";
 
 const PRECACHE_URLS = [
   "./",
@@ -48,6 +48,13 @@ const PRECACHE_URLS = [
   "./images/eat-skystation.jpg",
   "./images/eat-fjallboden.jpg",
   "./images/eat-lapporten.jpg",
+  "./images/activity-ice-climbing.jpg",
+  "./images/activity-snowmobile.jpg",
+  "./images/activity-stf-ski.jpg",
+  "./images/activity-aurora-tour.jpg",
+  "./images/activity-sami-tour.jpg",
+  "./images/activity-husky.jpg",
+  "./images/activity-sauna.jpg",
   "./images/aurora-lapporten.jpg",
   "./images/arctic-night-sky.jpg",
 ];
