@@ -1,12 +1,24 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
+import {
+  Compass,
+  Layers,
+  Maximize2,
+  Minimize2,
+  Navigation,
+  X,
+} from "lucide-react";
 import type { MapLayerId, MapPin } from "@/lib/types";
-import { EXPLORE_MAP_PINS } from "@/data/mapPins";
+import { EXPLORE_MAP_PINS, TRAIL_ROUTES } from "@/data/mapPins";
 
 interface ExploreValleyMapProps {
   selectedPinId?: string;
   onSelectPin?: (pinId: string) => void;
   defaultLayer?: MapLayerId;
 }
+
+type BaseMapStyle = "topo" | "street" | "satellite";
 
 const LAYERS: { id: MapLayerId; label: string }[] = [
   { id: "all", label: "All" },
@@ -17,20 +29,75 @@ const LAYERS: { id: MapLayerId; label: string }[] = [
   { id: "aurora", label: "Aurora" },
 ];
 
-function pinColor(layer: MapPin["layer"], isSelected: boolean): string {
-  if (isSelected) return "var(--map-pin-active)";
+const HUB_VIEWS: {
+  id: string;
+  label: string;
+  center: [number, number];
+  zoom: number;
+}[] = [
+  { id: "valley", label: "Abisko Valley", center: [68.3515, 18.812], zoom: 13 },
+  {
+    id: "stf",
+    label: "Turiststation",
+    center: [68.3538, 18.7825],
+    zoom: 15,
+  },
+  { id: "ostra", label: "Abisko Östra", center: [68.3498, 18.8355], zoom: 15 },
+  { id: "bjorkliden", label: "Björkliden", center: [68.4058, 18.688], zoom: 14 },
+];
+
+const TILE_CONFIG: Record<
+  BaseMapStyle,
+  { url: string; attribution: string; maxZoom: number; label: string }
+> = {
+  topo: {
+    url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    attribution: "© OpenStreetMap · OpenTopoMap",
+    maxZoom: 17,
+    label: "Topo Trails",
+  },
+  street: {
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    attribution: "© OpenStreetMap contributors",
+    maxZoom: 19,
+    label: "Map",
+  },
+  satellite: {
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    attribution: "© Esri World Imagery",
+    maxZoom: 18,
+    label: "Satellite",
+  },
+};
+
+function layerHex(layer: MapPin["layer"], isSelected: boolean): string {
+  if (isSelected) return "#0f172a";
   switch (layer) {
     case "trails":
-      return "var(--accent-go)";
+      return "#15803d";
+    case "stay":
+      return "#1d4ed8";
     case "eat":
-      return "var(--accent-wait)";
-    case "aurora":
-      return "var(--accent-storm)";
+      return "#c2410c";
     case "transport":
-      return "var(--accent-stop)";
-    default:
-      return "var(--map-pin)";
+      return "#b91c1c";
+    case "aurora":
+      return "#7e22ce";
   }
+}
+
+function createPinIcon(pin: MapPin, isSelected: boolean): L.DivIcon {
+  const bg = layerHex(pin.layer, isSelected);
+  const size = isSelected ? 32 : 24;
+  const ring = isSelected
+    ? "box-shadow: 0 0 0 4px rgba(255,255,255,0.92), 0 4px 12px rgba(0,0,0,0.42);"
+    : "box-shadow: 0 0 0 2px rgba(255,255,255,0.9), 0 2px 6px rgba(0,0,0,0.3);";
+  return L.divIcon({
+    className: "explore-map-divicon",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#ffffff;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono,monospace);font-size:${isSelected ? 11 : 9.5}px;font-weight:700;${ring}transition:transform 140ms ease;cursor:pointer;">${pin.shortNum}</div>`,
+  });
 }
 
 export function ExploreValleyMap({
@@ -39,44 +106,210 @@ export function ExploreValleyMap({
   defaultLayer = "all",
 }: ExploreValleyMapProps) {
   const [activeLayer, setActiveLayer] = useState<MapLayerId>(defaultLayer);
-  const [internalPinId, setInternalPinId] = useState<string>("map-stornabben");
+  const [baseStyle, setBaseStyle] = useState<BaseMapStyle>("topo");
+  const [internalPinId, setInternalPinId] = useState<string>("map-kungsleden");
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const markersLayerRef = useRef<L.LayerGroup | null>(null);
+  const trailsLayerRef = useRef<L.LayerGroup | null>(null);
 
   const activePinId = controlledPinId ?? internalPinId;
+
+  const visiblePins = useMemo(
+    () =>
+      activeLayer === "all"
+        ? EXPLORE_MAP_PINS
+        : EXPLORE_MAP_PINS.filter((p) => p.layer === activeLayer),
+    [activeLayer]
+  );
+
+  const selectedPin = useMemo(
+    () =>
+      EXPLORE_MAP_PINS.find((p) => p.id === activePinId) ?? visiblePins[0],
+    [activePinId, visiblePins]
+  );
 
   const handlePick = (id: string) => {
     setInternalPinId(id);
     onSelectPin?.(id);
   };
 
-  const visiblePins =
-    activeLayer === "all"
-      ? EXPLORE_MAP_PINS
-      : EXPLORE_MAP_PINS.filter((p) => p.layer === activeLayer);
+  // Initialize Leaflet map once
+  useEffect(() => {
+    const el = mapContainerRef.current;
+    if (!el || mapRef.current) return;
 
-  const selectedPin =
-    EXPLORE_MAP_PINS.find((p) => p.id === activePinId) ?? visiblePins[0];
+    const map = L.map(el, {
+      center: [68.3515, 18.812],
+      zoom: 13,
+      minZoom: 10,
+      maxZoom: 18,
+      zoomControl: true,
+      attributionControl: true,
+    });
+
+    map.zoomControl.setPosition("bottomright");
+
+    const markersGroup = L.layerGroup().addTo(map);
+    const trailsGroup = L.layerGroup().addTo(map);
+
+    mapRef.current = map;
+    markersLayerRef.current = markersGroup;
+    trailsLayerRef.current = trailsGroup;
+
+    // Draw trail routes cleanly
+    TRAIL_ROUTES.forEach((route) => {
+      L.polyline(route.points, {
+        color: route.color,
+        weight: 3.5,
+        opacity: 0.82,
+        dashArray: route.dashed ? "6 6" : undefined,
+      })
+        .bindTooltip(route.name, { sticky: true })
+        .addTo(trailsGroup);
+    });
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      tileLayerRef.current = null;
+      markersLayerRef.current = null;
+      trailsLayerRef.current = null;
+    };
+  }, []);
+
+  // Swap base tile layer (Topo / Street / Satellite)
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+
+    const cfg = TILE_CONFIG[baseStyle];
+    const nextLayer = L.tileLayer(cfg.url, {
+      attribution: cfg.attribution,
+      maxZoom: cfg.maxZoom,
+      crossOrigin: true,
+    });
+    nextLayer.addTo(map);
+    tileLayerRef.current = nextLayer;
+  }, [baseStyle]);
+
+  // Update interactive pins whenever filter or selection changes
+  useEffect(() => {
+    const markersGroup = markersLayerRef.current;
+    if (!markersGroup) return;
+
+    markersGroup.clearLayers();
+
+    visiblePins.forEach((pin) => {
+      const isSelected = selectedPin?.id === pin.id;
+      const marker = L.marker([pin.lat, pin.lng], {
+        icon: createPinIcon(pin, isSelected),
+        zIndexOffset: isSelected ? 1000 : 0,
+        title: pin.label,
+      });
+
+      marker.on("click", () => {
+        setInternalPinId(pin.id);
+        onSelectPin?.(pin.id);
+      });
+
+      marker.addTo(markersGroup);
+    });
+
+    // Show or hide trail routes when viewing trails/all
+    const trailsGroup = trailsLayerRef.current;
+    const map = mapRef.current;
+    if (trailsGroup && map) {
+      const showTrails = activeLayer === "all" || activeLayer === "trails";
+      if (showTrails && !map.hasLayer(trailsGroup)) {
+        trailsGroup.addTo(map);
+      } else if (!showTrails && map.hasLayer(trailsGroup)) {
+        map.removeLayer(trailsGroup);
+      }
+    }
+  }, [visiblePins, selectedPin, activeLayer, onSelectPin]);
+
+  // Pan smoothly to controlled/selected pin when changed
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !selectedPin) return;
+    const targetZoom = Math.max(map.getZoom(), 13);
+    map.panTo([selectedPin.lat, selectedPin.lng], {
+      animate: true,
+      duration: 0.45,
+    });
+    if (map.getZoom() < 12) {
+      map.setView([selectedPin.lat, selectedPin.lng], targetZoom, {
+        animate: true,
+      });
+    }
+  }, [selectedPin]);
+
+  // Recalculate tile viewport when toggling fullscreen
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const t = setTimeout(() => map.invalidateSize(), 80);
+    return () => clearTimeout(t);
+  }, [isFullscreen]);
+
+  const handleFlyTo = (center: [number, number], zoom: number) => {
+    mapRef.current?.flyTo(center, zoom, { duration: 0.65 });
+  };
 
   return (
     <section
-      aria-label="Interactive offline map of Abisko valley"
-      className="surface-card overflow-hidden"
+      aria-label="Detailed interactive map of Abisko valley"
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-[70] flex flex-col bg-[var(--bg-canvas)]"
+          : "surface-card overflow-hidden"
+      }
     >
-      <div className="flex items-center justify-between px-4 pt-4 pb-2">
-        <div>
+      {/* Header & Controls */}
+      <div
+        className={`flex items-center justify-between gap-2 px-4 pt-3.5 pb-2 ${
+          isFullscreen ? "border-b border-[var(--border-subtle)]" : ""
+        }`}
+      >
+        <div className="min-w-0">
           <h2 className="text-xs font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
-            Explore Abisko Offline Map
+            Detailed Abisko Valley Map
           </h2>
-          <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-            Stornabben, Njakajaure, train stops, stays &amp; grocery · Works offline
+          <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+            {visiblePins.length} pins · Zoom &amp; pan trails, hubs &amp; peaks
           </p>
         </div>
-        <span className="mono-num shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
-          N ↑
-        </span>
+
+        <button
+          type="button"
+          id="map-fullscreen-toggle"
+          onClick={() => setIsFullscreen((v) => !v)}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)]"
+        >
+          {isFullscreen ? (
+            <>
+              <Minimize2 strokeWidth={1.75} className="h-3.5 w-3.5" />
+              <span>Close</span>
+            </>
+          ) : (
+            <>
+              <Maximize2 strokeWidth={1.75} className="h-3.5 w-3.5" />
+              <span>Full Map</span>
+            </>
+          )}
+        </button>
       </div>
 
-      {/* Layer pills */}
-      <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-2.5">
+      {/* Category Filter Pills */}
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-2">
         {LAYERS.map((l) => {
           const active = activeLayer === l.id;
           return (
@@ -84,15 +317,12 @@ export function ExploreValleyMap({
               key={l.id}
               type="button"
               onClick={() => setActiveLayer(l.id)}
-              className="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors"
+              className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
               style={{
                 background: active
-                  ? "var(--accent-sky-soft)"
+                  ? "var(--season-primary)"
                   : "var(--bg-surface-elevated)",
-                color: active ? "var(--accent-sky)" : "var(--text-secondary)",
-                border: active
-                  ? "1px solid var(--accent-sky)"
-                  : "1px solid var(--border-subtle)",
+                color: active ? "var(--season-ink)" : "var(--text-secondary)",
               }}
             >
               {l.label}
@@ -101,301 +331,135 @@ export function ExploreValleyMap({
         })}
       </div>
 
-      <div className="relative px-2 pb-2">
-        <svg
-          viewBox="0 0 640 360"
-          className="h-auto w-full rounded-2xl border border-[var(--border-subtle)]"
-          role="img"
-          aria-label="Offline vector map of Abisko Turiststation, Abisko Östra, Lake Torneträsk, Stornabben, Lake Njakajaure, E10 highway, railway, and Lapporten"
-        >
-          <defs>
-            <linearGradient id="exploreLakeGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--map-water-deep)" />
-              <stop offset="100%" stopColor="var(--map-water)" />
-            </linearGradient>
-          </defs>
-
-          {/* Land base */}
-          <rect width="640" height="360" fill="var(--map-land)" />
-
-          {/* Subtle elevation contours */}
-          <path
-            d="M 0 278 Q 120 256, 224 292 T 444 298 T 640 264"
-            fill="none"
-            stroke="var(--map-contour)"
-            strokeWidth="1.2"
+      {/* Quick-Jump Hub Chips + Map Style Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-2.5">
+        <div className="no-scrollbar flex items-center gap-1 overflow-x-auto">
+          <Compass
+            strokeWidth={1.75}
+            className="mr-0.5 h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
           />
-          <path
-            d="M 0 326 Q 170 306, 300 332 T 530 318 T 640 296"
-            fill="none"
-            stroke="var(--map-contour)"
-            strokeWidth="1.2"
-          />
-
-          {/* Lake Torneträsk (North) with Stornabben promontory jutting out in NE */}
-          <path
-            d="M 0 0 L 640 0 L 640 120 C 612 126, 594 148, 566 138 C 546 131, 536 122, 502 124 C 455 127, 385 112, 315 104 C 245 96, 195 104, 145 116 C 95 128, 45 124, 0 112 Z"
-            fill="url(#exploreLakeGrad)"
-          />
-          <path
-            d="M 0 112 C 45 124, 95 128, 145 116 C 195 104, 245 96, 315 104 C 385 112, 455 127, 502 124 C 536 122, 546 131, 566 138 C 594 148, 612 126, 640 120"
-            fill="none"
-            stroke="var(--border-strong)"
-            strokeWidth="1.2"
-          />
-
-          {/* Small Lake Njakajaure */}
-          <ellipse
-            cx="218"
-            cy="304"
-            rx="22"
-            ry="10"
-            fill="var(--map-water)"
-            stroke="var(--border-strong)"
-            strokeWidth="1"
-          />
-          <text
-            x="218"
-            y="324"
-            textAnchor="middle"
-            fill="var(--text-muted)"
-            fontSize="8.5"
-            fontFamily="var(--font-mono)"
-          >
-            Njakajaure
-          </text>
-
-          {/* Abiskojåkka River / Canyon */}
-          <path
-            d="M 102 360 C 98 310, 92 268, 96 225 C 100 185, 114 152, 134 118"
-            fill="none"
-            stroke="var(--map-water)"
-            strokeWidth="11"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 102 360 C 98 310, 92 268, 96 225 C 100 185, 114 152, 134 118"
-            fill="none"
-            stroke="var(--accent-sky)"
-            strokeOpacity="0.25"
-            strokeWidth="2"
-          />
-
-          {/* Scenic walking path linking Östra & Turiststation along shore */}
-          <path
-            d="M 178 198 C 236 146, 310 126, 390 144 C 446 156, 488 156, 558 144"
-            fill="none"
-            stroke="var(--accent-go)"
-            strokeOpacity="0.45"
-            strokeWidth="1.8"
-            strokeDasharray="4 4"
-          />
-
-          {/* Malmbanan Railway */}
-          <path
-            d="M 0 190 C 105 180, 225 188, 335 200 C 445 212, 540 220, 640 234"
-            fill="none"
-            stroke="var(--map-rail)"
-            strokeWidth="2.4"
-          />
-          <path
-            d="M 0 190 C 105 180, 225 188, 335 200 C 445 212, 540 220, 640 234"
-            fill="none"
-            stroke="var(--bg-canvas)"
-            strokeWidth="1.1"
-            strokeDasharray="5 6"
-          />
-
-          {/* E10 Highway */}
-          <path
-            d="M 0 176 C 110 166, 228 174, 340 186 C 450 198, 545 206, 640 220"
-            fill="none"
-            stroke="var(--map-road)"
-            strokeWidth="3"
-          />
-
-          {/* Mt. Njullá silhouette (SW) */}
-          <path
-            d="M 0 360 L 0 248 L 46 216 L 86 248 L 82 360 Z"
-            fill="var(--map-mountain)"
-            stroke="var(--border-subtle)"
-            strokeWidth="1"
-          />
-
-          {/* Lapporten Silhouette (SE) */}
-          <path
-            d="M 488 358 L 534 300 Q 548 286, 560 304 Q 576 326, 594 302 Q 608 284, 624 302 L 640 326 L 640 358 Z"
-            fill="var(--map-mountain)"
-            stroke="var(--border-subtle)"
-            strokeWidth="1.2"
-          />
-
-          {/* Labels */}
-          <text
-            x="320"
-            y="48"
-            textAnchor="middle"
-            fill="var(--text-secondary)"
-            fontSize="12.5"
-            fontWeight="700"
-            letterSpacing="0.18em"
-          >
-            LAKE TORNETRÄSK
-          </text>
-          <text
-            x="320"
-            y="64"
-            textAnchor="middle"
-            fill="var(--text-muted)"
-            fontSize="9.5"
-            fontFamily="var(--font-mono)"
-          >
-            2 KM WALK BETWEEN HUBS · OFF-HIGHWAY LAKE PATH
-          </text>
-          <text
-            x="568"
-            y="112"
-            textAnchor="middle"
-            fill="var(--text-secondary)"
-            fontSize="9.5"
-            fontWeight="600"
-          >
-            Stornabben
-          </text>
-          <text
-            x="40"
-            y="344"
-            textAnchor="middle"
-            fill="var(--text-secondary)"
-            fontSize="9.5"
-            fontWeight="600"
-          >
-            Mt. Njullá
-          </text>
-          <text
-            x="574"
-            y="345"
-            textAnchor="middle"
-            fill="var(--text-secondary)"
-            fontSize="10"
-            fontWeight="600"
-          >
-            Lapporten (SE)
-          </text>
-
-          {/* E10 tag */}
-          <g transform="translate(302, 166)">
-            <rect
-              x="0"
-              y="0"
-              width="32"
-              height="16"
-              rx="5"
-              fill="var(--bg-surface-elevated)"
-              stroke="var(--border-strong)"
-              strokeWidth="1"
-            />
-            <text
-              x="16"
-              y="11.5"
-              textAnchor="middle"
-              fill="var(--text-primary)"
-              fontSize="9.5"
-              fontWeight="700"
-              fontFamily="var(--font-mono)"
+          {HUB_VIEWS.map((h) => (
+            <button
+              key={h.id}
+              type="button"
+              onClick={() => handleFlyTo(h.center, h.zoom)}
+              className="shrink-0 rounded-lg bg-[var(--bg-surface-subtle)] px-2 py-1 text-[10.5px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
             >
-              E10
-            </text>
-          </g>
+              {h.label}
+            </button>
+          ))}
+        </div>
 
-          {/* Interactive Pins */}
-          {EXPLORE_MAP_PINS.map((pin) => {
-            const isVisible =
-              activeLayer === "all" || pin.layer === activeLayer;
-            const isSelected = selectedPin?.id === pin.id;
-            const fill = pinColor(pin.layer, isSelected);
-
+        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-xl bg-[var(--bg-surface-elevated)] p-0.5">
+          <Layers
+            strokeWidth={1.75}
+            className="mx-1.5 h-3 w-3 text-[var(--text-muted)]"
+          />
+          {(["topo", "street", "satellite"] as const).map((styleId) => {
+            const active = baseStyle === styleId;
             return (
-              <g
-                key={pin.id}
-                transform={`translate(${pin.x}, ${pin.y})`}
-                onClick={() => handlePick(pin.id)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Select ${pin.label}`}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    handlePick(pin.id);
-                  }
-                }}
+              <button
+                key={styleId}
+                type="button"
+                onClick={() => setBaseStyle(styleId)}
+                className="rounded-lg px-2 py-1 text-[10.5px] font-semibold transition-colors"
                 style={{
-                  cursor: "pointer",
-                  opacity: isVisible || isSelected ? 1 : 0.16,
-                  transition: "opacity 160ms ease",
+                  background: active ? "var(--bg-surface-solid)" : "transparent",
+                  color: active ? "var(--text-primary)" : "var(--text-muted)",
                 }}
               >
-                <circle r="20" fill="transparent" />
-                {isSelected && (
-                  <circle r="18" fill={fill} fillOpacity="0.22" />
-                )}
-                <circle
-                  r={isSelected ? "12" : "9.5"}
-                  fill={fill}
-                  stroke="var(--bg-canvas)"
-                  strokeWidth="2"
-                />
-                <text
-                  x="0"
-                  y="3.2"
-                  textAnchor="middle"
-                  fill="var(--map-pin-text)"
-                  fontSize={isSelected ? "8.5" : "7.8"}
-                  fontWeight="700"
-                  fontFamily="var(--font-mono)"
-                  pointerEvents="none"
-                >
-                  {pin.shortNum}
-                </text>
-              </g>
+                {TILE_CONFIG[styleId].label}
+              </button>
             );
           })}
-        </svg>
+        </div>
       </div>
 
-      {/* Selected pin readout */}
-      {selectedPin && (
-        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span
-                className="mono-num inline-flex h-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-bold"
-                style={{
-                  background: pinColor(selectedPin.layer, true),
-                  color: "var(--map-pin-text)",
-                }}
-              >
-                {selectedPin.shortNum}
-              </span>
-              <span className="truncate text-sm font-bold text-[var(--text-primary)]">
-                {selectedPin.label}
-              </span>
-            </div>
-            <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-              {selectedPin.subtitle}
-            </p>
-            <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
-              {selectedPin.hub} · {selectedPin.walkNote}
-            </p>
-          </div>
-          <a
-            href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mono-num shrink-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+      {/* Big Interactive Leaflet Canvas */}
+      <div
+        className={`relative w-full ${
+          isFullscreen ? "min-h-0 flex-1" : "h-[460px]"
+        }`}
+      >
+        <div
+          ref={mapContainerRef}
+          className="h-full w-full"
+          style={{ zIndex: 1 }}
+        />
+
+        {isFullscreen && (
+          <button
+            type="button"
+            aria-label="Exit fullscreen map"
+            onClick={() => setIsFullscreen(false)}
+            className="absolute top-3 right-3 z-[400] flex h-9 w-9 items-center justify-center rounded-full bg-black/65 text-white backdrop-blur-md"
           >
-            GPS ↗
-          </a>
+            <X strokeWidth={2} className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      {/* Selected Pin Readout + Quick Pin Scroller */}
+      {selectedPin && (
+        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span
+                  className="mono-num inline-flex h-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[10px] font-bold text-white"
+                  style={{ background: layerHex(selectedPin.layer, false) }}
+                >
+                  {selectedPin.shortNum}
+                </span>
+                <span className="truncate text-sm font-bold text-[var(--text-primary)]">
+                  {selectedPin.label}
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                {selectedPin.subtitle}
+              </p>
+              <p className="mono-num mt-0.5 text-[11px] text-[var(--text-muted)]">
+                {selectedPin.hub} · {selectedPin.walkNote}
+              </p>
+            </div>
+            <a
+              href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mono-num inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
+            >
+              <Navigation strokeWidth={1.75} className="h-3 w-3" />
+              <span>GPS ↗</span>
+            </a>
+          </div>
+
+          {/* Horizontal quick pin chips for effortless jumping */}
+          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pt-1">
+            {visiblePins.map((p) => {
+              const active = p.id === selectedPin.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handlePick(p.id)}
+                  className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-medium transition-colors"
+                  style={{
+                    background: active
+                      ? "var(--season-primary)"
+                      : "var(--bg-surface-solid)",
+                    color: active
+                      ? "var(--season-ink)"
+                      : "var(--text-secondary)",
+                    border: active
+                      ? "1px solid var(--season-primary)"
+                      : "1px solid var(--border-subtle)",
+                  }}
+                >
+                  {p.shortNum} · {p.label.split("(")[0].trim()}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </section>

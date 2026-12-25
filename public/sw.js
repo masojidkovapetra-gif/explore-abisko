@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v5";
-const API_CACHE = "explore-abisko-api-v5";
+const STATIC_CACHE = "explore-abisko-pwa-v6";
+const API_CACHE = "explore-abisko-api-v6";
 
 const PRECACHE_URLS = [
   "./",
@@ -36,6 +36,18 @@ const PRECACHE_URLS = [
   "./images/place-stf.jpg",
   "./images/place-abisko-village.jpg",
   "./images/place-riksgransen.jpg",
+  "./images/stay-stf.jpg",
+  "./images/stay-mountain-lodge.jpg",
+  "./images/stay-guesthouse.jpg",
+  "./images/stay-abiskonet.jpg",
+  "./images/stay-hotell-fjallet.jpg",
+  "./images/eat-kungsleden.jpg",
+  "./images/eat-storstugan.jpg",
+  "./images/eat-fjallkoket.jpg",
+  "./images/eat-godisfabriken.jpg",
+  "./images/eat-skystation.jpg",
+  "./images/eat-fjallboden.jpg",
+  "./images/eat-lapporten.jpg",
   "./images/aurora-lapporten.jpg",
   "./images/arctic-night-sky.jpg",
 ];

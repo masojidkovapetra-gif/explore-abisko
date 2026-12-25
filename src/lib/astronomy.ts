@@ -179,6 +179,37 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     });
   }
 
+  let darkStartsAt: string | null = null;
+  let hoursUntilDark: number | null = null;
+  let shortWaitForDark: string | null = null;
+
+  if (isDarkEnough) {
+    hoursUntilDark = 0;
+  } else if (!isMidnightSun) {
+    // Scan forward in 15-minute increments up to 24h to find when sun drops to <= -10°
+    for (let step = 1; step <= 96; step++) {
+      const probe = new Date(now.getTime() + step * 15 * 60_000);
+      const probeAlt = SunCalc.getPosition(probe, lat, lon).altitude;
+      if (probeAlt <= -10) {
+        const hrs = (step * 15) / 60;
+        hoursUntilDark = Number(hrs.toFixed(1));
+        darkStartsAt = formatAbiskoTime(probe);
+        if (hrs < 1) {
+          shortWaitForDark = "in under 1 hour";
+        } else if (hrs <= 1.75) {
+          shortWaitForDark = "in ~1–2 hours";
+        } else if (hrs <= 2.75) {
+          shortWaitForDark = "in ~2–3 hours";
+        } else if (hrs <= 3.75) {
+          shortWaitForDark = "in ~3–4 hours";
+        } else {
+          shortWaitForDark = `in ~${Math.round(hrs)} hours`;
+        }
+        break;
+      }
+    }
+  }
+
   return {
     localTimeStr: formatAbiskoTime(now),
     localDateStr: formatAbiskoDate(now),
@@ -194,6 +225,9 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     moonAltitudeDeg,
     moonIsUp,
     moonPhotoNote: getMoonPhotoNote(moonIlluminationPct, moonIsUp),
+    darkStartsAt,
+    hoursUntilDark,
+    shortWaitForDark,
     twilightSchedule,
   };
 }

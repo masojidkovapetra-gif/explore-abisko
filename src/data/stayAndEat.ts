@@ -4,7 +4,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "stf-turiststation",
     name: "STF Abisko Turiststation",
-    image: "./images/place-stf.jpg",
+    image: "./images/stay-stf.jpg",
     hub: "turiststation",
     hubLabel: "Abisko Turiststation",
     type: "Mountain Hotel, Hostel & Cabins",
@@ -24,7 +24,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "abisko-mountain-lodge",
     name: "Abisko Mountain Lodge",
-    image: "./images/place-abisko-village.jpg",
+    image: "./images/stay-mountain-lodge.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     type: "Boutique Mountain Lodge & Cabins",
@@ -44,7 +44,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "abisko-guesthouse",
     name: "Abisko Guesthouse & Activities",
-    image: "./images/place-stornabben.jpg",
+    image: "./images/stay-guesthouse.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     type: "Guesthouse Rooms, Apartments & Cabins",
@@ -64,7 +64,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "abisko-net",
     name: "Abisko.net Hostel & Cabins",
-    image: "./images/nature-tornetrask.jpg",
+    image: "./images/stay-abiskonet.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     type: "Hostel, Private Rooms & Timber Cabins",
@@ -84,7 +84,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "hotell-fjallet",
     name: "Hotell Fjället & Cabins (Björkliden)",
-    image: "./images/place-bjorkliden.jpg",
+    image: "./images/stay-hotell-fjallet.jpg",
     hub: "bjorkliden",
     hubLabel: "Björkliden (10 min W)",
     type: "Panoramic Mountain Hotel & Cabins",
@@ -107,6 +107,7 @@ export const EAT_PLACES: EatPlace[] = [
   {
     id: "restaurant-kungsleden",
     name: "Restaurant Kungsleden",
+    image: "./images/eat-kungsleden.jpg",
     hub: "turiststation",
     hubLabel: "Abisko Turiststation",
     kind: "Restaurant",
@@ -122,6 +123,7 @@ export const EAT_PLACES: EatPlace[] = [
   {
     id: "bistro-storstugan",
     name: "Bistro Storstugan",
+    image: "./images/eat-storstugan.jpg",
     hub: "turiststation",
     hubLabel: "Abisko Turiststation",
     kind: "Bistro & Fika",
@@ -137,6 +139,7 @@ export const EAT_PLACES: EatPlace[] = [
   {
     id: "brasserie-fjallkoket",
     name: "Brasserie Fjällköket",
+    image: "./images/eat-fjallkoket.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     kind: "Restaurant",
@@ -152,21 +155,23 @@ export const EAT_PLACES: EatPlace[] = [
   {
     id: "godisfabriken",
     name: "Godisfabriken Supermarket (GF)",
+    image: "./images/eat-godisfabriken.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     kind: "Grocery",
     booking: "Self-Catering",
-    hoursNote: "Daily (typically 09:00–19:00 / 20:00 in high season)",
+    hoursNote: "Daily 09:00–21:00 (10:00–21:00 off-peak)",
     summary:
-      "The essential village supermarket in Abisko Östra! Surprisingly well-stocked with fresh produce, pasta, breakfast items, vegan/gluten-free staples, snacks, and famous walls of Swedish candy.",
+      "The essential village supermarket in Abisko Östra! Well-stocked with fresh produce, pasta, breakfast items, vegan/gluten-free staples, snacks, and walls of Swedish candy.",
     mustKnow:
-      "If staying at STF Turiststation, plan a 25-min walk or stop off at Abisko Östra to stock up — there is NO full grocery store at Turiststation.",
+      "25-min walk from STF Turiststation (no full supermarket at STF). Also acts as an official Systembolaget pickup agent (ombud) if you order online days ahead.",
     coordinates: { lat: 68.3489, lng: 18.8319 },
     mapPointId: "map-grocery",
   },
   {
     id: "sky-station-cafe",
     name: "Aurora Sky Station Café & Dining",
+    image: "./images/eat-skystation.jpg",
     hub: "turiststation",
     hubLabel: "Mt. Njullá (900 m)",
     kind: "Mountain Café",
@@ -182,6 +187,7 @@ export const EAT_PLACES: EatPlace[] = [
   {
     id: "shop-fjallboden",
     name: "Shop Fjällboden (STF)",
+    image: "./images/eat-fjallboden.jpg",
     hub: "turiststation",
     hubLabel: "Abisko Turiststation",
     kind: "Gear & Trail Food",
@@ -197,6 +203,7 @@ export const EAT_PLACES: EatPlace[] = [
   {
     id: "restaurant-lapporten",
     name: "Restaurant Lapporten",
+    image: "./images/eat-lapporten.jpg",
     hub: "bjorkliden",
     hubLabel: "Björkliden (10 min W)",
     kind: "Restaurant",

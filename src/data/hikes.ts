@@ -204,7 +204,7 @@ export const HIKES: HikeTrail[] = [
     localTip:
       "Pair it with lunch at Restaurant Lapporten in Björkliden for one of Lapland's finest valley views.",
     coordinates: { lat: 68.4048, lng: 18.7001 },
-    mapPointId: "map-bjorkliden",
+    mapPointId: "map-silverfallet",
   },
   {
     id: "trollsjon",
@@ -229,6 +229,7 @@ export const HIKES: HikeTrail[] = [
     localTip:
       "Check train times to Låktatjåkka station carefully (only select trains stop there) or drive 20 min west on the E10.",
     coordinates: { lat: 68.4071, lng: 18.3688 },
+    mapPointId: "map-trollsjon",
   },
   {
     id: "lapporten-paddus",
@@ -253,5 +254,6 @@ export const HIKES: HikeTrail[] = [
     localTip:
       "Treat the Paddus site with quiet respect and leave all stones untouched. Carry an offline topo map above the treeline.",
     coordinates: { lat: 68.3168, lng: 18.898 },
+    mapPointId: "map-paddus",
   },
 ];

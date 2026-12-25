@@ -2,6 +2,7 @@ import {
   ArrowUpRight,
   Bookmark,
   ChevronRight,
+  Clock,
   Cloud,
   CloudRain,
   CloudSnow,
@@ -28,7 +29,7 @@ import type {
   WeatherSnapshot,
 } from "@/lib/types";
 import { computeFeelsLikeC, windCompassLabel } from "@/lib/liveFeeds";
-import { SEASONS, getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
+import { getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
 import { HIKES } from "@/data/hikes";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 
@@ -36,6 +37,7 @@ interface TodayTabProps {
   weather: WeatherSnapshot;
   astronomy: AstronomyData;
   verdict: VerdictResult;
+  tonightVerdict: VerdictResult;
   isDarkForAurora: boolean;
   activeSeason: SeasonId;
   detectedSeason: SeasonId;
@@ -94,6 +96,7 @@ export function TodayTab({
   weather,
   astronomy,
   verdict,
+  tonightVerdict,
   isDarkForAurora,
   activeSeason,
   detectedSeason,
@@ -108,13 +111,16 @@ export function TodayTab({
 }: TodayTabProps) {
   const feelsLike = computeFeelsLikeC(weather.temperatureC, weather.windSpeedMs);
   const season = getSeasonProfile(activeSeason);
+  const detectedProfile = getSeasonProfile(detectedSeason);
   const layering = getLayeringAdvice(feelsLike, activeSeason);
   const isPreviewingOtherSeason = activeSeason !== detectedSeason;
+  const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
 
+  const activeAuroraVerdict = isDarkForAurora ? verdict : tonightVerdict;
   const verdictAccent =
-    verdict.tone === "go"
+    activeAuroraVerdict.tone === "go"
       ? { fg: "var(--accent-go)", bg: "var(--accent-go-soft)" }
-      : verdict.tone === "wait"
+      : activeAuroraVerdict.tone === "wait"
         ? { fg: "var(--accent-wait)", bg: "var(--accent-wait-soft)" }
         : { fg: "var(--text-secondary)", bg: "var(--bg-surface-elevated)" };
 
@@ -156,7 +162,7 @@ export function TodayTab({
 
   return (
     <div className="space-y-4">
-      {/* Minimalist Photographic Seasonal Hero */}
+      {/* Dedicated Today in Abisko Hero */}
       <section className="surface-card overflow-hidden">
         <div className="relative h-64 w-full overflow-hidden">
           <img
@@ -201,13 +207,13 @@ export function TodayTab({
           <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-3 text-white">
             <div className="min-w-0">
               <p className="whitespace-nowrap text-[10.5px] font-medium uppercase tracking-[0.14em] text-white/75">
-                Swedish Lapland
+                Today in Abisko
               </p>
               <h1 className="mt-0.5 text-2xl leading-tight font-bold tracking-tight text-white">
-                Explore Abisko
+                {astronomy.localDateStr}
               </h1>
               <p className="mt-0.5 text-xs text-white/85">
-                {astronomy.localDateStr} · {astronomy.skyState}
+                {astronomy.skyState} · {season.tagline}
               </p>
             </div>
 
@@ -226,66 +232,25 @@ export function TodayTab({
           </div>
         </div>
 
-        {/* Clean 4-Season Selector */}
-        <div className="p-4">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
-              {isPreviewingOtherSeason ? `${season.name}` : "Season"}
-            </span>
-            {isPreviewingOtherSeason ? (
-              <button
-                type="button"
-                onClick={() => onSelectSeason(detectedSeason)}
-                className="text-[11px] font-semibold text-[var(--season-primary)]"
-              >
-                Reset to today
-              </button>
-            ) : (
-              <span className="mono-num text-[11px] text-[var(--text-muted)]">
-                {season.typicalTempC}
-              </span>
-            )}
-          </div>
-
-          <div
-            className="mt-2.5 grid grid-cols-4 gap-1.5"
-            role="radiogroup"
-            aria-label="Select Abisko season"
-          >
-            {SEASONS.map((s) => {
-              const active = s.id === activeSeason;
-              const Icon = SEASON_ICONS[s.id];
-              return (
-                <button
-                  key={s.id}
-                  id={`season-pill-${s.id}`}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  onClick={() => onSelectSeason(s.id)}
-                  className="flex flex-col items-center justify-center gap-1 rounded-2xl px-1.5 py-2.5 text-[11.5px] font-semibold outline-none transition-all focus-visible:ring-2 focus-visible:ring-[var(--season-primary)]"
-                  style={{
-                    background: active
-                      ? "var(--season-primary)"
-                      : "var(--bg-surface-elevated)",
-                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
-                  }}
-                >
-                  <Icon strokeWidth={1.75} className="h-4 w-4" />
-                  <span>{s.shortName}</span>
-                </button>
-              );
-            })}
-          </div>
-
-          <p className="mt-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            {season.tagline}. {season.vibe}
+        {/* Calm 1-line seasonal note (plus reset link if previewing another season) */}
+        <div className="flex items-center justify-between gap-3 px-4 py-3 text-xs">
+          <p className="leading-relaxed text-[var(--text-secondary)]">
+            {season.vibe}
           </p>
+          {isPreviewingOtherSeason && (
+            <button
+              type="button"
+              onClick={() => onSelectSeason(detectedSeason)}
+              className="shrink-0 whitespace-nowrap rounded-full bg-[var(--season-primary-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--season-primary)]"
+            >
+              Today ({detectedProfile.shortName})
+            </button>
+          )}
         </div>
       </section>
 
-      {/* Live Aurora Forecast Strip — Appears ONLY when skies are dark */}
-      {isDarkForAurora && (
+      {/* Tonight's Aurora Card — Live when dark, or helpful upcoming-night preview during daylight */}
+      {!isSummerSeason && (
         <button
           type="button"
           id="today-aurora-banner"
@@ -297,23 +262,52 @@ export function TodayTab({
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
               style={{ background: verdictAccent.bg, color: verdictAccent.fg }}
             >
-              <Sparkles strokeWidth={1.75} className="h-5 w-5" />
+              {isDarkForAurora ? (
+                <Sparkles strokeWidth={1.75} className="h-5 w-5" />
+              ) : (
+                <Clock strokeWidth={1.75} className="h-5 w-5" />
+              )}
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className="mono-num text-[10.5px] font-bold uppercase tracking-wider"
-                  style={{ color: verdictAccent.fg }}
-                >
-                  Tonight&apos;s Aurora · {verdict.statusLabel}
-                </span>
-                <span className="mono-num text-[11px] text-[var(--text-muted)]">
-                  Clouds {weather.clouds.low}%
-                </span>
-              </div>
-              <p className="mt-0.5 text-sm leading-snug font-semibold text-[var(--text-primary)]">
-                {verdict.headline}
-              </p>
+              {isDarkForAurora ? (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className="mono-num text-[10.5px] font-bold uppercase tracking-wider"
+                      style={{ color: verdictAccent.fg }}
+                    >
+                      Aurora Now · {verdict.statusLabel}
+                    </span>
+                    <span className="mono-num text-[11px] text-[var(--text-muted)]">
+                      Clouds {weather.clouds.low}%
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-sm leading-snug font-semibold text-[var(--text-primary)]">
+                    {verdict.headline}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mono-num text-[10.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Too Bright Now
+                    </span>
+                    <span
+                      className="mono-num text-[10.5px] font-semibold"
+                      style={{ color: verdictAccent.fg }}
+                    >
+                      · Dark {astronomy.shortWaitForDark ?? "tonight"}
+                      {astronomy.darkStartsAt ? ` (${astronomy.darkStartsAt})` : ""}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-sm leading-snug font-semibold text-[var(--text-primary)]">
+                    Tonight looks: {tonightVerdict.statusLabel}
+                  </p>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--text-secondary)]">
+                    {tonightVerdict.headline}
+                  </p>
+                </>
+              )}
             </div>
           </div>
           <ChevronRight
@@ -323,7 +317,7 @@ export function TodayTab({
         </button>
       )}
 
-      {/* Minimalist 2x2 Quick Navigation — Unified Single Seasonal Accent */}
+      {/* Minimalist 2x2 Quick Navigation */}
       <section aria-label="Quick navigation" className="grid grid-cols-2 gap-2.5">
         <button
           type="button"
@@ -529,7 +523,7 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* Minimalist Top Walks List */}
+      {/* Minimalist Featured Trails List */}
       <section className="surface-card p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">

@@ -17,6 +17,7 @@ interface AuroraHubTabProps {
   subTab: AuroraSubTabId;
   onChangeSubTab: (sub: AuroraSubTabId) => void;
   verdict: VerdictResult;
+  tonightVerdict: VerdictResult;
   weather: WeatherSnapshot;
   aurora: AuroraSnapshot;
   astronomy: AstronomyData;
@@ -43,6 +44,7 @@ export function AuroraHubTab({
   subTab,
   onChangeSubTab,
   verdict,
+  tonightVerdict,
   weather,
   aurora,
   astronomy,
@@ -84,6 +86,7 @@ export function AuroraHubTab({
       {subTab === "now" && (
         <NowTab
           verdict={verdict}
+          tonightVerdict={tonightVerdict}
           weather={weather}
           aurora={aurora}
           astronomy={astronomy}

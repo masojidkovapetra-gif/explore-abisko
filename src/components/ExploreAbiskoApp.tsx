@@ -284,6 +284,36 @@ export function ExploreAbiskoApp() {
     [activeWeather, activeAurora, astronomy, ignoreDaylight]
   );
 
+  // Projected upcoming dark-sky verdict for daylight hours ("in 2-3 hours it looks like this")
+  const tonightVerdict = useMemo(() => {
+    if (astronomy.isDarkEnough || ignoreDaylight) return verdict;
+
+    let projectedWeather = activeWeather;
+    if (
+      activeWeather.hourlyForecast &&
+      activeWeather.hourlyForecast.length > 0 &&
+      astronomy.hoursUntilDark !== null
+    ) {
+      const idx = Math.min(
+        activeWeather.hourlyForecast.length - 1,
+        Math.max(0, Math.round(astronomy.hoursUntilDark) - 1)
+      );
+      const slot = activeWeather.hourlyForecast[idx];
+      if (slot) {
+        projectedWeather = {
+          ...activeWeather,
+          clouds: {
+            low: slot.low,
+            mid: slot.mid,
+            high: slot.high,
+            total: Math.max(slot.low, slot.mid, slot.high),
+          },
+        };
+      }
+    }
+    return evaluateVerdict(projectedWeather, activeAurora, astronomy, true);
+  }, [activeWeather, activeAurora, astronomy, ignoreDaylight, verdict]);
+
   const isDarkForAurora =
     astronomy.isDarkEnough &&
     activeSeason !== "summer" &&
@@ -323,6 +353,9 @@ export function ExploreAbiskoApp() {
         isOffline={isOffline}
         savedCount={savedIds.length}
         onOpenSaved={handleOpenSaved}
+        activeSeason={activeSeason}
+        detectedSeason={detectedSeason}
+        onSelectSeason={(s) => setSelectedSeason(s === detectedSeason ? null : s)}
       />
 
       <main className="mx-auto max-w-lg px-4 pt-2 pb-6">
@@ -331,10 +364,13 @@ export function ExploreAbiskoApp() {
             weather={liveWeather}
             astronomy={astronomy}
             verdict={verdict}
+            tonightVerdict={tonightVerdict}
             isDarkForAurora={isDarkForAurora}
             activeSeason={activeSeason}
             detectedSeason={detectedSeason}
-            onSelectSeason={(s) => setSelectedSeason(s)}
+            onSelectSeason={(s) =>
+              setSelectedSeason(s === detectedSeason ? null : s)
+            }
             isRefreshing={isRefreshing}
             onRefreshLive={() => void fetchLiveFeeds()}
             onOpenTab={handleChangeTab}
@@ -353,6 +389,7 @@ export function ExploreAbiskoApp() {
               window.scrollTo({ top: 0, behavior: "instant" });
             }}
             verdict={verdict}
+            tonightVerdict={tonightVerdict}
             weather={activeWeather}
             aurora={activeAurora}
             astronomy={astronomy}

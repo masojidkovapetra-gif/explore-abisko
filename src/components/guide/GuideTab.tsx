@@ -269,7 +269,7 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 2. WHERE TO EAT & GROCERIES */}
+      {/* 2. WHERE TO EAT & GROCERIES — Real Photo for Every Venue */}
       {subTab === "eat" && (
         <section className="space-y-3" aria-label="Dining and groceries">
           <div className="surface-card p-4">
@@ -288,11 +288,11 @@ export function GuideTab({
                 </p>
                 <p>
                   • <strong className="text-[var(--text-primary)]">One supermarket</strong>{" "}
-                  — Godisfabriken in Abisko Östra (25 min walk from STF).
+                  — GF Supermarket (Godisfabriken) in Abisko Östra (25 min walk from STF).
                 </p>
                 <p>
                   • <strong className="text-[var(--text-primary)]">Alcohol</strong>{" "}
-                  — Systembolaget is in Kiruna (95 km); local store sells beer ≤ 3.5%.
+                  — Supermarket sells beer ≤ 3.5% and serves as a Systembolaget pickup point (order days ahead online); nearest walk-in store is Kiruna.
                 </p>
               </div>
             </div>
@@ -301,86 +301,96 @@ export function GuideTab({
           {filteredEat.map((place) => {
             const isSaved = savedIds.includes(place.id);
             return (
-              <article key={place.id} className="surface-card p-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+              <article key={place.id} className="surface-card overflow-hidden">
+                <div className="relative h-40 w-full overflow-hidden">
+                  <img
+                    src={place.image}
+                    alt={place.name}
+                    loading="lazy"
+                    className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(6,12,20,0.12) 35%, rgba(6,12,20,0.84) 100%)",
+                    }}
+                  />
+                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold backdrop-blur-md"
                         style={{
                           background:
                             place.booking === "Book Ahead"
-                              ? "var(--accent-wait-soft)"
-                              : "var(--bg-surface-elevated)",
-                          color:
-                            place.booking === "Book Ahead"
-                              ? "var(--accent-wait)"
-                              : "var(--text-secondary)",
+                              ? "rgba(217,119,6,0.88)"
+                              : "rgba(0,0,0,0.5)",
+                          color: "#ffffff",
                         }}
                       >
                         {place.booking}
                       </span>
-                      <span className="rounded-full bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                      <span className="rounded-full bg-black/48 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
                         {place.hubLabel}
                       </span>
-                      <span className="text-[10.5px] text-[var(--text-muted)]">
-                        {place.kind}
-                      </span>
                     </div>
-                    <h2 className="mt-1.5 flex items-center gap-1.5 text-base font-bold text-[var(--text-primary)]">
+
+                    <button
+                      type="button"
+                      aria-label={
+                        isSaved ? `Unsave ${place.name}` : `Save ${place.name}`
+                      }
+                      onClick={() => onToggleSave(place.id)}
+                      className="rounded-full bg-black/45 p-2 text-white backdrop-blur-md transition-colors hover:bg-black/65"
+                    >
+                      <Bookmark
+                        strokeWidth={1.75}
+                        className="h-3.5 w-3.5"
+                        fill={isSaved ? "currentColor" : "none"}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="absolute inset-x-4 bottom-3 text-white">
+                    <h2 className="flex items-center gap-1.5 text-base font-bold leading-snug text-white">
                       {place.kind === "Grocery" && (
                         <ShoppingBasket
                           strokeWidth={1.75}
-                          className="h-4 w-4 text-[var(--season-primary)]"
+                          className="h-4 w-4 shrink-0 text-white"
                         />
                       )}
                       <span>{place.name}</span>
                     </h2>
-                    <p className="mono-num mt-0.5 text-[11px] text-[var(--text-muted)]">
-                      {place.hoursNote}
+                    <p className="mt-0.5 text-[11px] text-white/80">
+                      {place.kind}
                     </p>
                   </div>
-
-                  <button
-                    type="button"
-                    aria-label={
-                      isSaved ? `Unsave ${place.name}` : `Save ${place.name}`
-                    }
-                    onClick={() => onToggleSave(place.id)}
-                    className="shrink-0 rounded-xl p-2 hover:bg-[var(--bg-surface-elevated)]"
-                    style={{
-                      color: isSaved
-                        ? "var(--season-primary)"
-                        : "var(--text-muted)",
-                    }}
-                  >
-                    <Bookmark
-                      strokeWidth={1.75}
-                      className="h-4 w-4"
-                      fill={isSaved ? "currentColor" : "none"}
-                    />
-                  </button>
                 </div>
 
-                <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {place.summary}
-                </p>
-
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface-subtle)] p-2.5 text-xs">
-                  <p className="text-[var(--text-secondary)]">
-                    <strong className="font-semibold text-[var(--text-primary)]">
-                      Note:{" "}
-                    </strong>
-                    {place.mustKnow}
+                <div className="p-4">
+                  <p className="mono-num text-[11px] font-medium text-[var(--text-muted)]">
+                    {place.hoursNote}
                   </p>
-                  <a
-                    href={`https://maps.google.com/?q=${place.coordinates.lat},${place.coordinates.lng}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mono-num shrink-0 font-semibold text-[var(--season-primary)]"
-                  >
-                    GPS ↗
-                  </a>
+                  <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {place.summary}
+                  </p>
+
+                  <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface-subtle)] p-2.5 text-xs">
+                    <p className="text-[var(--text-secondary)]">
+                      <strong className="font-semibold text-[var(--text-primary)]">
+                        Note:{" "}
+                      </strong>
+                      {place.mustKnow}
+                    </p>
+                    <a
+                      href={`https://maps.google.com/?q=${place.coordinates.lat},${place.coordinates.lng}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mono-num shrink-0 font-semibold text-[var(--season-primary)]"
+                    >
+                      GPS ↗
+                    </a>
+                  </div>
                 </div>
               </article>
             );

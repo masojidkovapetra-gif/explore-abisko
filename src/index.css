@@ -404,3 +404,40 @@ input[type="range"].nordic-slider::-moz-range-thumb {
 
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+.explore-map-divicon {
+  background: transparent;
+  border: none;
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--map-land);
+}
+
+.leaflet-control-zoom {
+  border: none !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+
+.leaflet-control-zoom a {
+  background: var(--bg-surface-solid) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-subtle) !important;
+  width: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
+}
+
+.leaflet-control-attribution {
+  font-size: 9px !important;
+  background: rgba(255, 255, 255, 0.72) !important;
+  color: #334155 !important;
+}
+
+[data-theme="red-night"] .leaflet-tile-pane {
+  filter: grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(420%) brightness(0.38) contrast(1.2);
+}
+

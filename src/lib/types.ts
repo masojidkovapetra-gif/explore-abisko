@@ -116,6 +116,9 @@ export interface AstronomyData {
   moonAltitudeDeg: number;
   moonIsUp: boolean;
   moonPhotoNote: string;
+  darkStartsAt: string | null;
+  hoursUntilDark: number | null;
+  shortWaitForDark: string | null;
   twilightSchedule: {
     label: string;
     time: string;
@@ -230,6 +233,7 @@ export interface StayPlace {
 export interface EatPlace {
   id: string;
   name: string;
+  image: string;
   hub: HubId;
   hubLabel: string;
   kind: "Restaurant" | "Bistro & Fika" | "Grocery" | "Mountain Café" | "Gear & Trail Food";

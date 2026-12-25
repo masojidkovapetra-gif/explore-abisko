@@ -1,4 +1,4 @@
-import { Moon, RefreshCw, Sparkles, Sun } from "lucide-react";
+import { Clock, RefreshCw, Sparkles, Sun } from "lucide-react";
 import type {
   AstronomyData,
   AuroraSnapshot,
@@ -17,6 +17,7 @@ import { TechDrawer } from "./TechDrawer";
 
 interface NowTabProps {
   verdict: VerdictResult;
+  tonightVerdict: VerdictResult;
   weather: WeatherSnapshot;
   aurora: AuroraSnapshot;
   astronomy: AstronomyData;
@@ -31,6 +32,7 @@ interface NowTabProps {
 
 export function NowTab({
   verdict,
+  tonightVerdict,
   weather,
   aurora,
   astronomy,
@@ -48,7 +50,10 @@ export function NowTab({
   const hasFallback = isLive && (!weatherLive || !auroraLive);
 
   const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
-  const showDarkForecast = !isLive || (astronomy.isDarkEnough && !isSummerSeason);
+  const isDarkNow = !isLive || astronomy.isDarkEnough;
+  const isDaylightPreview = isLive && !isDarkNow && !isSummerSeason;
+
+  const displayedVerdict = isDaylightPreview ? tonightVerdict : verdict;
 
   const syncedLabel = (() => {
     if (!lastSyncedAt) return "Syncing live feeds…";
@@ -61,10 +66,11 @@ export function NowTab({
     if (!isLive) {
       return `Night Preview · ${DEMO_SCENARIO_LIST.find((s) => s.id === dataMode)?.name ?? "Demo"}`;
     }
-    if (!showDarkForecast) {
-      return isSummerSeason
-        ? "Midnight Sun · Too bright for aurora"
-        : `${astronomy.skyState} · Waiting for dark skies`;
+    if (isSummerSeason) {
+      return "Midnight Sun · Too bright for aurora";
+    }
+    if (isDaylightPreview) {
+      return `Too bright now · Tonight's outlook · ${syncedLabel}`;
     }
     if (weatherLive && auroraLive) {
       return `Live · MET & NOAA · ${syncedLabel}`;
@@ -88,11 +94,13 @@ export function NowTab({
             style={{
               background: !isLive
                 ? "var(--accent-sky)"
-                : !showDarkForecast
+                : isSummerSeason
                   ? "var(--text-muted)"
-                  : hasFallback
+                  : isDaylightPreview
                     ? "var(--accent-wait)"
-                    : "var(--accent-go)",
+                    : hasFallback
+                      ? "var(--accent-wait)"
+                      : "var(--accent-go)",
             }}
           />
           <span className="truncate">{liveStatusText}</span>
@@ -125,60 +133,29 @@ export function NowTab({
         )}
       </div>
 
-      {/* Show Aurora Forecast ONLY when it is dark (or in Night Preview mode) */}
-      {!showDarkForecast ? (
+      {/* Summer Midnight Sun: honestly explain no dark sky tonight */}
+      {isLive && isSummerSeason ? (
         <section
           id="aurora-daylight-notice"
           className="surface-card space-y-5 p-6 text-center"
         >
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]">
-            {isSummerSeason ? (
-              <Sun strokeWidth={1.6} className="h-6 w-6" />
-            ) : (
-              <Moon strokeWidth={1.6} className="h-6 w-6" />
-            )}
+            <Sun strokeWidth={1.6} className="h-6 w-6" />
           </div>
 
           <div className="space-y-1.5">
             <p className="mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              {isSummerSeason
-                ? "Midnight Sun · 68.35° N"
-                : `Sun ${astronomy.sunAltitudeDeg}° · ${astronomy.skyState}`}
+              Midnight Sun · 68.35° N
             </p>
             <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-              {isSummerSeason
-                ? "Aurora Returns in Autumn"
-                : "Aurora Forecast Appears After Dark"}
+              Aurora Returns in Autumn
             </h1>
             <p className="mx-auto max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
-              {isSummerSeason
-                ? "Abisko has continuous daylight from late May to mid-August. The live Northern Lights forecast returns automatically when dark skies arrive in late August and September."
-                : "The sky is currently too bright to see Northern Lights. Live cloud layers, solar wind, and Go/Wait guidance unlock automatically once dusk deepens."}
+              Abisko has continuous daylight from late May to mid-August, so the
+              sky stays too bright for Northern Lights. Dark aurora nights
+              return in late August and September.
             </p>
           </div>
-
-          {!isSummerSeason && astronomy.twilightSchedule.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 text-left">
-              {astronomy.twilightSchedule.slice(0, 2).map((slot) => (
-                <div
-                  key={slot.label}
-                  className="surface-elevated rounded-xl px-3 py-2.5"
-                >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11px] text-[var(--text-secondary)]">
-                      {slot.label}
-                    </span>
-                    <span className="mono-num text-xs font-semibold text-[var(--text-primary)]">
-                      {slot.time}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
-                    {slot.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
 
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             <button
@@ -205,13 +182,48 @@ export function NowTab({
         </section>
       ) : (
         <>
+          {/* Daylight Upcoming-Night Forecast Banner */}
+          {isDaylightPreview && (
+            <section
+              id="aurora-daylight-preview-banner"
+              className="surface-card flex items-start gap-3 p-4"
+            >
+              <div
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  background: "var(--accent-wait-soft)",
+                  color: "var(--accent-wait)",
+                }}
+              >
+                <Clock strokeWidth={1.75} className="h-4 w-4" />
+              </div>
+              <div className="min-w-0 text-xs leading-relaxed">
+                <p className="font-semibold text-[var(--text-primary)]">
+                  Too bright right now — dark{" "}
+                  {astronomy.shortWaitForDark ?? "tonight"}
+                  {astronomy.darkStartsAt
+                    ? ` (from ${astronomy.darkStartsAt} CET)`
+                    : ""}
+                </p>
+                <p className="mt-0.5 text-[var(--text-secondary)]">
+                  The sun is currently at {astronomy.sunAltitudeDeg}° (
+                  {astronomy.skyState}). Here&apos;s how tonight&apos;s forecast
+                  looks once darkness arrives:
+                </p>
+              </div>
+            </section>
+          )}
+
           <VerdictCard
-            verdict={verdict}
+            verdict={displayedVerdict}
             weather={weather}
             onOpenSpots={onOpenSpots}
           />
 
-          <CompassDial compass={verdict.compass} tone={verdict.tone} />
+          <CompassDial
+            compass={displayedVerdict.compass}
+            tone={displayedVerdict.tone}
+          />
 
           <CloudLayers weather={weather} />
 
@@ -244,9 +256,13 @@ export function NowTab({
               className="rounded-full px-2.5 py-1 font-medium transition-colors"
               style={{
                 background:
-                  dataMode === s.id ? "var(--bg-surface-elevated)" : "transparent",
+                  dataMode === s.id
+                    ? "var(--bg-surface-elevated)"
+                    : "transparent",
                 color:
-                  dataMode === s.id ? "var(--text-primary)" : "var(--text-muted)",
+                  dataMode === s.id
+                    ? "var(--text-primary)"
+                    : "var(--text-muted)",
               }}
             >
               {s.shortLabel}
