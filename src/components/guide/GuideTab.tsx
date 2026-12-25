@@ -4,7 +4,10 @@ import {
   BedDouble,
   Bookmark,
   BookOpen,
+  Bus,
   Calendar,
+  Car,
+  CarTaxiFront,
   CheckSquare,
   ChevronDown,
   ChevronUp,
@@ -12,6 +15,7 @@ import {
   Flame,
   Info,
   PhoneCall,
+  Plane,
   ShoppingBasket,
   Square,
   TrainFront,
@@ -24,6 +28,7 @@ import {
   PACKING_ITEMS,
   PRACTICAL_TIPS,
   TRANSPORT_OPTIONS,
+  type TransportCategory,
 } from "@/data/natureAndPlan";
 import { ABISKO_STORIES } from "@/data/abiskoStories";
 import { SEASONS } from "@/lib/seasons";
@@ -39,6 +44,7 @@ interface GuideTabProps {
 }
 
 type HubFilter = "all" | Exclude<HubId, "beyond">;
+type TransportFilter = "all" | TransportCategory;
 
 const SUB_TABS: {
   id: GuideSubTabId;
@@ -47,7 +53,7 @@ const SUB_TABS: {
 }[] = [
   { id: "stay", label: "Stay", Icon: BedDouble },
   { id: "eat", label: "Eat", Icon: Utensils },
-  { id: "transport", label: "Train", Icon: TrainFront },
+  { id: "transport", label: "Travel", Icon: TrainFront },
   { id: "seasons", label: "Seasons", Icon: Calendar },
   { id: "stories", label: "Stories", Icon: BookOpen },
 ];
@@ -59,6 +65,22 @@ const HUBS: { id: HubFilter; label: string }[] = [
   { id: "bjorkliden", label: "Björkliden" },
 ];
 
+const TRANSPORT_FILTERS: { id: TransportFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "train", label: "Trains" },
+  { id: "bus", label: "Buses" },
+  { id: "taxi", label: "Taxi" },
+  { id: "other", label: "Flights & Car" },
+];
+
+function getTransportIcon(id: string, category: TransportCategory) {
+  if (category === "train") return TrainFront;
+  if (category === "bus") return Bus;
+  if (category === "taxi") return CarTaxiFront;
+  if (id.includes("flight")) return Plane;
+  return Car;
+}
+
 export function GuideTab({
   subTab,
   onChangeSubTab,
@@ -68,6 +90,8 @@ export function GuideTab({
   onToggleSave,
 }: GuideTabProps) {
   const [hub, setHub] = useState<HubFilter>("all");
+  const [transportFilter, setTransportFilter] =
+    useState<TransportFilter>("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showFoodTips, setShowFoodTips] = useState(false);
   const [checkedPacking, setCheckedPacking] = useState<Record<string, boolean>>(
@@ -81,6 +105,10 @@ export function GuideTab({
     hub === "all" ? STAY_PLACES : STAY_PLACES.filter((s) => s.hub === hub);
   const filteredEat =
     hub === "all" ? EAT_PLACES : EAT_PLACES.filter((e) => e.hub === hub);
+  const filteredTransport =
+    transportFilter === "all"
+      ? TRANSPORT_OPTIONS
+      : TRANSPORT_OPTIONS.filter((t) => t.category === transportFilter);
 
   const togglePackItem = (id: string) => {
     setCheckedPacking((prev) => {
@@ -155,6 +183,33 @@ export function GuideTab({
                   }}
                 >
                   {h.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {subTab === "transport" && (
+          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
+            {TRANSPORT_FILTERS.map((f) => {
+              const active = transportFilter === f.id;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    setTransportFilter(f.id);
+                    setExpandedId(null);
+                  }}
+                  className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
+                  style={{
+                    background: active
+                      ? "var(--season-primary)"
+                      : "var(--bg-surface-elevated)",
+                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                  }}
+                >
+                  {f.label}
                 </button>
               );
             })}
@@ -426,42 +481,68 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 3. TRANSPORT — Clean Two-Stop Note + Tap-to-Expand Options */}
+      {/* 3. TRAVEL — Trains, Buses, Taxi & Arrival */}
       {subTab === "transport" && (
-        <section className="space-y-3" aria-label="Transport">
-          <div className="surface-card p-4">
-            <div className="flex items-center gap-2">
-              <AlertTriangle
-                strokeWidth={1.8}
-                className="h-4 w-4 text-[var(--accent-wait)]"
-              />
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                Two Train Stops (2 km Apart)
-              </h2>
-            </div>
-
-            <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              <div className="surface-elevated rounded-2xl p-3">
-                <p className="font-semibold text-[var(--season-primary)]">
-                  Turiststation
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                  STF · Kungsleden · Sky Station
-                </p>
+        <section className="space-y-3" aria-label="Trains, buses, and taxi">
+          {(transportFilter === "all" || transportFilter === "train") && (
+            <div className="surface-card p-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle
+                  strokeWidth={1.8}
+                  className="h-4 w-4 text-[var(--accent-wait)]"
+                />
+                <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                  Two Train Stops (2 km Apart)
+                </h2>
               </div>
-              <div className="surface-elevated rounded-2xl p-3">
-                <p className="font-semibold text-[var(--season-primary)]">
-                  Abisko Östra
-                </p>
-                <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                  Village · Lodges · Supermarket
-                </p>
-              </div>
-            </div>
-          </div>
 
-          {TRANSPORT_OPTIONS.map((t) => {
+              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                <div className="surface-elevated rounded-2xl p-3">
+                  <p className="font-semibold text-[var(--season-primary)]">
+                    Turiststation
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                    STF · Kungsleden · Sky Station
+                  </p>
+                </div>
+                <div className="surface-elevated rounded-2xl p-3">
+                  <p className="font-semibold text-[var(--season-primary)]">
+                    Abisko Östra
+                  </p>
+                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                    Village · Lodges · Supermarket
+                  </p>
+                </div>
+              </div>
+              <p className="mt-2.5 text-[11px] text-[var(--text-muted)]">
+                Connected by a 25 min walk along E10, a 3 min train hop, Bus 91, or a short lodge shuttle.
+              </p>
+            </div>
+          )}
+
+          {transportFilter === "taxi" && (
+            <div className="surface-card flex items-start gap-3 p-4 text-xs">
+              <div
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                style={{
+                  background: "var(--season-primary-soft)",
+                  color: "var(--season-primary)",
+                }}
+              >
+                <CarTaxiFront strokeWidth={1.8} className="h-5 w-5" />
+              </div>
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                <strong className="font-semibold text-[var(--text-primary)]">
+                  Pre-book required:{" "}
+                </strong>
+                There is no Uber, Bolt, or street taxi stand in Abisko. Arrange airport and local rides in advance by phone, web, or WhatsApp.
+              </p>
+            </div>
+          )}
+
+          {filteredTransport.map((t) => {
             const isOpen = expandedId === t.id;
+            const ModeIcon = getTransportIcon(t.id, t.category);
             return (
               <article key={t.id} className="surface-card overflow-hidden">
                 <button
@@ -469,36 +550,89 @@ export function GuideTab({
                   onClick={() => toggleExpand(t.id)}
                   className="flex w-full items-center justify-between gap-3 p-4 text-left"
                 >
-                  <div className="min-w-0">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
-                      {t.mode} · {t.frequency}
-                    </p>
-                    <h3 className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
-                      {t.title}
-                    </h3>
-                    <p className="mono-num mt-0.5 text-xs text-[var(--text-muted)]">
-                      {t.duration}
-                    </p>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                      style={{
+                        background: "var(--season-primary-soft)",
+                        color: "var(--season-primary)",
+                      }}
+                    >
+                      <ModeIcon strokeWidth={1.8} className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                          {t.mode}
+                        </p>
+                        {t.priceHint && (
+                          <span className="mono-num rounded-full bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
+                            {t.priceHint}
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                        {t.title}
+                      </h3>
+                      <p className="mono-num mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">
+                        {t.duration}
+                      </p>
+                    </div>
                   </div>
                   {isOpen ? (
-                    <ChevronUp strokeWidth={1.8} className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                    <ChevronUp
+                      strokeWidth={1.8}
+                      className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                    />
                   ) : (
-                    <ChevronDown strokeWidth={1.8} className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+                    <ChevronDown
+                      strokeWidth={1.8}
+                      className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                    />
                   )}
                 </button>
 
                 {isOpen && (
-                  <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                  <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                    <p className="text-[11px] font-semibold text-[var(--text-muted)]">
+                      {t.frequency}
+                    </p>
                     <p className="leading-relaxed text-[var(--text-secondary)]">
                       {t.summary}
                     </p>
-                    <p className="text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--text-primary)]">
-                        Tip:{" "}
+
+                    {t.details.length > 0 && (
+                      <ul className="space-y-1.5 text-[var(--text-secondary)]">
+                        {t.details.map((point) => (
+                          <li key={point} className="flex items-start gap-2">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
+                            <span className="leading-relaxed">{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+
+                    <p className="rounded-xl bg-[var(--bg-surface-solid)] px-3 py-2 text-[var(--text-secondary)]">
+                      <strong className="font-semibold text-[var(--season-primary)]">
+                        Local tip:{" "}
                       </strong>
                       {t.bookingTip}
                     </p>
+
                     <div className="flex flex-wrap gap-2 pt-0.5">
+                      {t.phone && (
+                        <a
+                          href={`tel:${t.phone}`}
+                          className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-semibold"
+                          style={{
+                            background: "var(--season-primary)",
+                            color: "var(--season-ink)",
+                          }}
+                        >
+                          <PhoneCall strokeWidth={1.8} className="h-3 w-3" />
+                          <span>Call / WhatsApp</span>
+                        </a>
+                      )}
                       {t.links.map((link) => (
                         <a
                           key={link.label}

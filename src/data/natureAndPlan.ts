@@ -13,14 +13,20 @@ export interface WildlifeSpecies {
   note: string;
 }
 
+export type TransportCategory = "train" | "bus" | "taxi" | "other";
+
 export interface TransportOption {
   id: string;
+  category: TransportCategory;
   mode: string;
   title: string;
   duration: string;
   frequency: string;
+  priceHint?: string;
   summary: string;
+  details: string[];
   bookingTip: string;
+  phone?: string;
   links: { label: string; url: string }[];
 }
 
@@ -130,59 +136,208 @@ export const WILDLIFE: WildlifeSpecies[] = [
 
 export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
-    id: "train",
-    mode: "Train",
-    title: "SJ Night Train & Vy Arctic Train",
-    duration: "17h from Stockholm · 1h 15m from Kiruna · 1h 30m from Narvik",
-    frequency: "2–3 trains daily in each direction",
+    id: "train-night",
+    category: "train",
+    mode: "Night Train",
+    title: "SJ Night Train (Stockholm ⇄ Abisko ⇄ Narvik)",
+    duration: "~17h from Stockholm C / Arlanda",
+    frequency: "Daily direct overnight sleeper (Trains 94 & 93)",
+    priceHint: "Book early",
     summary:
-      "The most scenic and reliable way to reach Abisko. Direct overnight sleeper Train 94 runs Stockholm → Kiruna → Abisko → Narvik, and daytime Arctic Trains connect Kiruna and Norway's fjords.",
+      "The classic Arctic railway journey across Sweden into Lapland. Direct sleeper Train 94 departs Stockholm C in the evening (also stops at Arlanda C) and arrives in Abisko the next morning.",
+    details: [
+      "Choose between reclining seats, 6-bed couchettes, 2/3-bed sleepers, or 1st-class private compartments with shower.",
+      "Stops at both Abisko Östra and Abisko Turiststation — pick the right stop on your ticket.",
+      "Check SJ.se before summer travel: planned track work on Malmbanan can occasionally require a transfer at Boden or replacement bus.",
+    ],
     bookingTip:
-      "Double-check your stop before booking: 'Abisko Östra' (village, Guesthouse, Mountain Lodge, supermarket) vs. 'Abisko Turiststation' (STF & Sky Station).",
+      "Book 2–3 months ahead for Dec–Mar aurora season. Booking your whole route on one SJ ticket includes SJ's travel guarantee if delays happen.",
+    links: [
+      { label: "SJ.se Timetables & Tickets", url: "https://www.sj.se/en" },
+    ],
+  },
+  {
+    id: "train-arctic",
+    category: "train",
+    mode: "Regional Train",
+    title: "Arctic Circle Train (Kiruna ⇄ Abisko ⇄ Narvik)",
+    duration: "1h 15m Kiruna · 10m Björkliden · 30m Riksgränsen · 1h 30m Narvik",
+    frequency: "2–3 trains daily each way",
+    priceHint: "From ~90 SEK",
+    summary:
+      "Daytime regional and scenic trains linking Kiruna, Abisko, Björkliden, Riksgränsen, and Norway's Ofoten Line down to Narvik fjord.",
+    details: [
+      "Easy car-free day trips: 10 min to Björkliden ski slopes, 30 min to Riksgränsen, or 1.5h down the steep fjord cliffs to Narvik.",
+      "No ticket booths or machines at Abisko stations — buy your ticket in the SJ or Vy app before boarding.",
+      "Sit on the right side heading north (left heading south) for the best Lake Torneträsk & fjord views.",
+    ],
+    bookingTip:
+      "Heavy iron-ore freight shares this single-track line (Malmbanan) — allow a generous buffer before flights out of Kiruna.",
     links: [
       { label: "SJ.se (Sweden)", url: "https://www.sj.se/en" },
-      { label: "Vy.se (Arctic Train)", url: "https://www.vy.se/en" },
+      { label: "Vy.se (Ofoten Line)", url: "https://www.vy.se/en" },
     ],
   },
   {
-    id: "flight-kiruna",
-    mode: "Plane + Transfer",
-    title: "Kiruna Airport (KRN) → Abisko",
-    duration: "1h 20m – 1h 35m drive (100 km along E10)",
-    frequency: "Daily SAS / Norwegian flights from Stockholm (ARN)",
+    id: "bus-91",
+    category: "bus",
+    mode: "Public Bus",
+    title: "Länstrafiken Norrbotten — Bus Line 91",
+    duration: "1h 25m Kiruna ⇄ Abisko · continues to Björkliden & Riksgränsen",
+    frequency: "1–2 daily (seasonal timetable)",
+    priceHint: "~150–250 SEK",
     summary:
-      "Closest airport to Abisko. Connect via pre-booked airport shuttle transfer (Visit Abisko / Kiruna Buss), rental car, taxi, or shuttle into Kiruna + Arctic Train.",
+      "Affordable regional public coach running along the E10 between Kiruna bus station, Kiruna Airport (select runs), Abisko Östra, Abisko Turiststation, Björkliden, and Riksgränsen.",
+    details: [
+      "Buy tickets in the Länstrafiken Norrbotten app or tap a contactless card directly on the bus.",
+      "Great budget option between Abisko Östra, Turiststation, and Björkliden when times line up.",
+      "To continue into Narvik (Norway) by bus, change at Riksgränsen to the Norwegian connecting bus.",
+    ],
     bookingTip:
-      "Pre-book airport transfer shuttles at least 48h ahead — there are no spontaneous walk-up buses waiting at Kiruna Airport for Abisko.",
+      "Line 91 runs on a strict public timetable and cannot wait for delayed flights. Always verify the seasonal schedule before relying on it.",
     links: [
-      { label: "Kiruna Airport (Swedavia)", url: "https://www.swedavia.com/kiruna/" },
-      { label: "Länstrafiken Bus 91", url: "https://lanstrafikennorrbotten.se/" },
+      {
+        label: "Länstrafiken Norrbotten",
+        url: "https://lanstrafikennorrbotten.se/",
+      },
     ],
   },
   {
-    id: "flight-narvik",
-    mode: "Norway Option",
-    title: "Harstad/Narvik Evenes Airport (EVE)",
-    duration: "2h 15m – 2h 45m via Narvik & E10",
-    frequency: "Flights from Oslo + scenic Arctic Train from Narvik",
+    id: "bus-shuttle",
+    category: "bus",
+    mode: "Airport Shuttle",
+    title: "Visit Abisko & Abisko Transfers (KRN ⇄ Abisko)",
+    duration: "1h 20m – 1h 35m door-to-door",
+    frequency: "Daily · timed to SAS & Norwegian flights",
+    priceHint: "~350–600 SEK",
     summary:
-      "A great alternative if combining Abisko with Lofoten or Tromsø. Take the airport bus to Narvik, then ride the spectacular Ofoten Railway right into Abisko.",
+      "Shared transfer coaches and minibuses synced with Kiruna Airport (KRN) flights, dropping you directly at STF Turiststation, Abisko Guesthouse, AML, and Björkliden.",
+    details: [
+      "Visit Abisko (Abisko Bus) and Abisko / Kiruna Transfers also connect Abisko with Kiruna city center and ICEHOTEL in Jukkasjärvi.",
+      "Drivers monitor incoming flights and meet passengers outside Kiruna Airport arrivals.",
+      "Space for large suitcases and ski bags — mention ski gear when booking.",
+    ],
     bookingTip:
-      "No border control hassle inside Schengen, though remember Norway uses NOK and Sweden uses SEK (cards accepted everywhere!).",
-    links: [{ label: "Arctic Train Narvik", url: "https://www.vy.se/en" }],
+      "Pre-book online at least 48 hours ahead — there are no spontaneous walk-up buses waiting at Kiruna Airport for Abisko.",
+    links: [
+      { label: "Visit Abisko Bus", url: "https://www.visitabisko.com/" },
+      { label: "Abisko Transfers", url: "https://abiskotransfers.se/" },
+    ],
+  },
+  {
+    id: "bus-kiruna-airport",
+    category: "bus",
+    mode: "Connecting Bus",
+    title: "Kiruna Flygbussen & Nikkaluoktaexpressen",
+    duration: "15m KRN → Kiruna · 1h 15m Kiruna → Nikkaluokta",
+    frequency: "Every regular flight (Flygbussen)",
+    priceHint: "Card on board",
+    summary:
+      "Useful if you fly into Kiruna and connect to the train in town — or if you're finishing a Kungsleden trek in Nikkaluokta.",
+    details: [
+      "Kiruna Flygbussen meets every regular flight between Kiruna Airport and Kiruna center (no pre-booking needed; pay by card on board).",
+      "From Kiruna center, take the free station shuttle or a short taxi to Kiruna Railway Station for the Arctic Train to Abisko.",
+      "Nikkaluoktaexpressen runs spring–autumn between Nikkaluokta, Kiruna Airport, and Kiruna (ideal for Kungsleden thru-hikers).",
+    ],
+    bookingTip:
+      "There is no ATM or currency exchange at Kiruna Airport — keep a contactless card or Apple/Google Pay ready.",
+    links: [
+      {
+        label: "Swedavia Kiruna Buses",
+        url: "https://www.swedavia.com/kiruna/bus/",
+      },
+      {
+        label: "Nikkaluoktaexpressen",
+        url: "https://nikkaluoktaexpressen.se/",
+      },
+    ],
+  },
+  {
+    id: "taxi-airport",
+    category: "taxi",
+    mode: "Private Taxi",
+    title: "Pre-Booked Taxis (Kiruna, Airport & Narvik)",
+    duration: "1h 15m from Kiruna/KRN · 1h 10m from Narvik",
+    frequency: "24/7 by advance booking",
+    priceHint: "~2,400–2,800 SEK / car",
+    summary:
+      "There is no Uber, Bolt, or street taxi stand in Abisko — all taxis must be pre-booked via phone, website, or WhatsApp, usually at a fixed price per vehicle.",
+    details: [
+      "Ideal for groups of 3–8 splitting a fixed-rate car or minivan, late-night arrivals, or bulky ski/camera luggage.",
+      "Fixed rates Kiruna/KRN ⇄ Abisko typically run ~2,400–2,800 SEK (1–4 pax) or ~2,800–3,200 SEK (5–8 seat van).",
+      "Key providers: Abisko / Kiruna Transfers (+46 70 592 31 04), Visit Abisko (+46 980 268 390), Flygtaxi (+46 8 120 920 00), and local Kiruna taxis (e.g. Aurora Taxi Kiruna +46 73 672 65 63).",
+    ],
+    bookingTip:
+      "Always agree on a fixed price before departure and mention your flight number plus any ski bags or child seats.",
+    phone: "+46705923104",
+    links: [
+      { label: "Abisko Transfers", url: "https://abiskotransfers.se/" },
+      { label: "Swedavia Kiruna Taxi", url: "https://www.swedavia.com/kiruna/taxi/" },
+    ],
+  },
+  {
+    id: "taxi-local",
+    category: "taxi",
+    mode: "Local Hops",
+    title: "Getting Between Abisko Östra, STF & Björkliden",
+    duration: "5m drive · 3m train · 25m walk (Östra ⇄ STF)",
+    frequency: "On demand via lodges / train",
+    priceHint: "Ask reception",
+    summary:
+      "Moving around the valley without a car is easy once you know the short local links between Abisko Östra village, STF Turiststation, and Björkliden (8 km).",
+    details: [
+      "Walking Östra ⇄ STF takes 25–30 min along the cleared path beside E10 — wear a headlamp, reflector, and microspikes in winter.",
+      "For heavy luggage or −20°C cold, ask STF, Abisko Mountain Lodge, or Abisko Guesthouse reception to arrange a short local transfer or taxi.",
+      "Between Abisko and Björkliden (8 km west), the train takes just 10 minutes — or check Bus 91 and local shuttle pickups.",
+    ],
+    bookingTip:
+      "Many guided winter tours include free hotel pickup across both Abisko Östra and Turiststation — confirm your pickup point when booking.",
+    links: [
+      { label: "Visit Abisko Local Transfer", url: "https://www.visitabisko.com/" },
+    ],
+  },
+  {
+    id: "flight-airports",
+    category: "other",
+    mode: "Flights",
+    title: "Kiruna (KRN) & Harstad/Narvik Evenes (EVE)",
+    duration: "1h 30m flight from Stockholm → KRN · 1h 45m Oslo → EVE",
+    frequency: "Daily SAS & Norwegian flights",
+    summary:
+      "Two Arctic airports serve Abisko: Kiruna (Sweden, 100 km east) is closest and easiest; Evenes (Norway, 145 km west) is great when combining Abisko with Lofoten or Tromsø.",
+    details: [
+      "Kiruna (KRN): Connect via pre-booked shuttle bus, taxi, rental car, or Flygbussen + Arctic Train.",
+      "Evenes (EVE): Take Flybussen to Narvik (1h), then ride the spectacular Ofoten Railway right into Abisko (1h 30m).",
+      "Seamless Schengen border between Sweden and Norway (bring passport/national ID; cards work in both SEK and NOK).",
+    ],
+    bookingTip:
+      "Book airport transfers at the same time as your flight — winter flights sell out shuttles fast.",
+    links: [
+      { label: "Kiruna Airport (KRN)", url: "https://www.swedavia.com/kiruna/" },
+      { label: "Evenes Airport (EVE)", url: "https://avinor.no/en/airport/harstadnarvik-airport/" },
+    ],
   },
   {
     id: "car-e10",
-    mode: "Car / E10",
+    category: "other",
+    mode: "Driving E10",
     title: "Driving the E10 Arctic Highway",
     duration: "1h 15m from Kiruna · 1h 10m from Narvik",
-    frequency: "Open year-round (watch storm closures near Riksgränsen)",
+    frequency: "Open year-round (watch storm closures)",
     summary:
-      "Spectacular highway hugging Lake Torneträsk. Winter tires are legally required Dec 1 – Mar 31 (studded tires strongly recommended for icy snowpack).",
+      "One of Scandinavia's most dramatic mountain roads, hugging Lake Torneträsk from Kiruna to the Norwegian fjords.",
+    details: [
+      "Winter tires are legally required Dec 1 – Mar 31; studded tires are strongly recommended on packed Arctic snow and black ice.",
+      "Reindeer and moose frequently stand on the road — slow down at dusk, dawn, and blind curves.",
+      "Automated card-only fuel station in Abisko Östra; check Trafikverket for winter convoy driving or storm closures near Riksgränsen.",
+    ],
     bookingTip:
-      "Watch constantly for reindeer & moose on the road, fuel up in Kiruna or Abisko Östra (automated card pump), and check Trafikverket before crossing toward Norway in winter gales.",
+      "Most visitors don't need a car inside Abisko — trains, tours, and trails are right at your doorstep.",
     links: [
-      { label: "Trafikverket Road Status", url: "https://www.trafikverket.se/trafikinformation/vag/" },
+      {
+        label: "Trafikverket Road Status",
+        url: "https://www.trafikverket.se/trafikinformation/vag/",
+      },
     ],
   },
 ];

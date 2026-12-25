@@ -7,7 +7,11 @@ import {
   ChevronRight,
   ChevronUp,
   Clock,
+  Cloud,
+  CloudRain,
+  CloudSnow,
   CloudSun,
+  Droplets,
   Leaf,
   Map,
   RefreshCw,
@@ -15,8 +19,11 @@ import {
   Snowflake,
   Sparkles,
   Sun,
+  Thermometer,
   TrainFront,
   Trees,
+  Wind,
+  X,
 } from "lucide-react";
 import type {
   AstronomyData,
@@ -27,11 +34,38 @@ import type {
   VerdictResult,
   WeatherSnapshot,
 } from "@/lib/types";
-import { computeFeelsLikeC } from "@/lib/liveFeeds";
+import { computeFeelsLikeC, windCompassLabel } from "@/lib/liveFeeds";
 import { getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
+
+function describeWeatherSymbol(symbolCode?: string): {
+  label: string;
+  Icon: typeof Sun;
+} {
+  const code = (symbolCode ?? "").toLowerCase();
+  if (code.includes("snow") || code.includes("sleet")) {
+    return { label: "Snow showers", Icon: CloudSnow };
+  }
+  if (code.includes("rain")) {
+    return { label: "Rain", Icon: CloudRain };
+  }
+  if (code.includes("clearsky") || code.includes("fair")) {
+    return { label: "Clear & bright", Icon: Sun };
+  }
+  if (code.includes("partlycloudy")) {
+    return { label: "Partly cloudy", Icon: CloudSun };
+  }
+  if (code.includes("cloudy") || code.includes("fog")) {
+    return { label: "Cloudy sky", Icon: Cloud };
+  }
+  return { label: "Partly cloudy", Icon: CloudSun };
+}
+
+function formatTemp(t: number): string {
+  return `${t > 0 ? `+${t}` : t}°`;
+}
 
 interface TodayTabProps {
   weather: WeatherSnapshot;
@@ -367,15 +401,23 @@ export function TodayTab({
   onToggleSave,
 }: TodayTabProps) {
   const [showWearDetail, setShowWearDetail] = useState(false);
+  const [showWeatherDetail, setShowWeatherDetail] = useState(false);
 
   const isPreviewingOtherSeason = activeSeason !== detectedSeason;
   const season = getSeasonProfile(activeSeason);
   const detectedProfile = getSeasonProfile(detectedSeason);
 
+  const liveFeelsLike = computeFeelsLikeC(
+    weather.temperatureC,
+    weather.windSpeedMs
+  );
   const effectiveFeelsLike = isPreviewingOtherSeason
     ? PREVIEW_TYPICAL_TEMP_C[activeSeason]
-    : computeFeelsLikeC(weather.temperatureC, weather.windSpeedMs);
+    : liveFeelsLike;
   const layering = getLayeringAdvice(effectiveFeelsLike, activeSeason);
+  const currentWeatherInfo = describeWeatherSymbol(weather.symbolCode);
+  const CurrentWeatherIcon = currentWeatherInfo.Icon;
+  const windDir = windCompassLabel(weather.windDirectionDeg);
 
   const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
   const activeAuroraVerdict = isDarkForAurora ? verdict : tonightVerdict;
@@ -443,9 +485,9 @@ export function TodayTab({
 
   return (
     <div className="space-y-6">
-      {/* 1. Calm Photo-First Hero + Crisp Essentials */}
+      {/* 1. Dramatic Photo-First Hero + Clickable Weather + Crisp Essentials */}
       <section className="surface-card overflow-hidden">
-        <div className="relative h-64 w-full overflow-hidden">
+        <div className="relative h-[370px] w-full overflow-hidden sm:h-[410px]">
           <img
             key={season.id}
             src={season.heroImage}
@@ -456,44 +498,213 @@ export function TodayTab({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(16,16,14,0.14) 0%, rgba(16,16,14,0.22) 50%, var(--season-scrim) 100%)",
+                "linear-gradient(180deg, rgba(16,16,14,0.22) 0%, rgba(16,16,14,0.06) 38%, rgba(16,16,14,0.34) 68%, var(--season-scrim) 100%)",
             }}
           />
 
           <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/42 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
               <ActiveSeasonIcon strokeWidth={1.8} className="h-3.5 w-3.5" />
               <span>{astronomy.localDateStr}</span>
             </span>
 
             <button
               type="button"
-              id="today-refresh-weather"
-              onClick={onRefreshLive}
-              disabled={isRefreshing}
-              className="mono-num inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md"
-              title="Refresh live temperature"
+              id="today-weather-toggle"
+              aria-expanded={showWeatherDetail}
+              onClick={() => setShowWeatherDetail((v) => !v)}
+              className="mono-num inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/48 px-3.5 py-1.5 text-[11.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
+              title="Tap for Abisko live weather & forecast"
             >
-              <span>
-                {weather.temperatureC > 0
-                  ? `+${weather.temperatureC}`
-                  : weather.temperatureC}
-                °C
-              </span>
-              <RefreshCw
-                strokeWidth={1.8}
-                className={`h-3 w-3 opacity-80 ${isRefreshing ? "animate-spin" : ""}`}
-              />
+              <CurrentWeatherIcon strokeWidth={1.9} className="h-3.5 w-3.5" />
+              <span>{formatTemp(weather.temperatureC)}C</span>
+              {showWeatherDetail ? (
+                <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
+              ) : (
+                <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
+              )}
             </button>
           </div>
 
           <div className="absolute inset-x-5 bottom-5 text-white">
-            <h1 className="font-display text-[28px] leading-[1.12] font-semibold text-white">
+            <h1 className="font-display text-[32px] leading-[1.08] font-semibold tracking-[-0.01em] text-white drop-shadow-sm">
               {astronomy.timeGreeting}
             </h1>
-            <p className="mt-1 text-xs text-white/85">{season.tagline}</p>
+            <p className="mt-1.5 text-[13px] font-medium text-white/90">
+              {season.tagline}
+            </p>
           </div>
         </div>
+
+        {/* Clickable Live Weather Drawer (MET Norway) */}
+        {showWeatherDetail && (
+          <div
+            id="today-weather-panel"
+            className="space-y-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                  style={{
+                    background: "var(--season-primary-soft)",
+                    color: "var(--season-primary)",
+                  }}
+                >
+                  <CurrentWeatherIcon strokeWidth={1.8} className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    {formatTemp(weather.temperatureC)}C · {currentWeatherInfo.label}
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Live in Abisko · MET Norway
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  id="today-refresh-weather"
+                  onClick={onRefreshLive}
+                  disabled={isRefreshing}
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)]"
+                  title="Refresh live forecast"
+                >
+                  <RefreshCw
+                    strokeWidth={1.8}
+                    className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
+                  />
+                  <span>Sync</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label="Close weather details"
+                  onClick={() => setShowWeatherDetail(false)}
+                  className="rounded-full p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X strokeWidth={1.8} className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* 4 Key Live Weather Metrics */}
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5">
+                <p className="flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-muted)]">
+                  <Thermometer strokeWidth={1.8} className="h-3 w-3" />
+                  Feels like
+                </p>
+                <p className="mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                  {formatTemp(liveFeelsLike)}C
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5">
+                <p className="flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-muted)]">
+                  <Wind strokeWidth={1.8} className="h-3 w-3" />
+                  Wind
+                </p>
+                <p className="mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                  {weather.windSpeedMs} m/s{" "}
+                  <span className="text-[11px] font-semibold text-[var(--text-muted)]">
+                    {windDir}
+                  </span>
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5">
+                <p className="flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-muted)]">
+                  <Cloud strokeWidth={1.8} className="h-3 w-3" />
+                  Clouds
+                </p>
+                <p className="mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                  {weather.clouds.total}%{" "}
+                  <span className="text-[10.5px] font-medium text-[var(--text-muted)]">
+                    low {weather.clouds.low}%
+                  </span>
+                </p>
+              </div>
+              <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5">
+                <p className="flex items-center gap-1 text-[10.5px] font-medium text-[var(--text-muted)]">
+                  <Droplets strokeWidth={1.8} className="h-3 w-3" />
+                  Precip
+                </p>
+                <p className="mono-num mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                  {(weather.precipitationMm ?? 0).toFixed(1)} mm
+                </p>
+              </div>
+            </div>
+
+            {/* Next Hours Strip */}
+            {weather.hourlyForecast && weather.hourlyForecast.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-medium text-[var(--text-secondary)]">
+                  {weather.nextHoursCloudSummary}
+                </p>
+                <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
+                  {weather.hourlyForecast.map((slot) => {
+                    const slotCloud = Math.max(slot.low, slot.mid, slot.high);
+                    return (
+                      <div
+                        key={slot.timeLabel}
+                        className="flex min-w-[66px] shrink-0 flex-col items-center rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2 text-center"
+                      >
+                        <span className="mono-num text-[10.5px] text-[var(--text-muted)]">
+                          {slot.timeLabel}
+                        </span>
+                        <span className="mono-num mt-0.5 text-xs font-bold text-[var(--text-primary)]">
+                          {formatTemp(slot.tempC)}
+                        </span>
+                        <span className="mono-num mt-0.5 text-[10px] text-[var(--text-muted)]">
+                          ☁ {slotCloud}%
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 3-Day Forecast */}
+            {weather.dailyForecast && weather.dailyForecast.length > 0 && (
+              <div className="divide-y divide-[var(--border-subtle)] rounded-2xl bg-[var(--bg-surface-solid)] px-3">
+                {weather.dailyForecast.map((day) => {
+                  const dayInfo = describeWeatherSymbol(day.symbolCode);
+                  const DayIcon = dayInfo.Icon;
+                  return (
+                    <div
+                      key={day.dateKey}
+                      className="flex items-center justify-between gap-2 py-2 text-xs"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <DayIcon
+                          strokeWidth={1.8}
+                          className="h-4 w-4 shrink-0 text-[var(--season-primary)]"
+                        />
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {day.dayLabel}
+                        </span>
+                      </div>
+                      <div className="mono-num flex shrink-0 items-center gap-3 text-[11.5px]">
+                        <span className="text-[var(--text-muted)]">
+                          {day.maxWindMs} m/s
+                        </span>
+                        {day.precipMm > 0 && (
+                          <span className="text-[var(--season-primary)]">
+                            {day.precipMm}mm
+                          </span>
+                        )}
+                        <span className="font-semibold text-[var(--text-primary)]">
+                          {formatTemp(day.minTempC)} / {formatTemp(day.maxTempC)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Two crisp 1-line essentials with big icons */}
         <div className="divide-y divide-[var(--border-subtle)] px-4">
@@ -789,7 +1000,7 @@ export function TodayTab({
             },
             {
               id: "quick-transport",
-              label: "Trains & Arrival",
+              label: "Trains, Bus & Taxi",
               Icon: TrainFront,
               onClick: () => onOpenGuide("transport"),
             },
