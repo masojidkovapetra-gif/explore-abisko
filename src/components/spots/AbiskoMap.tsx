@@ -31,7 +31,7 @@ export function AbiskoMap({
             Tap any pin to jump to walking notes · Works offline
           </p>
         </div>
-        <span className="mono-num rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
+        <span className="mono-num shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
           N ↑
         </span>
       </div>

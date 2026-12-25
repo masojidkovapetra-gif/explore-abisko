@@ -307,8 +307,8 @@ export function StayEatTab({ savedIds, onToggleSave }: StayEatTabProps) {
                   )}
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
-                  <span className="truncate text-[var(--text-muted)]">
+                <div className="mt-3 flex items-end justify-between gap-3 border-t border-[var(--border-subtle)] pt-3 text-xs">
+                  <span className="leading-snug text-[var(--text-muted)]">
                     Best for:{" "}
                     <strong className="font-medium text-[var(--text-secondary)]">
                       {stay.bestFor}

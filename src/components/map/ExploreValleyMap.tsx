@@ -70,7 +70,7 @@ export function ExploreValleyMap({
             Stornabben, Njakajaure, train stops, stays &amp; grocery · Works offline
           </p>
         </div>
-        <span className="mono-num rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
+        <span className="mono-num shrink-0 whitespace-nowrap rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)]">
           N ↑
         </span>
       </div>

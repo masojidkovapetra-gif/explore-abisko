@@ -58,7 +58,7 @@ export function PlanTab({
             [
               { id: "transport", label: "Transport", Icon: TrainFront },
               { id: "seasons", label: "Seasons", Icon: Calendar },
-              { id: "safety", label: "Pack & Safety", Icon: ShieldCheck },
+              { id: "safety", label: "Packing", Icon: ShieldCheck },
             ] as const
           ).map(({ id, label, Icon }) => {
             const active = section === id;
@@ -68,7 +68,7 @@ export function PlanTab({
                 id={`plan-sec-${id}`}
                 type="button"
                 onClick={() => onChangeSection(id)}
-                className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors"
+                className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-semibold transition-colors"
                 style={{
                   background: active ? "var(--bg-surface-solid)" : "transparent",
                   color: active ? "var(--text-primary)" : "var(--text-muted)",

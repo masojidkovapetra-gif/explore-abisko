@@ -233,10 +233,10 @@ export function TodayTab({
                 Low clouds {weather.clouds.low}%
               </span>
             </div>
-            <p className="mt-1 truncate text-sm font-bold text-[var(--text-primary)]">
+            <p className="mt-1 text-sm leading-snug font-bold text-[var(--text-primary)]">
               {verdict.headline}
             </p>
-            <p className="truncate text-xs text-[var(--text-secondary)]">
+            <p className="mt-0.5 text-xs leading-snug text-[var(--text-secondary)]">
               Tap for live 3-second sky check, 8 spots &amp; photo guide
             </p>
           </div>
@@ -326,33 +326,39 @@ export function TodayTab({
               {weather.nextHoursCloudSummary}
             </p>
           </div>
-          <Wind className="h-4 w-4 text-[var(--text-muted)]" />
+          <Wind className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
         </div>
 
         {weather.dailyForecast && weather.dailyForecast.length > 0 && (
           <div className="mt-3 grid grid-cols-3 gap-2">
-            {weather.dailyForecast.map((day) => (
-              <div
-                key={day.dateKey}
-                className="surface-elevated flex flex-col justify-between rounded-2xl p-3"
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="truncate text-xs font-semibold text-[var(--text-primary)]">
-                    {day.dayLabel}
-                  </span>
-                  <WeatherGlyph code={day.symbolCode} />
+            {weather.dailyForecast.map((day) => {
+              const compactLabel =
+                day.dayLabel === "Tomorrow"
+                  ? "Tmrw"
+                  : day.dayLabel.split(" ").slice(0, 2).join(" ");
+              return (
+                <div
+                  key={day.dateKey}
+                  className="surface-elevated flex flex-col justify-between rounded-2xl p-2.5"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="whitespace-nowrap text-[11.5px] font-semibold text-[var(--text-primary)]">
+                      {compactLabel}
+                    </span>
+                    <WeatherGlyph code={day.symbolCode} />
+                  </div>
+                  <div className="mono-num mt-2 whitespace-nowrap text-[12.5px] font-bold text-[var(--text-primary)]">
+                    {day.maxTempC > 0 ? `+${day.maxTempC}` : day.maxTempC}°
+                    <span className="font-normal text-[var(--text-muted)]">
+                      /{day.minTempC > 0 ? `+${day.minTempC}` : day.minTempC}°
+                    </span>
+                  </div>
+                  <div className="mono-num mt-1 whitespace-nowrap text-[10px] text-[var(--text-muted)]">
+                    {day.maxWindMs}m/s · {day.avgCloudPct}%
+                  </div>
                 </div>
-                <div className="mono-num mt-2 text-sm font-bold text-[var(--text-primary)]">
-                  {day.maxTempC > 0 ? `+${day.maxTempC}` : day.maxTempC}°{" "}
-                  <span className="font-normal text-[var(--text-muted)]">
-                    / {day.minTempC > 0 ? `+${day.minTempC}` : day.minTempC}°
-                  </span>
-                </div>
-                <div className="mono-num mt-1 text-[10.5px] text-[var(--text-muted)]">
-                  {day.maxWindMs} m/s · {day.avgCloudPct}% cld
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -382,7 +388,7 @@ export function TodayTab({
                   : `Sun altitude ${astronomy.sunAltitudeDeg}° · ${astronomy.moonPhaseName} (${astronomy.moonIlluminationPct}%)`}
             </p>
           </div>
-          <Compass className="h-4 w-4 text-[var(--text-muted)]" />
+          <Compass className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
         </div>
 
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -395,11 +401,11 @@ export function TodayTab({
                 <span className="text-[11px] font-medium text-[var(--text-secondary)]">
                   {slot.label}
                 </span>
-                <span className="mono-num text-xs font-bold text-[var(--text-primary)]">
+                <span className="mono-num shrink-0 text-xs font-bold text-[var(--text-primary)]">
                   {slot.time}
                 </span>
               </div>
-              <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
+              <p className="mt-1 text-[10.5px] leading-snug text-[var(--text-muted)]">
                 {slot.detail}
               </p>
             </div>
@@ -409,8 +415,8 @@ export function TodayTab({
 
       {/* Top Picks for Selected Season */}
       <section className="surface-card p-4">
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
             <h2 className="text-xs font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
               Top Walks for {season.shortName}
             </h2>
@@ -421,7 +427,7 @@ export function TodayTab({
           <button
             type="button"
             onClick={() => onOpenDoCategory("hikes", false)}
-            className="text-xs font-semibold text-[var(--accent-sky)]"
+            className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--accent-sky)]"
           >
             See all 12 →
           </button>
@@ -436,15 +442,15 @@ export function TodayTab({
               className="surface-elevated flex w-full items-center justify-between gap-3 rounded-2xl p-3 text-left transition-colors hover:border-[var(--border-strong)]"
             >
               <div className="min-w-0">
-                <p className="truncate text-sm font-bold text-[var(--text-primary)]">
+                <p className="text-sm leading-snug font-bold text-[var(--text-primary)]">
                   {hike.name}
                 </p>
-                <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
+                <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
                   {hike.distanceKm} · {hike.duration} · {hike.difficulty}
                 </p>
               </div>
               <span
-                className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-semibold"
+                className="shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[10.5px] font-semibold"
                 style={{
                   background: "var(--accent-go-soft)",
                   color: "var(--accent-go)",
