@@ -85,7 +85,7 @@ export function GuideTab({
         <p className="text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[var(--text-muted)]">
           Practical Essentials
         </p>
-        <h1 className="mt-0.5 text-xl font-bold tracking-tight text-[var(--text-primary)]">
+        <h1 className="font-display mt-0.5 text-2xl font-semibold text-[var(--text-primary)]">
           Visitor Guide
         </h1>
 

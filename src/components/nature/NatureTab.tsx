@@ -61,7 +61,7 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
         <p className="text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[var(--text-muted)]">
           Field Guide · 68.35° N
         </p>
-        <h1 className="mt-0.5 text-xl font-bold tracking-tight text-[var(--text-primary)]">
+        <h1 className="font-display mt-0.5 text-2xl font-semibold text-[var(--text-primary)]">
           Abisko Nature &amp; Sápmi
         </h1>
         <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">

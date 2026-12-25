@@ -80,7 +80,7 @@ export function ExploreTab({
             <p className="text-[10.5px] font-semibold uppercase tracking-[0.13em] text-[var(--text-muted)]">
               Outdoors · {season.shortName}
             </p>
-            <h1 className="mt-0.5 text-xl font-bold tracking-tight text-[var(--text-primary)]">
+            <h1 className="font-display mt-0.5 text-2xl font-semibold text-[var(--text-primary)]">
               Explore Abisko
             </h1>
           </div>

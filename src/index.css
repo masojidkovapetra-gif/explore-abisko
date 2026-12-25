@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --font-display: "Fraunces";
   --font-jakarta: "Plus Jakarta Sans";
   --font-jetbrains: "JetBrains Mono";
 
@@ -330,6 +331,12 @@ body {
 .mono-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
 }
 
 [data-theme="red-night"] .night-media-filter {
