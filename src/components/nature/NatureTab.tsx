@@ -23,8 +23,12 @@ import {
   MOUNTAIN_PEAKS,
   SAMI_EIGHT_SEASONS,
   SAMI_TRADITIONS,
+  SEASON_FLORA_INTRO,
+  SEASON_WATER_INTRO,
+  SEASON_WILDLIFE_INTRO,
   TORNETRASK_STATS,
   WATER_FEATURES,
+  type ArcticFlower,
   type NatureTopicId,
 } from "@/data/natureDeepDive";
 
@@ -37,10 +41,10 @@ const CHAPTERS: {
   label: string;
   Icon: typeof PawPrint;
 }[] = [
-  { id: "animals", label: "Animals", Icon: PawPrint },
-  { id: "flowers", label: "Flowers", Icon: Flower2 },
+  { id: "animals", label: "Wildlife", Icon: PawPrint },
+  { id: "flowers", label: "Flora", Icon: Flower2 },
   { id: "mountains", label: "Geology", Icon: Mountain },
-  { id: "water", label: "Lakes", Icon: Waves },
+  { id: "water", label: "Waters", Icon: Waves },
   { id: "aurora", label: "Aurora", Icon: Sparkles },
   { id: "sami", label: "Sámi", Icon: Compass },
   { id: "rules", label: "Park Rules", Icon: ShieldAlert },
@@ -52,6 +56,7 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
     "All" | "Mammals" | "Birds" | "Lake"
   >("All");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [showOffSeasonFlora, setShowOffSeasonFlora] = useState(false);
 
   const season = getSeasonProfile(activeSeason);
   const toggleExpand = (id: string) =>
@@ -62,13 +67,99 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
       ? ARCTIC_ANIMALS
       : ARCTIC_ANIMALS.filter((a) => a.group === animalFilter);
 
+  const inSeasonFlora = ARCTIC_FLORA.filter((p) =>
+    p.seasons.includes(activeSeason)
+  );
+  const offSeasonFlora = ARCTIC_FLORA.filter(
+    (p) => !p.seasons.includes(activeSeason)
+  );
+
+  const renderFloraCard = (plant: ArcticFlower, isDormant = false) => {
+    const isOpen = expandedId === plant.id;
+    const imgSrc =
+      (activeSeason === "winter" || activeSeason === "spring") &&
+      plant.winterImage
+        ? plant.winterImage
+        : plant.image;
+
+    return (
+      <article
+        key={plant.id}
+        className={`surface-card overflow-hidden ${isDormant ? "opacity-80" : ""}`}
+      >
+        <button
+          type="button"
+          onClick={() => toggleExpand(plant.id)}
+          className="block w-full text-left"
+        >
+          <div className="relative h-48 w-full overflow-hidden">
+            <img
+              src={imgSrc}
+              alt={plant.name}
+              loading="lazy"
+              className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(16,16,14,0.06) 42%, rgba(16,16,14,0.78) 100%)",
+              }}
+            />
+            <span className="mono-num absolute top-3 right-3 rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-md">
+              {plant.bloom}
+            </span>
+            <div className="absolute inset-x-4 bottom-3 text-white">
+              <h2 className="text-base font-bold text-white">{plant.name}</h2>
+              <p className="text-[11px] italic text-white/80">
+                {plant.latinName} · {plant.swedishName}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
+            <span className="truncate font-medium text-[var(--season-primary)]">
+              {plant.seasonStatus[activeSeason]}
+            </span>
+            <span className="shrink-0 text-[var(--text-muted)]">
+              {isOpen ? (
+                <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+              ) : (
+                <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+              )}
+            </span>
+          </div>
+        </button>
+
+        {isOpen && (
+          <div className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+            <p className="text-[var(--text-secondary)]">
+              <strong className="font-semibold text-[var(--text-primary)]">
+                Where:{" "}
+              </strong>
+              {plant.where}
+            </p>
+            <p className="leading-relaxed text-[var(--text-secondary)]">
+              {plant.note}
+            </p>
+          </div>
+        )}
+      </article>
+    );
+  };
+
   return (
     <div className="space-y-4">
       {/* Clean Header & Chapter Pills */}
       <section className="surface-card p-4">
-        <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-          Nature &amp; Sápmi
-        </h1>
+        <div className="flex items-baseline justify-between gap-2">
+          <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+            Nature &amp; Sápmi
+          </h1>
+          <span className="text-xs font-semibold text-[var(--season-primary)]">
+            {season.shortName}
+          </span>
+        </div>
 
         <div
           className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5"
@@ -87,6 +178,7 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
                 onClick={() => {
                   setTopic(id);
                   setExpandedId(null);
+                  setShowOffSeasonFlora(false);
                 }}
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
                 style={{
@@ -104,9 +196,16 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
         </div>
       </section>
 
-      {/* 1. ANIMALS — Photo-First, Tap to Expand */}
+      {/* 1. WILDLIFE — Season-Aware, Photo-First */}
       {topic === "animals" && (
         <section className="space-y-3" aria-label="Arctic wildlife">
+          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <strong className="font-semibold text-[var(--season-primary)]">
+              {season.shortName} wildlife:{" "}
+            </strong>
+            {SEASON_WILDLIFE_INTRO[activeSeason]}
+          </div>
+
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-0.5">
             {(["All", "Mammals", "Birds", "Lake"] as const).map((g) => {
               const active = animalFilter === g;
@@ -166,7 +265,7 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
 
                   <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
                     <span className="truncate font-medium text-[var(--season-primary)]">
-                      {animal.season}
+                      {animal.seasonNote[activeSeason]}
                     </span>
                     <span className="shrink-0 text-[var(--text-muted)]">
                       {isOpen ? (
@@ -197,73 +296,53 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
         </section>
       )}
 
-      {/* 2. FLOWERS — Photo-First, Tap to Expand */}
+      {/* 2. FLORA — Season-Matched (Winter birch/lichen/evergreens vs Summer blooms) */}
       {topic === "flowers" && (
-        <section className="space-y-3" aria-label="Alpine flowers">
-          {ARCTIC_FLORA.map((plant) => {
-            const isOpen = expandedId === plant.name;
-            return (
-              <article key={plant.name} className="surface-card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(plant.name)}
-                  className="block w-full text-left"
-                >
-                  <div className="relative h-48 w-full overflow-hidden">
-                    <img
-                      src={plant.image}
-                      alt={plant.name}
-                      loading="lazy"
-                      className="night-media-filter animate-photo-reveal h-full w-full object-cover"
-                    />
-                    <div
-                      className="absolute inset-0"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(16,16,14,0.06) 42%, rgba(16,16,14,0.78) 100%)",
-                      }}
-                    />
-                    <span className="mono-num absolute top-3 right-3 rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-md">
-                      {plant.bloom}
-                    </span>
-                    <div className="absolute inset-x-4 bottom-3 text-white">
-                      <h2 className="text-base font-bold text-white">
-                        {plant.name}
-                      </h2>
-                      <p className="text-[11px] italic text-white/80">
-                        {plant.latinName} · {plant.swedishName}
-                      </p>
-                    </div>
-                  </div>
+        <section className="space-y-3" aria-label="Arctic flora">
+          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <strong className="font-semibold text-[var(--season-primary)]">
+              {season.shortName} flora:{" "}
+            </strong>
+            {SEASON_FLORA_INTRO[activeSeason]}
+          </div>
 
-                  <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-                    <span className="truncate text-[var(--text-secondary)]">
-                      {plant.where}
-                    </span>
-                    <span className="shrink-0 text-[var(--text-muted)]">
-                      {isOpen ? (
-                        <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                      )}
-                    </span>
-                  </div>
-                </button>
+          {inSeasonFlora.map((plant) => renderFloraCard(plant, false))}
 
-                {isOpen && (
-                  <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {plant.note}
-                  </div>
+          {offSeasonFlora.length > 0 && (
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setShowOffSeasonFlora((v) => !v)}
+                className="surface-card flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs font-semibold text-[var(--text-secondary)]"
+              >
+                <span>
+                  {activeSeason === "winter"
+                    ? `Dormant under snow in Winter (${offSeasonFlora.length} spring/summer blooms)`
+                    : `Other seasons in Abisko (${offSeasonFlora.length})`}
+                </span>
+                {showOffSeasonFlora ? (
+                  <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                ) : (
+                  <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
                 )}
-              </article>
-            );
-          })}
+              </button>
+
+              {showOffSeasonFlora && (
+                <div className="mt-3 space-y-3">
+                  {offSeasonFlora.map((plant) => renderFloraCard(plant, true))}
+                </div>
+              )}
+            </div>
+          )}
         </section>
       )}
 
       {/* 3. MOUNTAINS, GEOLOGY & GEOMORPHOLOGY */}
       {topic === "mountains" && (
-        <section className="space-y-3.5" aria-label="Mountains, geology, and geomorphology">
+        <section
+          className="space-y-3.5"
+          aria-label="Mountains, geology, and geomorphology"
+        >
           <article className="surface-card overflow-hidden">
             <div className="relative h-44 w-full overflow-hidden">
               <img
@@ -366,9 +445,16 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
         </section>
       )}
 
-      {/* 4. LAKES & WATER — Photo-First, Tap to Expand */}
+      {/* 4. WATERS & HYDROLOGY — Season-Aware */}
       {topic === "water" && (
-        <section className="space-y-3" aria-label="Lakes and hydrology">
+        <section className="space-y-3" aria-label="Waters and hydrology">
+          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <strong className="font-semibold text-[var(--season-primary)]">
+              {season.shortName} waters:{" "}
+            </strong>
+            {SEASON_WATER_INTRO[activeSeason]}
+          </div>
+
           <div className="surface-card grid grid-cols-4 gap-1.5 p-3 text-center">
             {TORNETRASK_STATS.map((st) => (
               <div
@@ -422,13 +508,17 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
                       )}
                     </div>
                   </div>
-                  <div className="flex items-center justify-between px-4 py-2.5 text-xs text-[var(--text-muted)]">
-                    <span>Tap for details</span>
-                    {isOpen ? (
-                      <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                    ) : (
-                      <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                    )}
+                  <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
+                    <span className="truncate font-medium text-[var(--season-primary)]">
+                      {wf.seasonState[activeSeason]}
+                    </span>
+                    <span className="shrink-0 text-[var(--text-muted)]">
+                      {isOpen ? (
+                        <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                      )}
+                    </span>
                   </div>
                 </button>
 
@@ -445,7 +535,23 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
 
       {/* 5. NORTHERN LIGHTS — SCIENCE & LEGENDS */}
       {topic === "aurora" && (
-        <section className="space-y-3" aria-label="Northern Lights science and legends">
+        <section
+          className="space-y-3"
+          aria-label="Northern Lights science and legends"
+        >
+          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <strong className="font-semibold text-[var(--season-primary)]">
+              {season.shortName} sky:{" "}
+            </strong>
+            {activeSeason === "summer"
+              ? "During Midnight Sun (late May – mid-July), aurora still forms 100 km overhead — it's simply hidden by 24-hour daylight until dark nights return in late August."
+              : activeSeason === "spring"
+                ? "Clear spring nights still bring brilliant aurora through late March — after mid-April, skies stay too bright."
+                : activeSeason === "autumn"
+                  ? "Dark skies return from late August — autumn offers the rare magic of Northern Lights reflecting on ice-free Lake Torneträsk."
+                  : "Peak dark-sky season — Abisko's dry Blue Hole microclimate gives some of the clearest aurora viewing odds on Earth."}
+          </div>
+
           <article className="surface-card overflow-hidden">
             <div className="relative h-48 w-full overflow-hidden">
               <img
@@ -510,7 +616,7 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
         </section>
       )}
 
-      {/* 5. SÁMI CULTURE */}
+      {/* 6. SÁMI CULTURE — Highlights Matching Sámi Season(s) */}
       {topic === "sami" && (
         <section className="space-y-3.5" aria-label="Sámi culture">
           <article className="surface-card overflow-hidden">
@@ -584,29 +690,61 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
                 <p className="text-sm font-bold text-white">
                   The Eight Sámi Seasons
                 </p>
+                <p className="text-[11px] text-white/80">
+                  Highlighted for {season.shortName} · tap any to read
+                </p>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 p-3.5 text-xs">
-              {SAMI_EIGHT_SEASONS.map((s) => (
-                <div
-                  key={s.sami}
-                  className="surface-elevated rounded-2xl p-2.5"
-                >
-                  <p className="font-semibold text-[var(--text-primary)]">
-                    {s.sami}
-                  </p>
-                  <p className="text-[10.5px] text-[var(--text-muted)]">
-                    {s.english} · {s.months}
-                  </p>
-                </div>
-              ))}
+              {SAMI_EIGHT_SEASONS.map((s) => {
+                const matchesSeason = s.seasons.includes(activeSeason);
+                const isOpen = expandedId === `sami-${s.sami}`;
+                return (
+                  <button
+                    key={s.sami}
+                    type="button"
+                    onClick={() => toggleExpand(`sami-${s.sami}`)}
+                    className="surface-elevated rounded-2xl p-2.5 text-left transition-colors"
+                    style={{
+                      border: matchesSeason
+                        ? "1.5px solid var(--season-primary)"
+                        : "1px solid transparent",
+                    }}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {s.sami}
+                      </p>
+                      {matchesSeason && (
+                        <span
+                          className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                          style={{
+                            background: "var(--season-primary-soft)",
+                            color: "var(--season-primary)",
+                          }}
+                        >
+                          {season.shortName}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[10.5px] text-[var(--text-muted)]">
+                      {s.english} · {s.months}
+                    </p>
+                    {isOpen && (
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                        {s.reindeerNote}
+                      </p>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </article>
         </section>
       )}
 
-      {/* 6. PARK RULES */}
+      {/* 7. PARK RULES */}
       {topic === "rules" && (
         <article className="surface-card overflow-hidden">
           <div className="relative h-36 w-full overflow-hidden">

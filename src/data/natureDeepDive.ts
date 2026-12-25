@@ -1,3 +1,5 @@
+import type { SeasonId } from "@/lib/types";
+
 export type NatureTopicId =
   | "animals"
   | "flowers"
@@ -15,6 +17,7 @@ export interface ArcticAnimal {
   image: string;
   group: "Mammals" | "Birds" | "Lake";
   season: string;
+  seasonNote: Record<SeasonId, string>;
   habitat: string;
   note: string;
 }
@@ -40,11 +43,15 @@ export interface AuroraNatureTopic {
 }
 
 export interface ArcticFlower {
+  id: string;
   name: string;
   latinName: string;
   swedishName: string;
   image: string;
+  winterImage?: string;
   bloom: string;
+  seasons: SeasonId[];
+  seasonStatus: Record<SeasonId, string>;
   where: string;
   note: string;
 }
@@ -54,6 +61,7 @@ export interface WaterFeature {
   samiName?: string;
   image: string;
   stat: string;
+  seasonState: Record<SeasonId, string>;
   summary: string;
 }
 
@@ -61,6 +69,7 @@ export interface SamiSeason {
   sami: string;
   english: string;
   months: string;
+  seasons: SeasonId[];
   reindeerNote: string;
 }
 
@@ -69,6 +78,39 @@ export interface SamiTradition {
   samiTerm: string;
   summary: string;
 }
+
+export const SEASON_WILDLIFE_INTRO: Record<SeasonId, string> = {
+  winter:
+    "Quiet tracks in fresh snow — watch for moose in birch woods, pure-white willow ptarmigan, and soaring golden eagles.",
+  spring:
+    "Returning sun awakens the fells — reindeer migrate west to calve (keep distance) and ice fishing peaks on Torneträsk.",
+  summer:
+    "24-hour daylight brings nesting birds, reindeer on high snow patches, and clear alpine tarns alive with Arctic char.",
+  autumn:
+    "Crisp golden birch woods — prime season for spotting moose at dusk, reindeer in rut, and ptarmigan turning white.",
+};
+
+export const SEASON_FLORA_INTRO: Record<SeasonId, string> = {
+  winter:
+    "Most alpine flowers rest under an insulating snow blanket — look for frost-rimed mountain birches, cliff lichens, and hardy evergreen crowberry heath.",
+  spring:
+    "Snowmelt wakes the tundra fast — late May brings the first purple saxifrage cushions along bare slate and swelling mountain birch buds.",
+  summer:
+    "Peak Arctic bloom — Abisko's lime-rich dolomite soil turns Mt. Njullá and Ridonjira into Scandinavia's richest alpine flower garden.",
+  autumn:
+    "Peak Ruska — mountain birch glows gold, dwarf birch ignites crimson, and wild cloudberries and crowberries ripen across the tundra.",
+};
+
+export const SEASON_WATER_INTRO: Record<SeasonId, string> = {
+  winter:
+    "Lake Torneträsk locks under solid winter ice (Jan–May), while Abiskojåkka Canyon sculpts blue frozen waterfalls.",
+  spring:
+    "Long sun softens lake ice near inlets and rivers — stay well off spring river mouths as snowmelt rapids awaken in May.",
+  summer:
+    "Torneträsk breaks free of ice in June, Abiskojåkka roars with turquoise meltwater, and Trollsjön gleams with 34 m visibility.",
+  autumn:
+    "Deep Lake Torneträsk stays open well into December — famous for glassy reflections of Ruska ridges and early Northern Lights.",
+};
 
 export const ARCTIC_ANIMALS: ArcticAnimal[] = [
   {
@@ -79,30 +121,14 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/nature-wildlife.jpg",
     group: "Mammals",
     season: "Year-round · Best Autumn & Winter",
+    seasonNote: {
+      winter: "Browsing birch twigs near Njakajaure & E10 in shallow snow",
+      spring: "Calving in quiet birch woods — give mothers extra space",
+      summer: "Feeding on fresh willow & birch shoots near valley lakes",
+      autumn: "Rutting season in golden birch forest — most active at dusk",
+    },
     habitat: "Birch forest around Lake Njakajaure, Abisko Canyon & E10 at dusk",
     note: "Abisko's quiet mountain birch woods are prime winter browsing grounds. Keep at least 50 m distance — calm moose can charge if startled.",
-  },
-  {
-    id: "reindeer",
-    name: "Reindeer",
-    swedishName: "Ren",
-    samiName: "Boazu",
-    image: "./images/nature-reindeer.jpg",
-    group: "Mammals",
-    season: "Spring – Autumn (some in Winter)",
-    habitat: "Alpine slopes, Lapporten ridges, Torneträsk shore & E10 roadside",
-    note: "All reindeer in Sweden are semi-domesticated and owned by Sámi herders (Gabna & Laevas communities here). Never chase, surround, or feed them.",
-  },
-  {
-    id: "arctic-fox",
-    name: "Arctic Fox",
-    swedishName: "Fjällräv",
-    samiName: "Njálla",
-    image: "./images/animal-arctic-fox.jpg",
-    group: "Mammals",
-    season: "Year-round (rare)",
-    habitat: "High open alpine tundra above the 600 m birch treeline",
-    note: "Strictly protected and endangered in Scandinavia; turns snowy white in winter and brown-grey in summer. Observe only from afar with binoculars.",
   },
   {
     id: "ptarmigan",
@@ -112,8 +138,31 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/nature-ptarmigan.jpg",
     group: "Birds",
     season: "Year-round",
+    seasonNote: {
+      winter: "Pure snow-white winter plumage — listen for cackling in birch woods",
+      spring: "Moulting into speckled brown as snow patches melt",
+      summer: "Mottled brown camouflage with chicks across tundra heath",
+      autumn: "Growing white winter feathers ahead of first October snow",
+    },
     habitat: "Birch forest around STF, Njakajaure & Stornabben",
     note: "Camouflages in pure snow-white feathers all winter (only black tail tips show) and mottled russet-brown in summer. Listen for its wooden cackling call.",
+  },
+  {
+    id: "reindeer",
+    name: "Reindeer",
+    swedishName: "Ren",
+    samiName: "Boazu",
+    image: "./images/nature-reindeer.jpg",
+    group: "Mammals",
+    season: "Spring – Autumn (some in Winter)",
+    seasonNote: {
+      winter: "Most herds winter in eastern forests; small groups stay on ridges",
+      spring: "Migrating west into high valleys to calve — keep dogs leashed",
+      summer: "Grazing high snow patches on Mt. Njullá & Lapporten to dodge bugs",
+      autumn: "Rutting across golden Ruska fells before November migration",
+    },
+    habitat: "Alpine slopes, Lapporten ridges, Torneträsk shore & E10 roadside",
+    note: "All reindeer in Sweden are semi-domesticated and owned by Sámi herders (Gabna & Laevas communities here). Never chase, surround, or feed them.",
   },
   {
     id: "golden-eagle",
@@ -123,8 +172,31 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/animal-golden-eagle.jpg",
     group: "Birds",
     season: "Year-round",
+    seasonNote: {
+      winter: "Patrolling clear cold ridgelines above Canyon & Lapporten",
+      spring: "Nesting on steep alpine cliffs — scan morning ridge thermals",
+      summer: "Soaring over open tundra valleys above the 600 m treeline",
+      autumn: "Riding crisp autumn updrafts along Mt. Njullá cliffs",
+    },
     habitat: "Thermal updrafts along Mt. Njullá, Canyon cliffs & Lapporten",
     note: "Wingspan over 2 meters — scan the ridge silhouettes above Abisko Canyon on crisp, breezy mornings.",
+  },
+  {
+    id: "arctic-fox",
+    name: "Arctic Fox",
+    swedishName: "Fjällräv",
+    samiName: "Njálla",
+    image: "./images/animal-arctic-fox.jpg",
+    group: "Mammals",
+    season: "Year-round (rare)",
+    seasonNote: {
+      winter: "Thick snow-white winter coat on windswept high tundra (rare)",
+      spring: "Shedding white fur on high alpine slopes above treeline",
+      summer: "Brown-grey summer coat hunting lemmings in high mountains",
+      autumn: "Growing dense white coat as Arctic frost returns",
+    },
+    habitat: "High open alpine tundra above the 600 m birch treeline",
+    note: "Strictly protected and endangered in Scandinavia; turns snowy white in winter and brown-grey in summer. Observe only from afar with binoculars.",
   },
   {
     id: "arctic-char",
@@ -134,6 +206,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/animal-arctic-char.jpg",
     group: "Lake",
     season: "Ice fishing Feb–Apr · Open water Summer",
+    seasonNote: {
+      winter: "Deep beneath Torneträsk ice (guided ice fishing starts late Feb)",
+      spring: "Peak sunlit ice-fishing season on Torneträsk (Mar–Apr)",
+      summer: "Open-water fishing in icy glacial streams & Torneträsk",
+      autumn: "Spawning in cold rocky shallows before winter freeze-up",
+    },
     habitat: "Cold, oxygen-rich depths of Lake Torneträsk & alpine tarns",
     note: "Relict Ice Age salmonid famous for its vivid coral-orange belly and delicate Arctic flavor (fishing permits required outside park limits).",
   },
@@ -222,58 +300,141 @@ export const AURORA_NATURE_TOPICS: AuroraNatureTopic[] = [
 
 export const ARCTIC_FLORA: ArcticFlower[] = [
   {
-    name: "Lapland Rhododendron",
-    latinName: "Rhododendron lapponicum",
-    swedishName: "Lapsk alpros",
-    image: "./images/nature-flowers.jpg",
-    bloom: "Mid-June",
-    where: "Lime-rich dry ridges on Mt. Njullá (Blomsterbacken) & Ridonjira",
-    note: "Abisko's botanical crown jewel — a miniature 5–15 cm evergreen shrub bursting with fragrant violet-pink blooms right after snowmelt.",
+    id: "mountain-birch",
+    name: "Mountain Birch & Dwarf Birch",
+    latinName: "Betula pubescens / Betula nana",
+    swedishName: "Fjällbjörk & Dvärgbjörk",
+    image: "./images/flower-birch.jpg",
+    winterImage: "./images/flora-birch-winter.jpg",
+    bloom: "Year-round · Ruska Sep",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    seasonStatus: {
+      winter: "Frost-coated sculptural trunks bending under winter snowpack",
+      spring: "Swelling sticky buds awakening as snow retreats in May",
+      summer: "Bright green valley canopy up to the ~600 m Arctic treeline",
+      autumn: "Luminous golden birch woods & crimson dwarf birch tundra",
+    },
+    where: "Valley floor around STF, Njakajaure & slopes up to 600 m",
+    note: "Abisko's twisted mountain birches survive extreme cold by storing energy in deep root networks and flexing under heavy snow loads. Never break even dead branches inside the National Park.",
   },
   {
-    name: "Mountain Avens",
-    latinName: "Dryas octopetala",
-    swedishName: "Fjällsippa",
-    image: "./images/flower-mountain-avens.jpg",
-    bloom: "June – July",
-    where: "Wind-swept alpine ridges & rocky slopes above 600 m",
-    note: "Creamy 8-petaled white flowers whose feathery seed heads gave their name to the Ice Age 'Younger Dryas' climate era.",
+    id: "reindeer-lichen",
+    name: "Reindeer Lichen & Map Lichen",
+    latinName: "Cladonia rangiferina / Rhizocarpon",
+    swedishName: "Renlav & Kartlav",
+    image: "./images/flora-lichen.jpg",
+    bloom: "Visible year-round",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    seasonStatus: {
+      winter: "Exposed on wind-swept ridges — vital winter food for reindeer",
+      spring: "Absorbing early snowmelt moisture across rocky slopes",
+      summer: "Pale spongy mats & yellow-green crust patterns on boulders",
+      autumn: "Crisp silver carpets glowing against crimson autumn heath",
+    },
+    where: "Wind-swept alpine ridges, boulders & dry birch forest floor",
+    note: "Lichens are a symbiosis of fungus and algae that grow just millimeters per year — some crust lichens on Kärkevagge boulders are centuries old. Reindeer dig through winter snow to graze Cladonia.",
   },
   {
-    name: "Rare Arctic Orchids",
-    latinName: "Dactylorhiza lapponica",
-    swedishName: "Fjällorkidéer",
-    image: "./images/flower-arctic-orchid.jpg",
-    bloom: "Late June – July",
-    where: "Calcareous meadows on Mt. Njullá, Ridonjira & Njakajaure bogs",
-    note: "Abisko's limestone-rich soil supports over a dozen wild orchid species — one of the main reasons the National Park was protected in 1909.",
+    id: "crowberry-heath",
+    name: "Crowberry & Evergreen Heath",
+    latinName: "Empetrum nigrum",
+    swedishName: "Kråkbär",
+    image: "./images/flora-crowberry.jpg",
+    bloom: "Evergreen · Berries Aug–May",
+    seasons: ["winter", "spring", "summer", "autumn"],
+    seasonStatus: {
+      winter: "Evergreen needles & frozen berries insulated beneath snow",
+      spring: "Overwintered frost-sweetened berries emerge on first bare patches",
+      summer: "Dense dark-green needle carpets covering dry tundra ridges",
+      autumn: "Laden with glossy black juicy berries (legal to pick!)",
+    },
+    where: "Dry mountain heath along Stornabben, Njakajaure & Kungsleden",
+    note: "One of Abisko's toughest evergreen dwarf shrubs. Snow acts as a thermal blanket keeping the subnivean ground near 0°C even when winter air hits −25°C; its berries survive winter frozen and taste sweeter after thaw.",
   },
   {
+    id: "purple-saxifrage",
     name: "Purple Saxifrage",
     latinName: "Saxifraga oppositifolia",
     swedishName: "Purpurbräcka",
     image: "./images/flower-saxifrage.jpg",
     bloom: "Late May – June",
-    where: "Gravel banks, rocky cliffs & snowmelt edges",
-    note: "One of the earliest flowers to bloom in the Arctic, carpeting bare slate in vivid magenta cushions while snow drifts linger nearby.",
+    seasons: ["spring", "summer"],
+    seasonStatus: {
+      winter: "Dormant cushion tucked under alpine snow",
+      spring: "First flower of Arctic spring — magenta blooms on bare slate",
+      summer: "Blooming on high cool snowmelt edges into early July",
+      autumn: "Compact green cushion preparing buds for next spring",
+    },
+    where: "Gravel banks, rocky canyon cliffs & melting snow edges",
+    note: "One of the earliest flowers to bloom in the Arctic, carpeting bare slate in vivid magenta cushions while snow drifts linger right beside it.",
   },
   {
+    id: "lapland-rhododendron",
+    name: "Lapland Rhododendron",
+    latinName: "Rhododendron lapponicum",
+    swedishName: "Lapsk alpros",
+    image: "./images/nature-flowers.jpg",
+    bloom: "Mid-June",
+    seasons: ["summer"],
+    seasonStatus: {
+      winter: "Tiny evergreen shrub dormant beneath alpine snow",
+      spring: "Tight flower buds waiting for June snowmelt",
+      summer: "In bloom — fragrant violet-pink carpets on Mt. Njullá",
+      autumn: "Leathery evergreen leaves hardening for Arctic winter",
+    },
+    where: "Lime-rich dry ridges on Mt. Njullá (Blomsterbacken) & Ridonjira",
+    note: "Abisko's botanical crown jewel — a miniature 5–15 cm evergreen shrub bursting with fragrant violet-pink blooms right after snowmelt. Strictly protected: never pick.",
+  },
+  {
+    id: "mountain-avens",
+    name: "Mountain Avens",
+    latinName: "Dryas octopetala",
+    swedishName: "Fjällsippa",
+    image: "./images/flower-mountain-avens.jpg",
+    bloom: "June – July",
+    seasons: ["summer"],
+    seasonStatus: {
+      winter: "Dormant woody mat beneath wind-packed snow",
+      spring: "Emerging on calcareous ridges as snow melts",
+      summer: "Creamy 8-petaled white blooms across rocky ridges",
+      autumn: "Feathery silver seed heads catching low autumn sun",
+    },
+    where: "Wind-swept alpine ridges & rocky slopes above 600 m",
+    note: "Creamy 8-petaled white flowers whose feathery seed heads gave their name to the Ice Age 'Younger Dryas' climate era.",
+  },
+  {
+    id: "arctic-orchids",
+    name: "Rare Arctic Orchids",
+    latinName: "Dactylorhiza lapponica",
+    swedishName: "Fjällorkidéer",
+    image: "./images/flower-arctic-orchid.jpg",
+    bloom: "Late June – July",
+    seasons: ["summer"],
+    seasonStatus: {
+      winter: "Underground tubers sleeping beneath frozen soil",
+      spring: "First shoots emerging in late May / June thaw",
+      summer: "Peak bloom across calcareous alpine meadows",
+      autumn: "Seed pods dispersing fine dust-like seeds",
+    },
+    where: "Calcareous meadows on Mt. Njullá, Ridonjira & Njakajaure bogs",
+    note: "Abisko's limestone-rich soil supports over a dozen wild orchid species — one of the main reasons the National Park was protected in 1909.",
+  },
+  {
+    id: "cloudberry",
     name: "Cloudberry",
     latinName: "Rubus chamaemorus",
     swedishName: "Hjortron",
     image: "./images/nature-cloudberry.jpg",
-    bloom: "Flower Jun · Berry Aug",
+    bloom: "Flower Jun · Berry Aug–Sep",
+    seasons: ["summer", "autumn"],
+    seasonStatus: {
+      winter: "Perennial roots dormant under frozen peat bogs",
+      spring: "Sprouting fresh crinkled leaves in thawing bogs",
+      summer: "Delicate white single flowers in June; berries turning amber in Aug",
+      autumn: "Ripe golden 'Lapland Gold' berries — legal to pick in the park!",
+    },
     where: "Moist alpine bogs & boardwalk edges near Njakajaure",
-    note: "Known as 'Lapland's Gold' — visitors ARE allowed to pick ripe berries inside the National Park (never pick flowers!).",
-  },
-  {
-    name: "Mountain Birch & Ruska Tundra",
-    latinName: "Betula pubescens / Betula nana",
-    swedishName: "Fjällbjörk & Dvärgbjörk",
-    image: "./images/flower-birch.jpg",
-    bloom: "Ruska peak mid-Sep",
-    where: "Valley floor up to ~600 m treeline, then dwarf shrubs across tundra",
-    note: "Twisted snow-bent birches form Abisko's sheltered forest; in September, mountain birch turns luminous gold while dwarf birch ignites in crimson.",
+    note: "Known as 'Lapland's Gold' — rich in vitamin C. Visitors ARE allowed to pick ripe berries inside the National Park (never pick flowers!).",
   },
 ];
 
@@ -290,6 +451,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Duortnosjávri",
     image: "./images/nature-tornetrask.jpg",
     stat: "2nd deepest in Sweden",
+    seasonState: {
+      winter: "Freezes late Dec–Jan; thick solid ice Feb–Apr",
+      spring: "Bright snow-covered ice — avoid river mouths as thaw begins",
+      summer: "Ice breaks up in June; crystal-cold open glacial water",
+      autumn: "Ice-free into Dec — mirror reflections for early aurora",
+    },
     summary:
       "A 17.1 km³ glacial basin (51 m average depth) monitored since 1904. Its deep thermal mass delays freezing until late December — creating mirror autumn aurora reflections before locking under solid ice until June.",
   },
@@ -298,6 +465,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Ábeskoeatnu",
     image: "./images/nature-canyon.jpg",
     stat: "20 m gorge",
+    seasonState: {
+      winter: "Sculpted blue icefalls & snow bridges (stay behind railings)",
+      spring: "Thundering snowmelt surge breaking up canyon ice in May",
+      summer: "Roaring turquoise glacial rapids & braided delta channels",
+      autumn: "Crisp clear water framed by golden birch cliffs",
+    },
     summary:
       "After the last Ice Age, meltwater sliced a 20-meter canyon straight through soft calcareous slate and pale dolomite marble, carrying glacial sediment out to a wide braided delta in Torneträsk.",
   },
@@ -306,6 +479,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Ábeskojávri · Njáhkájávri",
     image: "./images/place-abiskojaure.jpg",
     stat: "Glacial valley lakes",
+    seasonState: {
+      winter: "Frozen quiet winter basins along the ski & snowshoe routes",
+      spring: "Sunlit frozen lake flats — follow marked winter trail poles",
+      summer: "Calm turquoise valley lakes surrounded by birch & willow",
+      autumn: "Golden birch reflections & peaceful moose habitat at dusk",
+    },
     summary:
       "Abiskojaure feeds the roaring Abiskojåkka river along the Kungsleden trail, while sheltered Lake Njakajaure sits quietly in the mountain birch forest just 2.5 km from STF.",
   },
@@ -314,20 +493,74 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Rissájávri",
     image: "./images/place-trollsjon.jpg",
     stat: "34 m clarity",
+    seasonState: {
+      winter: "Frozen solid & buried under meters of avalanche-prone snow",
+      spring: "Ice-bound high alpine tarn — summer/autumn hike only",
+      summer: "Ice melts late Jun/Jul revealing Sweden's clearest lake (34 m)",
+      autumn: "Crisp emerald clarity before early October freeze-up",
+    },
     summary:
       "Sweden's clearest lake — a nutrient-poor glacial tarn in the Kärkevagge boulder valley where you can see the lakebed 34 meters down through crystal turquoise meltwater.",
   },
 ];
 
 export const SAMI_EIGHT_SEASONS: SamiSeason[] = [
-  { sami: "Dálvi", english: "Winter", months: "Dec – Feb", reindeerNote: "Deep snow & Polar Night; reindeer dig through powder for ground lichen in winter forests." },
-  { sami: "Giđđadálvi", english: "Spring-Winter", months: "Mar – Apr", reindeerNote: "Bright sun returns; herders guide pregnant cows west up into peaceful mountain valleys." },
-  { sami: "Giđđa", english: "Spring", months: "May", reindeerNote: "Calving season in quiet high mountains — keep extra distance and dogs strictly leashed." },
-  { sami: "Giđđageassi", english: "Spring-Summer", months: "June", reindeerNote: "Midnight Sun & lush shoots; reindeer graze fresh alpine tundra." },
-  { sami: "Geassi", english: "Summer", months: "July", reindeerNote: "Calf marking & high snow patches where reindeer escape heat and mosquitoes." },
-  { sami: "Čakčageassi", english: "Autumn-Summer", months: "August", reindeerNote: "First cool evenings; reindeer build fat reserves on mushrooms and tundra shrubs." },
-  { sami: "Čakča", english: "Autumn", months: "Sep – Oct", reindeerNote: "Ruska foliage & reindeer rutting season across the golden fells." },
-  { sami: "Čakčadálvi", english: "Autumn-Winter", months: "November", reindeerNote: "First snow & frozen lakes; herds gather and migrate east toward winter lichen forests." },
+  {
+    sami: "Dálvi",
+    english: "Winter",
+    months: "Dec – Feb",
+    seasons: ["winter"],
+    reindeerNote: "Deep snow & Polar Night; reindeer dig through powder for ground lichen in winter forests.",
+  },
+  {
+    sami: "Giđđadálvi",
+    english: "Spring-Winter",
+    months: "Mar – Apr",
+    seasons: ["spring"],
+    reindeerNote: "Bright sun returns; herders guide pregnant cows west up into peaceful mountain valleys.",
+  },
+  {
+    sami: "Giđđa",
+    english: "Spring",
+    months: "May",
+    seasons: ["spring"],
+    reindeerNote: "Calving season in quiet high mountains — keep extra distance and dogs strictly leashed.",
+  },
+  {
+    sami: "Giđđageassi",
+    english: "Spring-Summer",
+    months: "June",
+    seasons: ["summer"],
+    reindeerNote: "Midnight Sun & lush shoots; reindeer graze fresh alpine tundra.",
+  },
+  {
+    sami: "Geassi",
+    english: "Summer",
+    months: "July",
+    seasons: ["summer"],
+    reindeerNote: "Calf marking & high snow patches where reindeer escape heat and mosquitoes.",
+  },
+  {
+    sami: "Čakčageassi",
+    english: "Autumn-Summer",
+    months: "August",
+    seasons: ["summer", "autumn"],
+    reindeerNote: "First cool evenings; reindeer build fat reserves on mushrooms and tundra shrubs.",
+  },
+  {
+    sami: "Čakča",
+    english: "Autumn",
+    months: "Sep – Oct",
+    seasons: ["autumn"],
+    reindeerNote: "Ruska foliage & reindeer rutting season across the golden fells.",
+  },
+  {
+    sami: "Čakčadálvi",
+    english: "Autumn-Winter",
+    months: "November",
+    seasons: ["autumn", "winter"],
+    reindeerNote: "First snow & frozen lakes; herds gather and migrate east toward winter lichen forests.",
+  },
 ];
 
 export const SAMI_TRADITIONS: SamiTradition[] = [
