@@ -3,6 +3,7 @@ export type NatureTopicId =
   | "flowers"
   | "mountains"
   | "water"
+  | "aurora"
   | "sami"
   | "rules";
 
@@ -29,6 +30,13 @@ export interface GeoTopic {
   title: string;
   stat: string;
   summary: string;
+}
+
+export interface AuroraNatureTopic {
+  id: string;
+  title: string;
+  tag: string;
+  body: string;
 }
 
 export interface ArcticFlower {
@@ -160,28 +168,55 @@ export const MOUNTAIN_PEAKS: MountainPeak[] = [
 
 export const GEOGRAPHY_TOPICS: GeoTopic[] = [
   {
-    title: "Caledonian Overthrust & Marble",
+    title: "Caledonian Overthrust & Dolomite Marble",
     stat: "~400M yrs",
     summary:
-      "Abisko's mountains formed when ancient continents collided, pushing lime-rich marine shales and dolomite marble (visible at Marmorbrottet) on top of hard granite — creating fertile soil for rare Arctic flowers.",
+      "When ancient continents Laurentia and Baltica collided, immense tectonic nappes (sheets of ancient seafloor shale, schist, and lime-rich dolomite marble) were pushed hundreds of kilometers eastward over hard Precambrian granite. That calcium-rich bedrock — clearly visible at Marmorbrottet (Marble Quarry) — is why Abisko hosts over 400 alpine plant species and rare Arctic orchids.",
   },
   {
-    title: "Lapporten (Čuonjávággi) Glacial Valley",
+    title: "Ice Age Glaciers, Lapporten & Torneträsk",
     stat: "U-Valley",
     summary:
-      "Carved by immense Ice Age glaciers flowing north toward Lake Torneträsk, creating Sweden's most recognizable mountain gateway between Nissuntjårro and Tjuonatjåkka.",
+      "During repeated Ice Ages, ice sheets over 2 km thick flowed across the Scandes, carving textbook U-shaped glacial troughs like Lapporten (Čuonjávággi) and scouring out the 70 km-long, 168 m-deep tectonic-glacial basin of Lake Torneträsk. Moraine ridges, erratic boulders, and raised shoreline terraces from ice-dammed glacial lakes still trace the ice retreat ~9,500 years ago.",
+  },
+  {
+    title: "Abiskojåkka Canyon & Kärkevagge Boulders",
+    stat: "Geomorphology",
+    summary:
+      "Once the glacier melted, raging meltwater sliced the 20 m-deep Abiskojåkka Canyon straight down through layered slate and marble, building a wide braided delta into Torneträsk. West of Abisko, Kärkevagge ('Valley of Stones', leading to Trollsjön) is one of Europe's classic geomorphology sites — famous for post-glacial rockslides, freeze-thaw solifluction lobes, and rock weathering.",
+  },
+  {
+    title: "Stordalen Permafrost & Palsa Mires",
+    stat: "Since 1913",
+    summary:
+      "10 km east of Abisko Östra lies the Stordalen palsa mire — peat mounds lifted by perennial ice lenses (discontinuous permafrost). Monitored continuously for over a century by the Abisko Scientific Research Station (ANS), its gradual thawing has made Abisko one of the world's most studied sub-Arctic climate laboratories.",
   },
   {
     title: "The Blue Hole Rain Shadow",
     stat: "~300 mm/yr",
     summary:
-      "Moist Atlantic air dumps heavy snow and rain on Norway's coastal peaks and Riksgränsen (>1,000 mm/yr), then descends warm and dry over Abisko — Sweden's driest valley and Europe's best aurora window.",
+      "Moist Atlantic air sweeps east from Norway and is forced upward over the 1,500 m Scandes peaks, dumping heavy snow on Riksgränsen (>1,000 mm/yr). As that air descends over Abisko and Lake Torneträsk, it warms and dries — leaving Sweden's driest valley and a recurring oval of clear dark sky.",
+  },
+];
+
+export const AURORA_NATURE_TOPICS: AuroraNatureTopic[] = [
+  {
+    id: "aurora-science",
+    title: "How Aurora Forms (100–300 km Above Us)",
+    tag: "Physics",
+    body: "Charged particles stream from the Sun as solar wind at 350–800 km/s. When the interplanetary magnetic field (Bz) points south, Earth's magnetosphere funnels electrons down toward the polar ovals (~68° N — right over Abisko). Collisions with oxygen at ~100 km glow emerald green; higher-altitude oxygen above 200 km glows rare crimson, while fast storms excite nitrogen into dancing pink and violet lower fringes.",
   },
   {
-    title: "Stordalen Permafrost Mire",
-    stat: "Since 1913",
-    summary:
-      "Just 10 km east of Abisko Östra lies a world-famous sub-Arctic palsa mire with thawing permafrost domes, studied continuously by the Abisko Scientific Research Station (ANS) for over a century.",
+    id: "aurora-blue-hole",
+    title: "Why Abisko's 'Blue Hole' Is Famous",
+    tag: "Microclimate",
+    body: "Abisko sits right inside the auroral oval AND in a dramatic mountain rain shadow. Moist Atlantic clouds dump snow on the Norwegian coast and Riksgränsen, then break apart as air descends over Lake Torneträsk — giving Abisko more clear winter nights than almost anywhere else in the Arctic.",
+  },
+  {
+    id: "aurora-sami-legends",
+    title: "Guovssahasat — Sámi Legends & Respect",
+    tag: "Sámi Folklore",
+    body: "In Northern Sámi, the aurora is called Guovssahasat — 'the light you can hear'. Traditional Sámi stories hold that the lights carry the energy of departed souls and demand quiet respect. Elders warned never to whistle, shout, or wave white cloth at the aurora, lest it swoop down and carry you away. In Old Norse myth, the shimmering arcs were seen as the Bifröst rainbow bridge or reflections off the Valkyries' shields.",
   },
 ];
 

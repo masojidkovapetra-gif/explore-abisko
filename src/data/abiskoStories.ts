@@ -15,64 +15,6 @@ export interface StoryChapter {
 
 export const ABISKO_STORIES: StoryChapter[] = [
   {
-    id: "aurora-science-stories",
-    title: "Northern Lights — Science & Legends",
-    subtitle: "Solar wind physics, Abisko's Blue Hole & Sámi folklore",
-    image: "./images/activity-aurora-tour.jpg",
-    entries: [
-      {
-        id: "aurora-science",
-        title: "How Aurora Forms (100–300 km Above Us)",
-        tag: "Physics",
-        body: "Charged particles stream from the Sun as solar wind at 350–800 km/s. When the interplanetary magnetic field (Bz) points south, Earth's magnetosphere funnels electrons down toward the polar ovals (~68° N — right over Abisko). Collisions with oxygen at ~100 km glow emerald green; higher-altitude oxygen above 200 km glows rare crimson, while fast storms excite nitrogen into dancing pink and violet lower fringes.",
-      },
-      {
-        id: "aurora-blue-hole",
-        title: "Why Abisko's 'Blue Hole' Is Famous",
-        tag: "Microclimate",
-        body: "Moist Atlantic air sweeps east from Norway and is forced upward over the 1,500 m Scandes peaks, dumping heavy snow on Riksgränsen (>1,000 mm/yr). As that air descends over Abisko and Lake Torneträsk, it warms and dries — leaving Sweden's lowest annual precipitation (~300 mm/yr) and a recurring oval of clear dark sky even when surrounding valleys are overcast.",
-      },
-      {
-        id: "aurora-sami-legends",
-        title: "Guovssahasat — Sámi Stories & Respect",
-        tag: "Sámi Folklore",
-        body: "In Northern Sámi, the aurora is called Guovssahasat — 'the light you can hear'. Traditional Sámi stories hold that the lights carry the energy of departed souls and demand quiet respect. Elders warned never to whistle, shout, or wave white cloth at the aurora, lest it swoop down and carry you away. In Old Norse myth, the shimmering arcs were seen as the Bifröst rainbow bridge or reflections off the Valkyries' shields.",
-      },
-    ],
-  },
-  {
-    id: "geology-geomorphology",
-    title: "Geology & Geomorphology",
-    subtitle: "400M-year mountain building, glaciers, canyons & permafrost",
-    image: "./images/nature-canyon.jpg",
-    entries: [
-      {
-        id: "geo-caledonian",
-        title: "Caledonian Overthrust & Dolomite Marble",
-        tag: "~400M yrs ago",
-        body: "When ancient continents Laurentia and Baltica collided, immense tectonic nappes (sheets of ancient seafloor shale, schist, and lime-rich dolomite marble) were pushed hundreds of kilometers eastward over hard Precambrian granite. That calcium-rich bedrock — clearly visible at Marmorbrottet (Marble Quarry) — is why Abisko hosts over 400 alpine plant species and rare Arctic orchids.",
-      },
-      {
-        id: "geo-glaciers",
-        title: "Ice Age Glaciers, Lapporten & Torneträsk",
-        tag: "Glacial Landforms",
-        body: "During repeated Ice Ages, ice sheets over 2 km thick flowed across the Scandes, carving textbook U-shaped glacial troughs like Lapporten (Čuonjávággi) and scouring out the 70 km-long, 168 m-deep tectonic-glacial basin of Lake Torneträsk. Moraine ridges, erratic boulders, and raised shoreline terraces from ice-dammed glacial lakes still trace the retreat of the last ice sheet ~9,500 years ago.",
-      },
-      {
-        id: "geo-canyon-karkevagge",
-        title: "Abiskojåkka Canyon & Kärkevagge Boulders",
-        tag: "Geomorphology",
-        body: "Once the glacier melted, raging meltwater sliced the 20 m-deep Abiskojåkka Canyon straight down through layered slate and marble, building a wide braided delta into Torneträsk. West of Abisko, Kärkevagge ('Valley of Stones', leading to Trollsjön) is one of Europe's classic geomorphology sites — famous for post-glacial rockslides, freeze-thaw solifluction lobes, and chemical rock weathering.",
-      },
-      {
-        id: "geo-permafrost",
-        title: "Stordalen Permafrost & Palsa Mires",
-        tag: "Climate Record",
-        body: "10 km east of Abisko Östra lies the Stordalen palsa mire — peat mounds lifted by perennial ice lenses (discontinuous permafrost). Monitored continuously for over a century by the Abisko Scientific Research Station (ANS), its gradual thawing has made Abisko one of the world's most studied sub-Arctic climate laboratories.",
-      },
-    ],
-  },
-  {
     id: "locals-village-life",
     title: "Locals & Life at 68.35° N",
     subtitle: "A tiny village of ~150 people built along the Iron Ore Line",

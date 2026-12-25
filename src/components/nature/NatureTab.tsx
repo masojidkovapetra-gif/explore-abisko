@@ -8,6 +8,7 @@ import {
   Mountain,
   PawPrint,
   ShieldAlert,
+  Sparkles,
   Waves,
   XCircle,
 } from "lucide-react";
@@ -17,6 +18,7 @@ import { PARK_RULES } from "@/data/natureAndPlan";
 import {
   ARCTIC_ANIMALS,
   ARCTIC_FLORA,
+  AURORA_NATURE_TOPICS,
   GEOGRAPHY_TOPICS,
   MOUNTAIN_PEAKS,
   SAMI_EIGHT_SEASONS,
@@ -37,8 +39,9 @@ const CHAPTERS: {
 }[] = [
   { id: "animals", label: "Animals", Icon: PawPrint },
   { id: "flowers", label: "Flowers", Icon: Flower2 },
-  { id: "mountains", label: "Mountains", Icon: Mountain },
+  { id: "mountains", label: "Geology", Icon: Mountain },
   { id: "water", label: "Lakes", Icon: Waves },
+  { id: "aurora", label: "Aurora", Icon: Sparkles },
   { id: "sami", label: "Sámi", Icon: Compass },
   { id: "rules", label: "Park Rules", Icon: ShieldAlert },
 ];
@@ -258,11 +261,73 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
         </section>
       )}
 
-      {/* 3. MOUNTAINS & GEOGRAPHY */}
+      {/* 3. MOUNTAINS, GEOLOGY & GEOMORPHOLOGY */}
       {topic === "mountains" && (
-        <section className="space-y-3.5" aria-label="Mountains and geography">
+        <section className="space-y-3.5" aria-label="Mountains, geology, and geomorphology">
           <article className="surface-card overflow-hidden">
             <div className="relative h-44 w-full overflow-hidden">
+              <img
+                src="./images/nature-canyon.jpg"
+                alt="Abiskojåkka Canyon slate and dolomite marble"
+                loading="lazy"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.82) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="font-display text-lg font-semibold text-white">
+                  Geology &amp; Geomorphology
+                </h2>
+                <p className="text-[11px] text-white/80">
+                  400M-year mountain building, glaciers, canyons &amp; permafrost
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {GEOGRAPHY_TOPICS.map((geo) => {
+                const isOpen = expandedId === geo.title;
+                return (
+                  <div key={geo.title} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(geo.title)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="mono-num text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                          {geo.stat}
+                        </span>
+                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                          {geo.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {geo.summary}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-40 w-full overflow-hidden">
               <img
                 src={season.heroImage}
                 alt={season.heroAlt}
@@ -296,50 +361,6 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
                   </div>
                 </div>
               ))}
-            </div>
-          </article>
-
-          <article className="surface-card overflow-hidden">
-            <div className="grid grid-cols-2 gap-0.5">
-              <img
-                src="./images/place-njulla.jpg"
-                alt="Mt. Njullá"
-                loading="lazy"
-                className="night-media-filter h-32 w-full object-cover"
-              />
-              <img
-                src="./images/nature-canyon.jpg"
-                alt="Abisko Canyon slate"
-                loading="lazy"
-                className="night-media-filter h-32 w-full object-cover"
-              />
-            </div>
-
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
-              {GEOGRAPHY_TOPICS.map((geo) => {
-                const isOpen = expandedId === geo.title;
-                return (
-                  <div key={geo.title} className="py-3 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(geo.title)}
-                      className="flex w-full items-center justify-between gap-2 text-left"
-                    >
-                      <span className="font-semibold text-[var(--text-primary)]">
-                        {geo.title}
-                      </span>
-                      <span className="mono-num shrink-0 text-[11px] text-[var(--season-primary)]">
-                        {geo.stat}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
-                        {geo.summary}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
             </div>
           </article>
         </section>
@@ -419,6 +440,73 @@ export function NatureTab({ activeSeason }: NatureTabProps) {
               </article>
             );
           })}
+        </section>
+      )}
+
+      {/* 5. NORTHERN LIGHTS — SCIENCE & LEGENDS */}
+      {topic === "aurora" && (
+        <section className="space-y-3" aria-label="Northern Lights science and legends">
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-48 w-full overflow-hidden">
+              <img
+                src="./images/activity-aurora-tour.jpg"
+                alt="Northern Lights glowing over Abisko"
+                loading="lazy"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.82) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="font-display text-lg font-semibold text-white">
+                  Northern Lights — Science &amp; Legends
+                </h2>
+                <p className="text-[11px] text-white/80">
+                  Solar wind physics, Abisko&apos;s Blue Hole &amp; Sámi folklore
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {AURORA_NATURE_TOPICS.map((entry) => {
+                const isOpen = expandedId === entry.id;
+                return (
+                  <div key={entry.id} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(entry.id)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                          {entry.tag}
+                        </span>
+                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                          {entry.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {entry.body}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </article>
         </section>
       )}
 
