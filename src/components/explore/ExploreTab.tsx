@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ChevronUp,
   Compass,
+  Download,
   ExternalLink,
   Footprints,
   Map,
@@ -16,6 +17,7 @@ import {
 import type { ExploreSubTabId, SeasonId } from "@/lib/types";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "@/data/skiAndActivities";
+import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
 import { getSeasonProfile } from "@/lib/seasons";
 import { ExploreValleyMap } from "@/components/map/ExploreValleyMap";
 
@@ -358,7 +360,7 @@ export function ExploreTab({
                       {hike.localTip}
                     </p>
 
-                    <div className="flex items-center gap-2 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       {hike.mapPointId && (
                         <button
                           type="button"
@@ -372,6 +374,25 @@ export function ExploreTab({
                           Map
                         </button>
                       )}
+                      {(() => {
+                        const route = getTrailRouteByHikeId(hike.id);
+                        if (!route) return null;
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => downloadTrailGpx(route)}
+                            className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold"
+                            style={{
+                              background: "var(--season-primary)",
+                              color: "var(--season-ink)",
+                            }}
+                            title={`Download ${route.name} GPX file`}
+                          >
+                            <Download strokeWidth={1.9} className="h-3.5 w-3.5" />
+                            GPX
+                          </button>
+                        );
+                      })()}
                       <a
                         href={`https://maps.google.com/?q=${hike.coordinates.lat},${hike.coordinates.lng}`}
                         target="_blank"

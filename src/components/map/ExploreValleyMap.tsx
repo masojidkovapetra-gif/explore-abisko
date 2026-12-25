@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
   Compass,
+  Download,
   Layers,
   Maximize2,
   Minimize2,
@@ -10,7 +11,12 @@ import {
   X,
 } from "lucide-react";
 import type { MapLayerId, MapPin } from "@/lib/types";
-import { EXPLORE_MAP_PINS, TRAIL_ROUTES } from "@/data/mapPins";
+import {
+  EXPLORE_MAP_PINS,
+  TRAIL_ROUTES,
+  downloadTrailGpx,
+  getTrailRouteByHikeId,
+} from "@/data/mapPins";
 
 interface ExploreValleyMapProps {
   selectedPinId?: string;
@@ -35,15 +41,15 @@ const HUB_VIEWS: {
   center: [number, number];
   zoom: number;
 }[] = [
-  { id: "valley", label: "Abisko Valley", center: [68.3515, 18.812], zoom: 13 },
+  { id: "valley", label: "Abisko Valley", center: [68.352, 18.804], zoom: 13 },
   {
     id: "stf",
     label: "Turiststation",
-    center: [68.3538, 18.7825],
+    center: [68.3585, 18.7825],
     zoom: 15,
   },
-  { id: "ostra", label: "Abisko Östra", center: [68.3498, 18.8355], zoom: 15 },
-  { id: "bjorkliden", label: "Björkliden", center: [68.4058, 18.688], zoom: 14 },
+  { id: "ostra", label: "Abisko Östra", center: [68.3492, 18.8315], zoom: 15 },
+  { id: "bjorkliden", label: "Björkliden", center: [68.4055, 18.684], zoom: 14 },
 ];
 
 const TILE_CONFIG: Record<
@@ -160,18 +166,6 @@ export function ExploreValleyMap({
     markersLayerRef.current = markersGroup;
     trailsLayerRef.current = trailsGroup;
 
-    // Draw trail routes cleanly
-    TRAIL_ROUTES.forEach((route) => {
-      L.polyline(route.points, {
-        color: route.color,
-        weight: 3.5,
-        opacity: 0.82,
-        dashArray: route.dashed ? "6 6" : undefined,
-      })
-        .bindTooltip(route.name, { sticky: true })
-        .addTo(trailsGroup);
-    });
-
     return () => {
       map.remove();
       mapRef.current = null;
@@ -200,7 +194,7 @@ export function ExploreValleyMap({
     tileLayerRef.current = nextLayer;
   }, [baseStyle]);
 
-  // Update interactive pins whenever filter or selection changes
+  // Update interactive pins & trail polylines whenever filter or selection changes
   useEffect(() => {
     const markersGroup = markersLayerRef.current;
     if (!markersGroup) return;
@@ -223,14 +217,43 @@ export function ExploreValleyMap({
       marker.addTo(markersGroup);
     });
 
-    // Show or hide trail routes when viewing trails/all
+    // Draw & highlight real OSM trail routes when viewing trails/all
     const trailsGroup = trailsLayerRef.current;
     const map = mapRef.current;
     if (trailsGroup && map) {
+      trailsGroup.clearLayers();
       const showTrails = activeLayer === "all" || activeLayer === "trails";
-      if (showTrails && !map.hasLayer(trailsGroup)) {
-        trailsGroup.addTo(map);
-      } else if (!showTrails && map.hasLayer(trailsGroup)) {
+      if (showTrails) {
+        const activeHikeId = selectedPin?.hikeId;
+        TRAIL_ROUTES.forEach((route) => {
+          const isHighlighted = Boolean(
+            activeHikeId && route.hikeId === activeHikeId
+          );
+          const line = L.polyline(route.points, {
+            color: route.color,
+            weight: isHighlighted ? 5.5 : 3,
+            opacity: activeHikeId ? (isHighlighted ? 0.96 : 0.45) : 0.78,
+            dashArray: route.dashed && !isHighlighted ? "6 6" : undefined,
+          });
+          line.bindTooltip(`${route.name} · ${route.distanceKm} km`, {
+            sticky: true,
+          });
+          line.on("click", () => {
+            const pin = EXPLORE_MAP_PINS.find((p) => p.hikeId === route.hikeId);
+            if (pin) {
+              setInternalPinId(pin.id);
+              onSelectPin?.(pin.id);
+            }
+          });
+          line.addTo(trailsGroup);
+          if (isHighlighted) {
+            line.bringToFront();
+          }
+        });
+        if (!map.hasLayer(trailsGroup)) {
+          trailsGroup.addTo(map);
+        }
+      } else if (map.hasLayer(trailsGroup)) {
         map.removeLayer(trailsGroup);
       }
     }
@@ -402,7 +425,7 @@ export function ExploreValleyMap({
       {/* Selected Pin Readout + Quick Pin Scroller */}
       {selectedPin && (
         <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span
@@ -422,15 +445,37 @@ export function ExploreValleyMap({
                 {selectedPin.hub} · {selectedPin.walkNote}
               </p>
             </div>
-            <a
-              href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mono-num inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
-            >
-              <Navigation strokeWidth={1.75} className="h-3 w-3" />
-              <span>GPS ↗</span>
-            </a>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {selectedPin.hikeId &&
+                (() => {
+                  const route = getTrailRouteByHikeId(selectedPin.hikeId);
+                  if (!route) return null;
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => downloadTrailGpx(route)}
+                      className="mono-num inline-flex items-center gap-1 rounded-xl px-2.5 py-2 text-[11px] font-semibold"
+                      style={{
+                        background: "var(--season-primary)",
+                        color: "var(--season-ink)",
+                      }}
+                      title={`Download ${route.name} GPX track`}
+                    >
+                      <Download strokeWidth={1.9} className="h-3 w-3" />
+                      <span>GPX</span>
+                    </button>
+                  );
+                })()}
+              <a
+                href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
+              >
+                <Navigation strokeWidth={1.75} className="h-3 w-3" />
+                <span>GPS ↗</span>
+              </a>
+            </div>
           </div>
 
           {/* Horizontal quick pin chips for effortless jumping */}

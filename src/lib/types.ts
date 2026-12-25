@@ -266,4 +266,5 @@ export interface MapPin {
   walkNote: string;
   lat: number;
   lng: number;
+  hikeId?: string;
 }

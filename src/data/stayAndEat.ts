@@ -17,7 +17,7 @@ export const STAY_PLACES: StayPlace[] = [
     summary:
       "Everything in one place: cozy hotel rooms, budget hostel dorms with self-catering kitchens, family cabins, gear rentals, Naturum visitor center, and the Aurora Sky Station lift.",
     bestFor: "First-time visitors without a car & hikers starting Kungsleden",
-    coordinates: { lat: 68.3547, lng: 18.7844 },
+    coordinates: { lat: 68.35857, lng: 18.78367 },
     mapPointId: "map-stf",
     url: "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/",
   },
@@ -37,7 +37,7 @@ export const STAY_PLACES: StayPlace[] = [
     summary:
       "Intimate family-run lodge famous for Brasserie Fjällköket, roaring lounge fireplace, private sauna, and top-tier local guides for backcountry skiing, photography, and hiking.",
     bestFor: "Couples, food lovers & off-piste skiers",
-    coordinates: { lat: 68.3484, lng: 18.8313 },
+    coordinates: { lat: 68.34676, lng: 18.83243 },
     mapPointId: "map-lodge",
     url: "https://abiskomountainlodge.se/",
   },
@@ -57,7 +57,7 @@ export const STAY_PLACES: StayPlace[] = [
     summary:
       "Popular, welcoming hub in Abisko Östra with private rooms, apartments, well-equipped shared kitchens, sauna, and in-house aurora/husky/snowmobile bookings.",
     bestFor: "Independent travelers, families & self-caterers",
-    coordinates: { lat: 68.3497, lng: 18.8336 },
+    coordinates: { lat: 68.34973, lng: 18.83389 },
     mapPointId: "map-guesthouse",
     url: "https://abiskoguesthouse.com/",
   },
@@ -77,7 +77,7 @@ export const STAY_PLACES: StayPlace[] = [
     summary:
       "Clean, simple Scandinavian hostel and small cabins in Abisko Östra with shared kitchens, free sauna, and easy walking access to Stornabben and the grocery store.",
     bestFor: "Budget travelers, solo aurora chasers & backpackers",
-    coordinates: { lat: 68.3502, lng: 18.8388 },
+    coordinates: { lat: 68.3472, lng: 18.83468 },
     mapPointId: "map-abiskonet",
     url: "https://abisko.net/",
   },
@@ -97,7 +97,7 @@ export const STAY_PLACES: StayPlace[] = [
     summary:
       "Perched above Lake Torneträsk 9 km west of Abisko with direct slope access in winter, golf & Silverfallet in summer, and jaw-dropping dining room views.",
     bestFor: "Ski families & travelers with a car seeking resort comfort",
-    coordinates: { lat: 68.4071, lng: 18.6819 },
+    coordinates: { lat: 68.40669, lng: 18.67542 },
     mapPointId: "map-bjorkliden",
     url: "https://bjorkliden.com/en/",
   },
@@ -117,8 +117,8 @@ export const EAT_PLACES: EatPlace[] = [
       "Panoramic dining hall inside STF Turiststation serving hearty breakfast buffets, daily Swedish lunch, and seasonal Lapland dinners (Arctic char, reindeer, cloudberries & plant-based options).",
     mustKnow:
       "Dinner reservations strongly recommended in winter & summer: email abisko.restaurang@stfturist.se ahead of arrival.",
-    coordinates: { lat: 68.3547, lng: 18.7844 },
-    mapPointId: "map-stf",
+    coordinates: { lat: 68.35876, lng: 18.78309 },
+    mapPointId: "map-kungsleden-rest",
   },
   {
     id: "bistro-storstugan",
@@ -133,7 +133,7 @@ export const EAT_PLACES: EatPlace[] = [
       "Relaxed drop-in bistro downstairs at STF Turiststation with stone-baked pizzas, burgers, hot chocolate, cinnamon buns (fika), and craft beer.",
     mustKnow:
       "No reservation needed — your best easy walk-in dinner if full-service dining rooms are booked out.",
-    coordinates: { lat: 68.3545, lng: 18.784 },
+    coordinates: { lat: 68.35857, lng: 18.78367 },
     mapPointId: "map-stf",
   },
   {
@@ -149,8 +149,8 @@ export const EAT_PLACES: EatPlace[] = [
       "Abisko's acclaimed culinary highlight inside Abisko Mountain Lodge. Intimate wood-lined dining serving refined Arctic tasting plates — moose, Arctic char, chanterelles & local herbs.",
     mustKnow:
       "Small dining room fills up weeks in advance during winter aurora & ski season. Book online as soon as you book your train!",
-    coordinates: { lat: 68.3484, lng: 18.8313 },
-    mapPointId: "map-lodge",
+    coordinates: { lat: 68.34669, lng: 18.83255 },
+    mapPointId: "map-fjallkoket",
   },
   {
     id: "godisfabriken",
@@ -165,7 +165,7 @@ export const EAT_PLACES: EatPlace[] = [
       "The essential village supermarket in Abisko Östra! Well-stocked with fresh produce, pasta, breakfast items, vegan/gluten-free staples, snacks, and walls of Swedish candy.",
     mustKnow:
       "25-min walk from STF Turiststation (no full supermarket at STF). Also acts as an official Systembolaget pickup agent (ombud) if you order online days ahead.",
-    coordinates: { lat: 68.3489, lng: 18.8319 },
+    coordinates: { lat: 68.35031, lng: 18.8318 },
     mapPointId: "map-grocery",
   },
   {
@@ -181,8 +181,8 @@ export const EAT_PLACES: EatPlace[] = [
       "Enjoy warm waffles, soup, and coffee at 900 m elevation during daytime lift hours, or book the unforgettable candlelit evening aurora dinner above the valley.",
     mustKnow:
       "Evening dinner requires a combined Sky Station dinner ticket booked far in advance.",
-    coordinates: { lat: 68.3526, lng: 18.7585 },
-    mapPointId: "map-njulla",
+    coordinates: { lat: 68.36171, lng: 18.72335 },
+    mapPointId: "map-skystation-cafe",
   },
   {
     id: "shop-fjallboden",
@@ -197,7 +197,7 @@ export const EAT_PLACES: EatPlace[] = [
       "Outdoor shop & rental hub stocking freeze-dried Kungsleden trail meals, fuel canisters, energy bars, warm wool layers, crampons, snowshoes, and ski rentals.",
     mustKnow:
       "Great for trail snacks, stove gas, or forgotten mittens — not a full fresh-food supermarket.",
-    coordinates: { lat: 68.3548, lng: 18.7848 },
+    coordinates: { lat: 68.35857, lng: 18.78367 },
     mapPointId: "map-stf",
   },
   {
@@ -213,7 +213,7 @@ export const EAT_PLACES: EatPlace[] = [
       "Floor-to-ceiling windows framing Lake Torneträsk and Lapporten at Hotell Fjället — serving Nordic lunches, waffles, and evening mountain dinners.",
     mustKnow:
       "Worth the 10-minute ride west on a clear day purely for the view.",
-    coordinates: { lat: 68.4071, lng: 18.6819 },
+    coordinates: { lat: 68.40675, lng: 18.67602 },
     mapPointId: "map-bjorkliden",
   },
 ];
