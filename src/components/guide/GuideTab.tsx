@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   BedDouble,
   Bookmark,
+  BookOpen,
   Calendar,
   CheckSquare,
   ChevronDown,
@@ -19,6 +20,7 @@ import {
 import type { GuideSubTabId, HubId, SeasonId } from "@/lib/types";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import { PACKING_ITEMS, TRANSPORT_OPTIONS } from "@/data/natureAndPlan";
+import { ABISKO_STORIES } from "@/data/abiskoStories";
 import { SEASONS } from "@/lib/seasons";
 import { loadCheckedPacking, saveCheckedPacking } from "@/lib/bookmarks";
 
@@ -42,6 +44,7 @@ const SUB_TABS: {
   { id: "eat", label: "Eat", Icon: Utensils },
   { id: "transport", label: "Train", Icon: TrainFront },
   { id: "seasons", label: "Seasons", Icon: Calendar },
+  { id: "stories", label: "Stories", Icon: BookOpen },
 ];
 
 const HUBS: { id: HubFilter; label: string }[] = [
@@ -86,14 +89,14 @@ export function GuideTab({
 
   return (
     <div className="space-y-4">
-      {/* Clean Header & 4-Way Guide Switcher */}
+      {/* Clean Header & 5-Way Guide Switcher */}
       <section className="surface-card p-4">
         <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
           Visitor Guide
         </h1>
 
         <div
-          className="mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
+          className="mt-3 grid grid-cols-5 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
           role="tablist"
           aria-label="Guide sections"
         >
@@ -110,7 +113,7 @@ export function GuideTab({
                   onChangeSubTab(id);
                   setExpandedId(null);
                 }}
-                className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-semibold transition-colors"
+                className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10.5px] font-semibold transition-colors"
                 style={{
                   background: active ? "var(--bg-surface-solid)" : "transparent",
                   color: active ? "var(--text-primary)" : "var(--text-muted)",
@@ -661,6 +664,76 @@ export function GuideTab({
               </div>
             </div>
           </section>
+        </section>
+      )}
+
+      {/* 5. STORIES — Northern Lights, Geology, Locals & STF Heritage */}
+      {subTab === "stories" && (
+        <section className="space-y-4" aria-label="Abisko stories and background">
+          {ABISKO_STORIES.map((chapter) => (
+            <article key={chapter.id} className="surface-card overflow-hidden">
+              <div className="relative h-40 w-full overflow-hidden">
+                <img
+                  src={chapter.image}
+                  alt={chapter.title}
+                  loading="lazy"
+                  className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(16,16,14,0.12) 35%, rgba(16,16,14,0.82) 100%)",
+                  }}
+                />
+                <div className="absolute inset-x-4 bottom-3 text-white">
+                  <h2 className="font-display text-lg font-semibold leading-snug text-white">
+                    {chapter.title}
+                  </h2>
+                  <p className="mt-0.5 text-[11px] text-white/80">
+                    {chapter.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-[var(--border-subtle)] px-4">
+                {chapter.entries.map((entry) => {
+                  const isOpen = expandedId === entry.id;
+                  return (
+                    <div key={entry.id} className="py-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(entry.id)}
+                        className="flex w-full items-center justify-between gap-2 text-left"
+                      >
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                            {entry.tag}
+                          </span>
+                          <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                            {entry.title}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-[var(--text-muted)]">
+                          {isOpen ? (
+                            <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isOpen && (
+                        <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                          {entry.body}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </article>
+          ))}
         </section>
       )}
     </div>
