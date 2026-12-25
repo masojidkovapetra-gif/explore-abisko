@@ -8,7 +8,6 @@ import {
   CloudSun,
   Compass,
   Leaf,
-  Map,
   Mountain,
   RefreshCw,
   Shirt,
@@ -16,11 +15,13 @@ import {
   Sparkles,
   Sun,
   TrainFront,
+  Trees,
   Utensils,
 } from "lucide-react";
 import type {
   AstronomyData,
-  DoCategory,
+  ExploreSubTabId,
+  GuideSubTabId,
   MainTabId,
   SeasonId,
   VerdictResult,
@@ -42,8 +43,8 @@ interface TodayTabProps {
   isRefreshing: boolean;
   onRefreshLive: () => void;
   onOpenTab: (tab: MainTabId) => void;
-  onOpenDoCategory: (cat: DoCategory, openMap?: boolean) => void;
-  onOpenPlanSection: (section: "transport" | "seasons" | "safety") => void;
+  onOpenExplore: (sub: ExploreSubTabId) => void;
+  onOpenGuide: (sub: GuideSubTabId) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
 }
@@ -100,8 +101,8 @@ export function TodayTab({
   isRefreshing,
   onRefreshLive,
   onOpenTab,
-  onOpenDoCategory,
-  onOpenPlanSection,
+  onOpenExplore,
+  onOpenGuide,
   savedIds,
   onToggleSave,
 }: TodayTabProps) {
@@ -129,7 +130,7 @@ export function TodayTab({
           id,
           name: h.name,
           meta: `${h.distanceKm} · ${h.duration}`,
-          tab: "do" as MainTabId,
+          tab: "explore" as MainTabId,
         };
       const s = STAY_PLACES.find((x) => x.id === id);
       if (s)
@@ -137,7 +138,7 @@ export function TodayTab({
           id,
           name: s.name,
           meta: `${s.hubLabel} · Stay`,
-          tab: "stay" as MainTabId,
+          tab: "guide" as MainTabId,
         };
       const e = EAT_PLACES.find((x) => x.id === id);
       if (e)
@@ -145,7 +146,7 @@ export function TodayTab({
           id,
           name: e.name,
           meta: `${e.hubLabel} · ${e.kind}`,
-          tab: "stay" as MainTabId,
+          tab: "guide" as MainTabId,
         };
       return null;
     })
@@ -327,7 +328,7 @@ export function TodayTab({
         <button
           type="button"
           id="quick-hikes"
-          onClick={() => onOpenDoCategory("hikes", false)}
+          onClick={() => onOpenExplore("hikes")}
           className="surface-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex items-center justify-between">
@@ -342,22 +343,22 @@ export function TodayTab({
           </div>
           <div className="mt-4">
             <p className="text-sm font-semibold text-[var(--text-primary)]">
-              Hikes &amp; Lakes
+              Kungsleden &amp; Hikes
             </p>
             <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
-              Stornabben, Njakajaure
+              King&apos;s Trail, Stornabben
             </p>
           </div>
         </button>
 
         <button
           type="button"
-          id="quick-map"
-          onClick={() => onOpenDoCategory("all", true)}
+          id="quick-nature"
+          onClick={() => onOpenTab("nature")}
           className="surface-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex items-center justify-between">
-            <Map
+            <Trees
               strokeWidth={1.65}
               className="h-5 w-5 text-[var(--season-primary)]"
             />
@@ -368,10 +369,10 @@ export function TodayTab({
           </div>
           <div className="mt-4">
             <p className="text-sm font-semibold text-[var(--text-primary)]">
-              Valley Map
+              Nature &amp; Sápmi
             </p>
             <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
-              Offline trails &amp; hubs
+              Animals, flowers &amp; lake
             </p>
           </div>
         </button>
@@ -379,7 +380,7 @@ export function TodayTab({
         <button
           type="button"
           id="quick-eat"
-          onClick={() => onOpenTab("stay")}
+          onClick={() => onOpenGuide("stay")}
           className="surface-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex items-center justify-between">
@@ -397,7 +398,7 @@ export function TodayTab({
               Stay &amp; Eat
             </p>
             <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
-              Dining &amp; supermarket
+              Lodges, dining &amp; store
             </p>
           </div>
         </button>
@@ -405,7 +406,7 @@ export function TodayTab({
         <button
           type="button"
           id="quick-transport"
-          onClick={() => onOpenPlanSection("transport")}
+          onClick={() => onOpenGuide("transport")}
           className="surface-card flex flex-col justify-between p-4 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex items-center justify-between">
@@ -532,14 +533,14 @@ export function TodayTab({
       <section className="surface-card p-4">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-xs font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
-            Local Walks · {season.shortName}
+            Featured Trails · {season.shortName}
           </h2>
           <button
             type="button"
-            onClick={() => onOpenDoCategory("hikes", false)}
+            onClick={() => onOpenExplore("hikes")}
             className="shrink-0 whitespace-nowrap text-xs font-semibold text-[var(--season-primary)]"
           >
-            All 12 →
+            All {HIKES.length} →
           </button>
         </div>
 
@@ -548,16 +549,24 @@ export function TodayTab({
             <button
               key={hike.id}
               type="button"
-              onClick={() => onOpenDoCategory("hikes", false)}
+              onClick={() => onOpenExplore("hikes")}
               className="flex w-full items-center justify-between gap-3 py-3 text-left first:pt-2 last:pb-0"
             >
-              <div className="min-w-0">
-                <p className="text-sm font-semibold text-[var(--text-primary)]">
-                  {hike.name}
-                </p>
-                <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                  {hike.distanceKm} · {hike.duration} · {hike.difficulty}
-                </p>
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src={hike.image}
+                  alt={hike.name}
+                  loading="lazy"
+                  className="night-media-filter h-11 w-11 shrink-0 rounded-xl object-cover"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                    {hike.name}
+                  </p>
+                  <p className="mt-0.5 truncate text-xs text-[var(--text-muted)]">
+                    {hike.duration} · {hike.difficulty}
+                  </p>
+                </div>
               </div>
               <ChevronRight
                 strokeWidth={1.75}
@@ -567,37 +576,6 @@ export function TodayTab({
           ))}
         </div>
       </section>
-
-      {/* Nature, Lake Torneträsk & Sámi Culture Entry */}
-      <button
-        type="button"
-        id="today-nature-card"
-        onClick={() => onOpenDoCategory("nature", false)}
-        className="surface-card flex w-full items-center justify-between gap-3 p-4 text-left transition-transform active:scale-[0.99]"
-      >
-        <div className="flex min-w-0 items-center gap-3">
-          <img
-            src="./images/nature-canyon.jpg"
-            alt="Abisko Canyon turquoise water"
-            className="night-media-filter h-12 w-12 shrink-0 rounded-xl object-cover"
-          />
-          <div className="min-w-0">
-            <p className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[var(--season-primary)]">
-              Field Guide
-            </p>
-            <p className="mt-0.5 text-sm font-semibold text-[var(--text-primary)]">
-              Nature, Lake &amp; Sámi Culture
-            </p>
-            <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Animals, mountains, flowers, Torneträsk &amp; Sápmi
-            </p>
-          </div>
-        </div>
-        <ChevronRight
-          strokeWidth={1.75}
-          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-        />
-      </button>
 
       {/* Saved Places (if any) */}
       {savedLookup.length > 0 && (

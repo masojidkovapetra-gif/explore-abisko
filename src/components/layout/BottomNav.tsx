@@ -1,9 +1,9 @@
 import {
-  BedDouble,
   Compass,
   Mountain,
   Sparkles,
   Sun,
+  Trees,
 } from "lucide-react";
 import type { MainTabId } from "@/lib/types";
 
@@ -20,9 +20,9 @@ const TABS: {
 }[] = [
   { id: "today", label: "Today", Icon: Sun },
   { id: "aurora", label: "Aurora", Icon: Sparkles },
-  { id: "do", label: "Do", Icon: Mountain },
-  { id: "stay", label: "Stay & Eat", Icon: BedDouble },
-  { id: "plan", label: "Plan", Icon: Compass },
+  { id: "explore", label: "Explore", Icon: Mountain },
+  { id: "nature", label: "Nature", Icon: Trees },
+  { id: "guide", label: "Guide", Icon: Compass },
 ];
 
 export function BottomNav({

@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v4";
-const API_CACHE = "explore-abisko-api-v4";
+const STATIC_CACHE = "explore-abisko-pwa-v5";
+const API_CACHE = "explore-abisko-api-v5";
 
 const PRECACHE_URLS = [
   "./",
@@ -13,12 +13,29 @@ const PRECACHE_URLS = [
   "./images/season-autumn.jpg",
   "./images/nature-wildlife.jpg",
   "./images/nature-reindeer.jpg",
+  "./images/animal-arctic-fox.jpg",
   "./images/nature-ptarmigan.jpg",
+  "./images/animal-golden-eagle.jpg",
+  "./images/animal-arctic-char.jpg",
   "./images/nature-flowers.jpg",
+  "./images/flower-mountain-avens.jpg",
+  "./images/flower-arctic-orchid.jpg",
+  "./images/flower-saxifrage.jpg",
   "./images/nature-cloudberry.jpg",
+  "./images/flower-birch.jpg",
   "./images/nature-canyon.jpg",
   "./images/nature-tornetrask.jpg",
   "./images/nature-sami.jpg",
+  "./images/place-kungsleden.jpg",
+  "./images/place-stornabben.jpg",
+  "./images/place-abiskojaure.jpg",
+  "./images/place-abisko-park.jpg",
+  "./images/place-njulla.jpg",
+  "./images/place-bjorkliden.jpg",
+  "./images/place-trollsjon.jpg",
+  "./images/place-stf.jpg",
+  "./images/place-abisko-village.jpg",
+  "./images/place-riksgransen.jpg",
   "./images/aurora-lapporten.jpg",
   "./images/arctic-night-sky.jpg",
 ];

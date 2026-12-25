@@ -4,6 +4,7 @@ export const SKI_OPTIONS: SkiOption[] = [
   {
     id: "nuolja-offpiste",
     name: "Nuolja Off-Piste (Abisko)",
+    image: "./images/place-njulla.jpg",
     style: "Off-Piste",
     location: "Mt. Njullá · STF Turiststation chairlift",
     distanceFromAbisko: "Right in Abisko (walk to lift)",
@@ -17,7 +18,8 @@ export const SKI_OPTIONS: SkiOption[] = [
   },
   {
     id: "abisko-xc",
-    name: "Abisko Cross-Country & Lake Touring",
+    name: "Abisko Cross-Country & Kungsleden Ski",
+    image: "./images/place-abisko-park.jpg",
     style: "Cross-Country",
     location: "STF Turiststation, Abisko Canyon & Kungsleden",
     distanceFromAbisko: "0 km (rent skis at STF Fjällboden)",
@@ -26,12 +28,13 @@ export const SKI_OPTIONS: SkiOption[] = [
     level: "Beginner to Intermediate",
     avalancheGear: false,
     summary:
-      "Glide silently through snow-draped birch forests along groomed valley loops (3 km – 10 km) or take metal-edged touring skis south along the winter-marked Kungsleden toward Abiskojaure.",
+      "Glide silently through snow-draped birch forests along groomed valley loops (3–10 km) or take metal-edged touring skis south along the winter-marked Kungsleden toward Abiskojaure.",
     tip: "In Feb–Apr, cross-country skiing across the birch valley in crisp sunshine with Lapporten ahead is pure magic.",
   },
   {
     id: "bjorkliden-resort",
     name: "Björkliden Fjällby Ski Resort",
+    image: "./images/place-bjorkliden.jpg",
     style: "Downhill Resort",
     location: "Björkliden (10 min west via E10 or train)",
     distanceFromAbisko: "9 km west",
@@ -47,6 +50,7 @@ export const SKI_OPTIONS: SkiOption[] = [
   {
     id: "riksgransen",
     name: "Riksgränsen (Spring & Midnight Sun Ski)",
+    image: "./images/place-riksgransen.jpg",
     style: "Spring Freeride",
     location: "Swedish-Norwegian border (30 min west)",
     distanceFromAbisko: "34 km west (train stops right at the lifts!)",

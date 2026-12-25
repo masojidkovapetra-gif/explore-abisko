@@ -3,7 +3,8 @@ import type {
   AuroraSnapshot,
   AuroraSubTabId,
   DataMode,
-  DoCategory,
+  ExploreSubTabId,
+  GuideSubTabId,
   MainTabId,
   SeasonId,
   ThemePreference,
@@ -19,9 +20,9 @@ import { TopBar } from "./layout/TopBar";
 import { BottomNav } from "./layout/BottomNav";
 import { TodayTab } from "./today/TodayTab";
 import { AuroraHubTab } from "./aurora/AuroraHubTab";
-import { DoTab } from "./explore/DoTab";
-import { StayEatTab } from "./stay/StayEatTab";
-import { PlanTab } from "./plan/PlanTab";
+import { ExploreTab } from "./explore/ExploreTab";
+import { NatureTab } from "./nature/NatureTab";
+import { GuideTab } from "./guide/GuideTab";
 
 const THEME_STORAGE_KEY = "explore-abisko-theme-pref-v1";
 const LIVE_CACHE_KEY = "explore-abisko-live-cache-v1";
@@ -111,13 +112,12 @@ function loadThemePref(): ThemePreference {
 export function ExploreAbiskoApp() {
   const [activeTab, setActiveTab] = useState<MainTabId>("today");
   const [auroraSubTab, setAuroraSubTab] = useState<AuroraSubTabId>("now");
-  const [doCategory, setDoCategory] = useState<DoCategory>("all");
-  const [showDoMap, setShowDoMap] = useState<boolean>(false);
-  const [planSection, setPlanSection] = useState<"transport" | "seasons" | "safety">(
-    "transport"
-  );
+  const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTabId>("hikes");
+  const [guideSubTab, setGuideSubTab] = useState<GuideSubTabId>("stay");
 
-  const [themePref, setThemePref] = useState<ThemePreference>(() => loadThemePref());
+  const [themePref, setThemePref] = useState<ThemePreference>(() =>
+    loadThemePref()
+  );
   const [dataMode, setDataMode] = useState<DataMode>("live");
   const [nowDate, setNowDate] = useState<Date>(() => new Date());
 
@@ -142,7 +142,6 @@ export function ExploreAbiskoApp() {
     () => false
   );
 
-  // Resolve adaptive theme: Auto uses crisp Nordic Day on daytime tabs & Arctic Night on Aurora
   const resolvedTheme: "nordic-day" | "arctic-night" | "red-night" =
     themePref === "red-night"
       ? "red-night"
@@ -165,10 +164,10 @@ export function ExploreAbiskoApp() {
     }
 
     const dayThemeColors: Record<SeasonId, string> = {
-      winter: "#F1F5FB",
-      spring: "#F0F9FA",
-      summer: "#F3F8F3",
-      autumn: "#FBF6F1",
+      winter: "#F6F8FB",
+      spring: "#F5F9FA",
+      summer: "#F5F8F6",
+      autumn: "#FAF7F4",
     };
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
@@ -199,19 +198,19 @@ export function ExploreAbiskoApp() {
 
   const handleToggleSave = useCallback((id: string) => {
     setSavedIds((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+      const next = prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : [...prev, id];
       saveIds(next);
       return next;
     });
   }, []);
 
-  // Keep local Abisko clock and suncalc positions fresh every 60s
   useEffect(() => {
     const timer = setInterval(() => setNowDate(new Date()), 60_000);
     return () => clearInterval(timer);
   }, []);
 
-  // Live weather + aurora fetch
   const fetchLiveFeeds = useCallback(async () => {
     setIsRefreshing(true);
     try {
@@ -286,22 +285,23 @@ export function ExploreAbiskoApp() {
   );
 
   const isDarkForAurora =
-    astronomy.isDarkEnough && activeSeason !== "summer" && !astronomy.isMidnightSun;
+    astronomy.isDarkEnough &&
+    activeSeason !== "summer" &&
+    !astronomy.isMidnightSun;
 
   const handleChangeTab = (tab: MainTabId) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const handleOpenDoCategory = (cat: DoCategory, openMap = false) => {
-    setDoCategory(cat);
-    setShowDoMap(openMap);
-    handleChangeTab("do");
+  const handleOpenExplore = (sub: ExploreSubTabId) => {
+    setExploreSubTab(sub);
+    handleChangeTab("explore");
   };
 
-  const handleOpenPlanSection = (sec: "transport" | "seasons" | "safety") => {
-    setPlanSection(sec);
-    handleChangeTab("plan");
+  const handleOpenGuide = (sub: GuideSubTabId) => {
+    setGuideSubTab(sub);
+    handleChangeTab("guide");
   };
 
   const handleOpenSaved = () => {
@@ -338,8 +338,8 @@ export function ExploreAbiskoApp() {
             isRefreshing={isRefreshing}
             onRefreshLive={() => void fetchLiveFeeds()}
             onOpenTab={handleChangeTab}
-            onOpenDoCategory={handleOpenDoCategory}
-            onOpenPlanSection={handleOpenPlanSection}
+            onOpenExplore={handleOpenExplore}
+            onOpenGuide={handleOpenGuide}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
           />
@@ -365,28 +365,26 @@ export function ExploreAbiskoApp() {
           />
         )}
 
-        {activeTab === "do" && (
-          <DoTab
-            activeCategory={doCategory}
-            onChangeCategory={setDoCategory}
+        {activeTab === "explore" && (
+          <ExploreTab
+            subTab={exploreSubTab}
+            onChangeSubTab={setExploreSubTab}
             activeSeason={activeSeason}
-            showMap={showDoMap}
-            onToggleMap={setShowDoMap}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
           />
         )}
 
-        {activeTab === "stay" && (
-          <StayEatTab savedIds={savedIds} onToggleSave={handleToggleSave} />
-        )}
+        {activeTab === "nature" && <NatureTab activeSeason={activeSeason} />}
 
-        {activeTab === "plan" && (
-          <PlanTab
-            section={planSection}
-            onChangeSection={setPlanSection}
+        {activeTab === "guide" && (
+          <GuideTab
+            subTab={guideSubTab}
+            onChangeSubTab={setGuideSubTab}
             activeSeason={activeSeason}
             onSelectSeason={(s) => setSelectedSeason(s)}
+            savedIds={savedIds}
+            onToggleSave={handleToggleSave}
           />
         )}
       </main>

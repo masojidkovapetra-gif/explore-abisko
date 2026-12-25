@@ -1,6 +1,10 @@
-export type MainTabId = "today" | "aurora" | "do" | "stay" | "plan";
+export type MainTabId = "today" | "aurora" | "explore" | "nature" | "guide";
 
 export type AuroraSubTabId = "now" | "spots" | "camera" | "sky";
+
+export type ExploreSubTabId = "hikes" | "ski" | "activities" | "map";
+
+export type GuideSubTabId = "stay" | "eat" | "transport" | "seasons";
 
 export type ThemePreference = "auto" | "dark" | "red-night";
 
@@ -152,7 +156,8 @@ export interface HikeTrail {
   id: string;
   name: string;
   subtitle: string;
-  tag: "Small Hike & Lake" | "Classic Day Hike" | "Waterfall & Gorge" | "Summit";
+  tag: "Kungsleden" | "Small Hike & Lake" | "Classic Day Hike" | "Waterfall & Gorge" | "Summit";
+  image: string;
   hub: HubId;
   trailhead: string;
   distanceKm: string;
@@ -174,6 +179,7 @@ export interface HikeTrail {
 export interface SkiOption {
   id: string;
   name: string;
+  image: string;
   style: "Off-Piste" | "Cross-Country" | "Downhill Resort" | "Spring Freeride";
   location: string;
   distanceFromAbisko: string;
@@ -204,6 +210,7 @@ export interface ActivityItem {
 export interface StayPlace {
   id: string;
   name: string;
+  image: string;
   hub: HubId;
   hubLabel: string;
   type: string;

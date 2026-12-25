@@ -4,6 +4,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "stf-turiststation",
     name: "STF Abisko Turiststation",
+    image: "./images/place-stf.jpg",
     hub: "turiststation",
     hubLabel: "Abisko Turiststation",
     type: "Mountain Hotel, Hostel & Cabins",
@@ -23,6 +24,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "abisko-mountain-lodge",
     name: "Abisko Mountain Lodge",
+    image: "./images/place-abisko-village.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     type: "Boutique Mountain Lodge & Cabins",
@@ -42,6 +44,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "abisko-guesthouse",
     name: "Abisko Guesthouse & Activities",
+    image: "./images/place-stornabben.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     type: "Guesthouse Rooms, Apartments & Cabins",
@@ -61,6 +64,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "abisko-net",
     name: "Abisko.net Hostel & Cabins",
+    image: "./images/nature-tornetrask.jpg",
     hub: "ostra",
     hubLabel: "Abisko Östra",
     type: "Hostel, Private Rooms & Timber Cabins",
@@ -80,6 +84,7 @@ export const STAY_PLACES: StayPlace[] = [
   {
     id: "hotell-fjallet",
     name: "Hotell Fjället & Cabins (Björkliden)",
+    image: "./images/place-bjorkliden.jpg",
     hub: "bjorkliden",
     hubLabel: "Björkliden (10 min W)",
     type: "Panoramic Mountain Hotel & Cabins",
