@@ -280,4 +280,24 @@ export const ACTIVITIES: ActivityItem[] = [
       "Water temperature stays around 4–8°C even in July — always wear a drysuit/life vest and stay close to shore in case valley winds pick up.",
     priceGuide: "Rental ~400 SEK · Guided ~1,200 SEK",
   },
+  {
+    id: "summer-guided-hike",
+    name: "Guided National Park & Alpine Flora Hike",
+    image: "./images/nature-flowers.jpg",
+    category: "Summer",
+    hub: "turiststation",
+    duration: "3 – 5 h",
+    seasons: ["summer", "autumn"],
+    bookAhead: false,
+    noCarNeeded: true,
+    familyFriendly: true,
+    provider: "STF Abisko · Naturum Rangers",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/",
+    summary:
+      "Walk with local guides or Naturum park rangers along Mt. Njullá's Blomsterbacken, Abisko Canyon, or Kungsleden to discover rare Arctic orchids, geology, and wildlife.",
+    insiderTip:
+      "Bring sturdy hiking boots, a waterproof jacket, water, and a warm fleece — mountain weather changes rapidly even in July.",
+    priceGuide: "Naturum ranger walks free · Guided ~650–1,200 SEK",
+  },
 ];

@@ -160,6 +160,7 @@ export type DoCategory = "all" | "hikes" | "ski" | "activities" | "nature";
 export interface HikeTrail {
   id: string;
   name: string;
+  winterName?: string;
   subtitle: string;
   tag: "Kungsleden" | "Small Hike & Lake" | "Classic Day Hike" | "Waterfall & Gorge" | "Summit";
   image: string;
@@ -170,6 +171,7 @@ export interface HikeTrail {
   elevationGainM: number;
   difficulty: "Very Easy" | "Easy" | "Moderate" | "Challenging";
   seasons: SeasonId[];
+  gearBySeason: Partial<Record<SeasonId, string>>;
   winterNote: string;
   noCarNeeded: boolean;
   under2h: boolean;

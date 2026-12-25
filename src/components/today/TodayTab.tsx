@@ -94,22 +94,22 @@ function getSmartTodayPlan(
     if (isWindy || isBitterCold || isSnowing) {
       return {
         conditionTag: isBitterCold
-          ? "Bitter cold · Cozy & sheltered picks"
+          ? "Bitter cold · Sheltered & warm gear only"
           : isWindy
-            ? "Breezy · Sheltered spots"
-            : "Snowing · Close & cozy picks",
+            ? "Breezy · Stay in sheltered valley"
+            : "Snowing · Close trails & winter gear",
         ideas: [
           {
             id: "win-canyon",
-            badge: "30 min · Sheltered",
+            badge: "Winter boots + spikes",
             title: "Frozen Abisko Canyon",
-            shortLine: "Blue ice walls, 3 min from STF",
+            shortLine: "Sheltered decks, 3 min from STF",
             image: "./images/nature-canyon.jpg",
             action: { kind: "explore", sub: "hikes" },
           },
           {
             id: "win-sauna",
-            badge: "Warm up",
+            badge: "Warm & indoors",
             title: "Naturum & Wood-Fired Sauna",
             shortLine: "Free museum & lakeside steam",
             image: "./images/activity-sauna.jpg",
@@ -117,9 +117,9 @@ function getSmartTodayPlan(
           },
           {
             id: "win-ice",
-            badge: "Thermal suit included",
-            title: "Ice Climbing or Sámi Tour",
-            shortLine: "Guided with full Arctic gear",
+            badge: "Full gear provided",
+            title: "Guided Ice Climbing or Sámi Tour",
+            shortLine: "Thermal suits & certified guides",
             image: "./images/activity-ice-climbing.jpg",
             action: { kind: "explore", sub: "activities" },
           },
@@ -127,29 +127,31 @@ function getSmartTodayPlan(
       };
     }
     return {
-      conditionTag: isClear ? "Clear skies · Open views" : "Calm winter day",
+      conditionTag: isClear
+        ? "Clear winter day · Dress warm & pack spikes/headlamp"
+        : "Calm winter day · Use spikes, snowshoes, or skis",
       ideas: [
         {
           id: "win-kungsleden",
-          badge: "45 min · Easy",
-          title: "Kungsleden Portal & Canyon",
-          shortLine: "Iconic archway & frozen waterfalls",
+          badge: "Skis or snowshoes",
+          title: "Kungsleden Winter Route",
+          shortLine: "Archway on foot · skis/snowshoes beyond",
           image: "./images/place-kungsleden.jpg",
           action: { kind: "explore", sub: "hikes" },
         },
         {
           id: "win-stornabben",
-          badge: "1 h · Local favorite",
+          badge: "Boots + microspikes",
           title: "Stornabben Blue Hour",
-          shortLine: "360° Torneträsk & Lapporten views",
+          shortLine: "Packed trail · bring wind shell & light",
           image: "./images/place-stornabben.jpg",
           action: { kind: "explore", sub: "hikes" },
         },
         {
           id: "win-ski",
-          badge: "Beginner friendly",
+          badge: "Rentals at STF",
           title: "STF Nordic Ski Lesson",
-          shortLine: "Gliding through snowy birch woods",
+          shortLine: "Guided skiing through birch woods",
           image: "./images/activity-stf-ski.jpg",
           action: { kind: "explore", sub: "activities" },
         },
@@ -160,19 +162,19 @@ function getSmartTodayPlan(
   if (season === "spring") {
     if (isWindy || isSnowing) {
       return {
-        conditionTag: "Breezy spring · Birch forest shelter",
+        conditionTag: "Breezy spring snow · Forest shelter & snowshoes",
         ideas: [
           {
             id: "spr-njak",
-            badge: "1.5 h · Sheltered",
-            title: "Lake Njakajaure Snowshoe",
-            shortLine: "Calm birch woods & ptarmigan",
+            badge: "Snowshoes or skis",
+            title: "Lake Njakajaure Snowshoe Loop",
+            shortLine: "Sheltered birch woods & ptarmigan",
             image: "./images/place-abiskojaure.jpg",
             action: { kind: "explore", sub: "hikes" },
           },
           {
             id: "spr-sami",
-            badge: "Cultural",
+            badge: "Guided",
             title: "Sámi & Reindeer Experience",
             shortLine: "Warm lávvu fire & stories",
             image: "./images/activity-sami-tour.jpg",
@@ -180,9 +182,9 @@ function getSmartTodayPlan(
           },
           {
             id: "spr-canyon",
-            badge: "45 min · Easy",
+            badge: "Boots + spikes",
             title: "Spring Rapids at Canyon",
-            shortLine: "Snowmelt under blue ice",
+            shortLine: "Stay behind rails · snowmelt & ice",
             image: "./images/nature-canyon.jpg",
             action: { kind: "explore", sub: "hikes" },
           },
@@ -190,29 +192,29 @@ function getSmartTodayPlan(
       };
     }
     return {
-      conditionTag: "Sunny spring snow · Pack sunglasses",
+      conditionTag: "Sunny spring snow · Skis, snowshoes & sunglasses",
       ideas: [
         {
           id: "spr-ski",
-          badge: "Corn snow",
+          badge: "Skiing · Direct train",
           title: "Björkliden or Riksgränsen Ski",
-          shortLine: "Sunlit slopes via direct train",
+          shortLine: "Sunlit slopes · avalanche gear off-piste",
           image: "./images/place-riksgransen.jpg",
           action: { kind: "explore", sub: "ski" },
         },
         {
           id: "spr-stornabben",
-          badge: "1 h · Sunlit",
+          badge: "Snowshoes or spikes",
           title: "Stornabben Lake Walk",
-          shortLine: "Sparkling ice & Lapporten view",
+          shortLine: "Sparkling ice · stay off thin delta ice",
           image: "./images/place-stornabben.jpg",
           action: { kind: "explore", sub: "hikes" },
         },
         {
           id: "spr-snowmobile",
-          badge: "Guided",
+          badge: "Gear provided",
           title: "Snowmobile or Ice Fishing",
-          shortLine: "Open fells & Torneträsk ice",
+          shortLine: "Guided tours outside the park",
           image: "./images/activity-snowmobile.jpg",
           action: { kind: "explore", sub: "activities" },
         },
@@ -223,11 +225,11 @@ function getSmartTodayPlan(
   if (season === "summer") {
     if (isRainy || isWindy) {
       return {
-        conditionTag: "Showery · Lush valley trails",
+        conditionTag: "Showery · Rain shell & valley trails",
         ideas: [
           {
             id: "sum-canyon",
-            badge: "45 min · Dramatic",
+            badge: "Rain shell · 45 min",
             title: "Abisko Canyon & Silverfallet",
             shortLine: "Roaring turquoise meltwater",
             image: "./images/nature-canyon.jpg",
@@ -235,7 +237,7 @@ function getSmartTodayPlan(
           },
           {
             id: "sum-njak",
-            badge: "1.5 h · Sheltered",
+            badge: "Boots · Sheltered",
             title: "Lake Njakajaure Loop",
             shortLine: "Birch forest & marble cliff",
             image: "./images/place-abiskojaure.jpg",
@@ -253,11 +255,11 @@ function getSmartTodayPlan(
       };
     }
     return {
-      conditionTag: "Midnight Sun · 24h daylight",
+      conditionTag: "Midnight Sun · Pack boots, shell & warm layer",
       ideas: [
         {
           id: "sum-kungsleden",
-          badge: "1.5 h+ · Iconic",
+          badge: "Hiking boots + shell",
           title: "Kungsleden — King's Trail",
           shortLine: "Archway & suspension bridges",
           image: "./images/place-kungsleden.jpg",
@@ -265,7 +267,7 @@ function getSmartTodayPlan(
         },
         {
           id: "sum-flowers",
-          badge: "In bloom",
+          badge: "Wind shell · In bloom",
           title: "Mt. Njullá Alpine Orchids",
           shortLine: "Chairlift to Blomsterbacken",
           image: "./images/nature-flowers.jpg",
@@ -273,9 +275,9 @@ function getSmartTodayPlan(
         },
         {
           id: "sum-trollsjon",
-          badge: "Day hike · 34 m clear",
+          badge: "Day hike · Full gear + map",
           title: "Crystal-Clear Trollsjön",
-          shortLine: "Sweden's clearest glacial lake",
+          shortLine: "Sweden's clearest glacial lake (34 m)",
           image: "./images/place-trollsjon.jpg",
           action: { kind: "explore", sub: "hikes" },
         },
@@ -286,11 +288,11 @@ function getSmartTodayPlan(
   // Autumn
   if (isRainy || isWindy) {
     return {
-      conditionTag: "Crisp & breezy · Sheltered gold",
+      conditionTag: "Crisp & breezy · Waterproofs & warm layers",
       ideas: [
         {
           id: "aut-njak",
-          badge: "1.5 h · Sheltered",
+          badge: "Boots · Sheltered",
           title: "Lake Njakajaure Ruska",
           shortLine: "Golden birch & moose at dusk",
           image: "./images/place-abiskojaure.jpg",
