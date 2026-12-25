@@ -1,9 +1,9 @@
-
-import { RefreshCw } from "lucide-react";
+import { Moon, RefreshCw, Sparkles, Sun } from "lucide-react";
 import type {
   AstronomyData,
   AuroraSnapshot,
   DataMode,
+  SeasonId,
   VerdictResult,
   WeatherSnapshot,
 } from "@/lib/types";
@@ -20,6 +20,7 @@ interface NowTabProps {
   weather: WeatherSnapshot;
   aurora: AuroraSnapshot;
   astronomy: AstronomyData;
+  activeSeason?: SeasonId;
   dataMode: DataMode;
   isRefreshing: boolean;
   lastSyncedAt: string | null;
@@ -33,6 +34,7 @@ export function NowTab({
   weather,
   aurora,
   astronomy,
+  activeSeason = "winter",
   dataMode,
   isRefreshing,
   lastSyncedAt,
@@ -45,6 +47,9 @@ export function NowTab({
   const auroraLive = aurora.source === "live";
   const hasFallback = isLive && (!weatherLive || !auroraLive);
 
+  const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
+  const showDarkForecast = !isLive || (astronomy.isDarkEnough && !isSummerSeason);
+
   const syncedLabel = (() => {
     if (!lastSyncedAt) return "Syncing live feeds…";
     const d = new Date(lastSyncedAt);
@@ -54,7 +59,12 @@ export function NowTab({
 
   const liveStatusText = (() => {
     if (!isLive) {
-      return `Demo · ${DEMO_SCENARIO_LIST.find((s) => s.id === dataMode)?.name ?? "Preview"}`;
+      return `Night Preview · ${DEMO_SCENARIO_LIST.find((s) => s.id === dataMode)?.name ?? "Demo"}`;
+    }
+    if (!showDarkForecast) {
+      return isSummerSeason
+        ? "Midnight Sun · Too bright for aurora"
+        : `${astronomy.skyState} · Waiting for dark skies`;
     }
     if (weatherLive && auroraLive) {
       return `Live · MET & NOAA · ${syncedLabel}`;
@@ -65,22 +75,24 @@ export function NowTab({
     if (!weatherLive && auroraLive) {
       return "Live NOAA Solar · Weather retrying";
     }
-    return "Offline · Showing fallback estimate";
+    return "Offline · Fallback estimate";
   })();
 
   return (
     <div className="space-y-4">
-      {/* Subtle Live / Demo Status Strip */}
+      {/* Quiet Live / Demo Status Strip */}
       <div className="flex items-center justify-between gap-2 px-1">
         <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-secondary)]">
           <span
-            className="h-2 w-2 shrink-0 rounded-full"
+            className="h-1.5 w-1.5 shrink-0 rounded-full"
             style={{
               background: !isLive
                 ? "var(--accent-sky)"
-                : hasFallback
-                  ? "var(--accent-wait)"
-                  : "var(--accent-go)",
+                : !showDarkForecast
+                  ? "var(--text-muted)"
+                  : hasFallback
+                    ? "var(--accent-wait)"
+                    : "var(--accent-go)",
             }}
           />
           <span className="truncate">{liveStatusText}</span>
@@ -93,9 +105,10 @@ export function NowTab({
             onClick={onRefreshLive}
             disabled={isRefreshing}
             aria-label="Refresh live weather and solar wind data"
-            className="inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-3 text-[11px] font-semibold text-[var(--text-secondary)] border border-[var(--border-subtle)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-60"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-60"
           >
             <RefreshCw
+              strokeWidth={1.75}
               className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
             />
             <span>{isRefreshing ? "Syncing" : "Refresh"}</span>
@@ -105,31 +118,113 @@ export function NowTab({
             id="return-to-live-btn"
             type="button"
             onClick={() => onSelectDataMode("live")}
-            className="inline-flex min-h-9 shrink-0 items-center rounded-full bg-[var(--bg-surface-elevated)] px-3 text-[11px] font-semibold text-[var(--text-primary)] border border-[var(--border-subtle)]"
+            className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 text-[11px] font-medium text-[var(--text-primary)]"
           >
             Back to Live
           </button>
         )}
       </div>
 
-      <VerdictCard
-        verdict={verdict}
-        weather={weather}
-        onOpenSpots={onOpenSpots}
-      />
+      {/* Show Aurora Forecast ONLY when it is dark (or in Night Preview mode) */}
+      {!showDarkForecast ? (
+        <section
+          id="aurora-daylight-notice"
+          className="surface-card space-y-5 p-6 text-center"
+        >
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]">
+            {isSummerSeason ? (
+              <Sun strokeWidth={1.6} className="h-6 w-6" />
+            ) : (
+              <Moon strokeWidth={1.6} className="h-6 w-6" />
+            )}
+          </div>
 
-      <CompassDial compass={verdict.compass} tone={verdict.tone} />
+          <div className="space-y-1.5">
+            <p className="mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+              {isSummerSeason
+                ? "Midnight Sun · 68.35° N"
+                : `Sun ${astronomy.sunAltitudeDeg}° · ${astronomy.skyState}`}
+            </p>
+            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+              {isSummerSeason
+                ? "Aurora Returns in Autumn"
+                : "Aurora Forecast Appears After Dark"}
+            </h1>
+            <p className="mx-auto max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
+              {isSummerSeason
+                ? "Abisko has continuous daylight from late May to mid-August. The live Northern Lights forecast returns automatically when dark skies arrive in late August and September."
+                : "The sky is currently too bright to see Northern Lights. Live cloud layers, solar wind, and Go/Wait guidance unlock automatically once dusk deepens."}
+            </p>
+          </div>
 
-      <CloudLayers weather={weather} />
+          {!isSummerSeason && astronomy.twilightSchedule.length > 0 && (
+            <div className="grid grid-cols-2 gap-2 text-left">
+              {astronomy.twilightSchedule.slice(0, 2).map((slot) => (
+                <div
+                  key={slot.label}
+                  className="surface-elevated rounded-xl px-3 py-2.5"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] text-[var(--text-secondary)]">
+                      {slot.label}
+                    </span>
+                    <span className="mono-num text-xs font-semibold text-[var(--text-primary)]">
+                      {slot.time}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
+                    {slot.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
 
-      <MoonCard astronomy={astronomy} />
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onOpenSpots}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+            >
+              Browse 8 Viewpoints
+            </button>
+            <button
+              type="button"
+              id="preview-night-forecast-btn"
+              onClick={() => onSelectDataMode("blue-hole")}
+              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
+              style={{
+                background: "var(--accent-go-soft)",
+                color: "var(--accent-go)",
+              }}
+            >
+              <Sparkles strokeWidth={1.75} className="h-3.5 w-3.5" />
+              <span>Preview Night Forecast</span>
+            </button>
+          </div>
+        </section>
+      ) : (
+        <>
+          <VerdictCard
+            verdict={verdict}
+            weather={weather}
+            onOpenSpots={onOpenSpots}
+          />
 
-      <TechDrawer aurora={aurora} />
+          <CompassDial compass={verdict.compass} tone={verdict.tone} />
 
-      {/* Subtle footer scenario switcher for quick previewing */}
+          <CloudLayers weather={weather} />
+
+          <MoonCard astronomy={astronomy} />
+
+          <TechDrawer aurora={aurora} />
+        </>
+      )}
+
+      {/* Subtle footer scenario switcher */}
       <div className="px-1 pt-1 text-center">
         <div className="inline-flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-          <span>Mode:</span>
+          <span>Preview:</span>
           <button
             type="button"
             onClick={() => onSelectDataMode("live")}
@@ -149,13 +244,9 @@ export function NowTab({
               className="rounded-full px-2.5 py-1 font-medium transition-colors"
               style={{
                 background:
-                  dataMode === s.id
-                    ? "var(--bg-surface-elevated)"
-                    : "transparent",
+                  dataMode === s.id ? "var(--bg-surface-elevated)" : "transparent",
                 color:
-                  dataMode === s.id
-                    ? "var(--text-primary)"
-                    : "var(--text-muted)",
+                  dataMode === s.id ? "var(--text-primary)" : "var(--text-muted)",
               }}
             >
               {s.shortLabel}

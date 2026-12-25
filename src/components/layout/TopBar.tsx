@@ -75,7 +75,7 @@ export function TopBar({
               type="button"
               id="topbar-saved-btn"
               onClick={onOpenSaved}
-              className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              className="mono-num inline-flex items-center gap-1 rounded-xl bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition-opacity hover:opacity-85"
               title="View your saved hikes & places"
             >
               <span>★</span>
@@ -89,14 +89,14 @@ export function TopBar({
             onClick={onCycleTheme}
             title={themeTitle}
             aria-label={themeTitle}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-surface-elevated)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)] transition-opacity hover:opacity-85"
           >
             {themePref === "red-night" ? (
-              <Eye className="h-3.5 w-3.5 text-[var(--accent-go)]" />
+              <Eye strokeWidth={1.75} className="h-3.5 w-3.5 text-[var(--accent-go)]" />
             ) : themePref === "dark" ? (
-              <Moon className="h-3.5 w-3.5 text-[var(--accent-sky)]" />
+              <Moon strokeWidth={1.75} className="h-3.5 w-3.5 text-[var(--season-primary)]" />
             ) : (
-              <SunMoon className="h-3.5 w-3.5 text-[var(--accent-sky)]" />
+              <SunMoon strokeWidth={1.75} className="h-3.5 w-3.5 text-[var(--season-primary)]" />
             )}
             <span>{themeLabel}</span>
           </button>

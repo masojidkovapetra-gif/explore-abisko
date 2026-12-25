@@ -285,6 +285,9 @@ export function ExploreAbiskoApp() {
     [activeWeather, activeAurora, astronomy, ignoreDaylight]
   );
 
+  const isDarkForAurora =
+    astronomy.isDarkEnough && activeSeason !== "summer" && !astronomy.isMidnightSun;
+
   const handleChangeTab = (tab: MainTabId) => {
     setActiveTab(tab);
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -328,6 +331,7 @@ export function ExploreAbiskoApp() {
             weather={liveWeather}
             astronomy={astronomy}
             verdict={verdict}
+            isDarkForAurora={isDarkForAurora}
             activeSeason={activeSeason}
             detectedSeason={detectedSeason}
             onSelectSeason={(s) => setSelectedSeason(s)}
@@ -352,6 +356,7 @@ export function ExploreAbiskoApp() {
             weather={activeWeather}
             aurora={activeAurora}
             astronomy={astronomy}
+            activeSeason={activeSeason}
             dataMode={dataMode}
             isRefreshing={isRefreshing}
             lastSyncedAt={lastSyncedAt}
@@ -389,7 +394,7 @@ export function ExploreAbiskoApp() {
       <BottomNav
         activeTab={activeTab}
         onChangeTab={handleChangeTab}
-        auroraGo={verdict.tone === "go"}
+        auroraGo={isDarkForAurora && verdict.tone === "go"}
       />
     </div>
   );

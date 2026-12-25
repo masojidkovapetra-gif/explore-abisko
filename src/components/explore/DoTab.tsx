@@ -248,29 +248,23 @@ export function DoTab({
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
-                          className="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                          className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold"
                           style={{
                             background:
                               hike.tag === "Small Hike & Lake"
-                                ? "var(--accent-go-soft)"
-                                : "var(--accent-sky-soft)",
+                                ? "var(--season-primary-soft)"
+                                : "var(--bg-surface-elevated)",
                             color:
                               hike.tag === "Small Hike & Lake"
-                                ? "var(--accent-go)"
-                                : "var(--accent-sky)",
+                                ? "var(--season-primary)"
+                                : "var(--text-secondary)",
                           }}
                         >
                           {hike.tag}
                         </span>
                         {!inSeason && (
-                          <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                            style={{
-                              background: "var(--accent-wait-soft)",
-                              color: "var(--accent-wait)",
-                            }}
-                          >
-                            Summer/Autumn Best
+                          <span className="rounded-full bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                            Summer / Autumn
                           </span>
                         )}
                       </div>

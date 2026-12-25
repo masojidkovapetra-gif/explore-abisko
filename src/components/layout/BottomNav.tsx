@@ -53,6 +53,7 @@ export function BottomNav({
             >
               <div className="relative">
                 <Icon
+                  strokeWidth={isActive ? 2 : 1.65}
                   className="h-[18px] w-[18px]"
                   style={{
                     color:
