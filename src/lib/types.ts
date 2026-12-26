@@ -252,18 +252,34 @@ export interface EatPlace {
   mapPointId?: string;
 }
 
-export type MapLayerId = "all" | "trails" | "stay" | "eat" | "transport" | "aurora";
+export type MapLayerId =
+  | "all"
+  | "trails"
+  | "sights"
+  | "stay"
+  | "eat"
+  | "transport"
+  | "aurora";
 
 export type MapPinIcon =
   | "trail"
   | "mountain"
   | "waterfall"
   | "lake"
+  | "viewpoint"
+  | "landmark"
+  | "info"
+  | "ski"
+  | "camp"
+  | "cabin"
+  | "gear"
   | "bed"
   | "food"
   | "coffee"
   | "grocery"
   | "train"
+  | "fuel"
+  | "heli"
   | "aurora";
 
 export interface MapPin {
