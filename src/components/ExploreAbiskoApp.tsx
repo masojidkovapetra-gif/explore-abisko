@@ -5,7 +5,6 @@ import type {
   AuroraSubTabId,
   DataMode,
   ExploreSubTabId,
-  GuideSubTabId,
   MainTabId,
   SeasonId,
   ThemePreference,
@@ -24,14 +23,13 @@ import { TodayTab } from "./today/TodayTab";
 import { AuroraHubTab } from "./aurora/AuroraHubTab";
 import { ExploreTab } from "./explore/ExploreTab";
 import { NatureTab } from "./nature/NatureTab";
-import { GuideTab } from "./guide/GuideTab";
+import { ExploreValleyMap } from "./map/ExploreValleyMap";
 
 interface NavView {
   tab: MainTabId;
   auroraSub: AuroraSubTabId;
   exploreSub: ExploreSubTabId;
   natureTopic: NatureTopicId;
-  guideSub: GuideSubTabId;
 }
 
 interface HistoryPayload {
@@ -46,7 +44,6 @@ const INITIAL_NAV: NavView = {
   auroraSub: "now",
   exploreSub: "hikes",
   natureTopic: "animals",
-  guideSub: "stay",
 };
 
 function isSameNav(a: NavView, b: NavView): boolean {
@@ -54,12 +51,12 @@ function isSameNav(a: NavView, b: NavView): boolean {
   if (a.tab === "aurora") return a.auroraSub === b.auroraSub;
   if (a.tab === "explore") return a.exploreSub === b.exploreSub;
   if (a.tab === "nature") return a.natureTopic === b.natureTopic;
-  if (a.tab === "guide") return a.guideSub === b.guideSub;
   return true;
 }
 
 function getNavLabel(v: NavView): string {
   if (v.tab === "today") return "Today";
+  if (v.tab === "map") return "Map";
   if (v.tab === "aurora") {
     const map: Record<AuroraSubTabId, string> = {
       now: "Aurora",
@@ -74,30 +71,24 @@ function getNavLabel(v: NavView): string {
       hikes: "Trails",
       ski: "Skiing",
       activities: "Tours",
-      map: "Valley Map",
+      stay: "Stay",
+      eat: "Eat",
+      transport: "Travel",
+      seasons: "Practical",
+      stories: "About",
     };
     return map[v.exploreSub];
   }
-  if (v.tab === "nature") {
-    const map: Record<NatureTopicId, string> = {
-      animals: "Wildlife",
-      flowers: "Flora",
-      mountains: "Geology",
-      water: "Waters",
-      aurora: "Aurora Science",
-      sami: "Sámi",
-      rules: "Park Rules",
-    };
-    return map[v.natureTopic];
-  }
-  const guideMap: Record<GuideSubTabId, string> = {
-    stay: "Stay",
-    eat: "Eat",
-    transport: "Travel",
-    seasons: "Practical",
-    stories: "About",
+  const natureMap: Record<NatureTopicId, string> = {
+    animals: "Wildlife",
+    flowers: "Flora",
+    mountains: "Geology",
+    water: "Waters",
+    aurora: "Aurora Science",
+    sami: "Sámi",
+    rules: "Park Rules",
   };
-  return guideMap[v.guideSub];
+  return natureMap[v.natureTopic];
 }
 
 const THEME_STORAGE_KEY = "explore-abisko-theme-pref-v1";
@@ -196,7 +187,7 @@ export function ExploreAbiskoApp() {
   const auroraSubTab = navView.auroraSub;
   const exploreSubTab = navView.exploreSub;
   const natureTopic = navView.natureTopic;
-  const guideSubTab = navView.guideSub;
+  const [selectedMapPinId, setSelectedMapPinId] = useState<string>("map-kungsleden");
 
   const [themePref, setThemePref] = useState<ThemePreference>(() =>
     loadThemePref()
@@ -497,12 +488,13 @@ export function ExploreAbiskoApp() {
     navigateTo({ tab: "explore", exploreSub: sub }, true);
   };
 
-  const handleOpenGuide = (sub: GuideSubTabId) => {
-    navigateTo({ tab: "guide", guideSub: sub }, true);
+  const handleLocateOnMap = (pinId?: string) => {
+    if (pinId) setSelectedMapPinId(pinId);
+    navigateTo({ tab: "map" }, true);
   };
 
   const handleOpenGearGuide = () => {
-    navigateTo({ tab: "guide", guideSub: "seasons" }, false);
+    navigateTo({ tab: "explore", exploreSub: "seasons" }, false);
     setTimeout(() => {
       document
         .getElementById("gear-rental-section")
@@ -574,7 +566,7 @@ export function ExploreAbiskoApp() {
             onRefreshLive={() => void fetchLiveFeeds()}
             onOpenTab={handleChangeTab}
             onOpenExplore={handleOpenExplore}
-            onOpenGuide={handleOpenGuide}
+            onLocateOnMap={handleLocateOnMap}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
           />
@@ -603,9 +595,19 @@ export function ExploreAbiskoApp() {
             subTab={exploreSubTab}
             onChangeSubTab={(sub) => navigateTo({ exploreSub: sub }, false)}
             activeSeason={activeSeason}
+            onSelectSeason={(s) => setSelectedSeason(s)}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
             onOpenGearGuide={handleOpenGearGuide}
+            onLocateOnMap={handleLocateOnMap}
+          />
+        )}
+
+        {activeTab === "map" && (
+          <ExploreValleyMap
+            selectedPinId={selectedMapPinId}
+            onSelectPin={setSelectedMapPinId}
+            defaultLayer="all"
           />
         )}
 
@@ -614,17 +616,6 @@ export function ExploreAbiskoApp() {
             activeSeason={activeSeason}
             topic={natureTopic}
             onChangeTopic={(t) => navigateTo({ natureTopic: t }, false)}
-          />
-        )}
-
-        {activeTab === "guide" && (
-          <GuideTab
-            subTab={guideSubTab}
-            onChangeSubTab={(sub) => navigateTo({ guideSub: sub }, false)}
-            activeSeason={activeSeason}
-            onSelectSeason={(s) => setSelectedSeason(s)}
-            savedIds={savedIds}
-            onToggleSave={handleToggleSave}
           />
         )}
       </main>

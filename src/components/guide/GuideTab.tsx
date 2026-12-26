@@ -14,6 +14,7 @@ import {
   ExternalLink,
   Flame,
   Info,
+  MapPin,
   PhoneCall,
   Plane,
   ShoppingBasket,
@@ -41,6 +42,8 @@ interface GuideTabProps {
   onSelectSeason: (season: SeasonId) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
+  embedded?: boolean;
+  onLocateOnMap?: (pinId?: string) => void;
 }
 
 type HubFilter = "all" | Exclude<HubId, "beyond">;
@@ -88,6 +91,8 @@ export function GuideTab({
   onSelectSeason,
   savedIds,
   onToggleSave,
+  embedded = false,
+  onLocateOnMap,
 }: GuideTabProps) {
   const [hub, setHub] = useState<HubFilter>("all");
   const [transportFilter, setTransportFilter] =
@@ -122,100 +127,154 @@ export function GuideTab({
 
   return (
     <div className="space-y-4">
-      {/* Clean Header & 5-Way Guide Switcher */}
-      <section className="surface-card p-4">
-        <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-          Visitor Guide
-        </h1>
+      {!embedded ? (
+        <section className="surface-card p-4">
+          <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
+            Visitor Guide
+          </h1>
 
-        <div
-          className="mt-3 grid grid-cols-5 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
-          role="tablist"
-          aria-label="Guide sections"
-        >
-          {SUB_TABS.map(({ id, label, Icon }) => {
-            const active = subTab === id;
-            return (
-              <button
-                key={id}
-                id={`guide-sub-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  onChangeSubTab(id);
-                  setExpandedId(null);
-                }}
-                className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10.5px] font-semibold transition-colors"
-                style={{
-                  background: active ? "var(--bg-surface-solid)" : "transparent",
-                  color: active ? "var(--text-primary)" : "var(--text-muted)",
-                }}
-              >
-                <Icon
-                  strokeWidth={1.8}
-                  className="h-4 w-4 shrink-0"
-                  style={{
-                    color: active ? "var(--season-primary)" : "currentColor",
-                  }}
-                />
-                <span>{label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {(subTab === "stay" || subTab === "eat") && (
-          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
-            {HUBS.map((h) => {
-              const active = hub === h.id;
+          <div
+            className="mt-3 grid grid-cols-5 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
+            role="tablist"
+            aria-label="Guide sections"
+          >
+            {SUB_TABS.map(({ id, label, Icon }) => {
+              const active = subTab === id;
               return (
                 <button
-                  key={h.id}
+                  key={id}
+                  id={`guide-sub-${id}`}
                   type="button"
-                  onClick={() => setHub(h.id)}
-                  className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
-                  style={{
-                    background: active
-                      ? "var(--season-primary)"
-                      : "var(--bg-surface-elevated)",
-                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
-                  }}
-                >
-                  {h.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {subTab === "transport" && (
-          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
-            {TRANSPORT_FILTERS.map((f) => {
-              const active = transportFilter === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
+                  role="tab"
+                  aria-selected={active}
                   onClick={() => {
-                    setTransportFilter(f.id);
+                    onChangeSubTab(id);
                     setExpandedId(null);
                   }}
-                  className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
+                  className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10.5px] font-semibold transition-colors"
                   style={{
-                    background: active
-                      ? "var(--season-primary)"
-                      : "var(--bg-surface-elevated)",
-                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                    background: active ? "var(--bg-surface-solid)" : "transparent",
+                    color: active ? "var(--text-primary)" : "var(--text-muted)",
                   }}
                 >
-                  {f.label}
+                  <Icon
+                    strokeWidth={1.8}
+                    className="h-4 w-4 shrink-0"
+                    style={{
+                      color: active ? "var(--season-primary)" : "currentColor",
+                    }}
+                  />
+                  <span>{label}</span>
                 </button>
               );
             })}
           </div>
-        )}
-      </section>
+
+          {(subTab === "stay" || subTab === "eat") && (
+            <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
+              {HUBS.map((h) => {
+                const active = hub === h.id;
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => setHub(h.id)}
+                    className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--season-primary)"
+                        : "var(--bg-surface-elevated)",
+                      color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {h.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {subTab === "transport" && (
+            <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
+              {TRANSPORT_FILTERS.map((f) => {
+                const active = transportFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      setTransportFilter(f.id);
+                      setExpandedId(null);
+                    }}
+                    className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--season-primary)"
+                        : "var(--bg-surface-elevated)",
+                      color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {(subTab === "stay" || subTab === "eat") && (
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-0.5">
+              {HUBS.map((h) => {
+                const active = hub === h.id;
+                return (
+                  <button
+                    key={h.id}
+                    type="button"
+                    onClick={() => setHub(h.id)}
+                    className="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--season-primary)"
+                        : "var(--bg-surface-solid)",
+                      color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {h.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {subTab === "transport" && (
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-0.5">
+              {TRANSPORT_FILTERS.map((f) => {
+                const active = transportFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      setTransportFilter(f.id);
+                      setExpandedId(null);
+                    }}
+                    className="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--season-primary)"
+                        : "var(--bg-surface-solid)",
+                      color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
 
       {/* 1. STAY — Photo-First, Tap to Expand */}
       {subTab === "stay" && (
@@ -320,7 +379,7 @@ export function GuideTab({
                         </span>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
                       <a
                         href={stay.url}
                         target="_blank"
@@ -330,6 +389,16 @@ export function GuideTab({
                         Website
                         <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
                       </a>
+                      {onLocateOnMap && stay.mapPointId && (
+                        <button
+                          type="button"
+                          onClick={() => onLocateOnMap(stay.mapPointId)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
+                        >
+                          <MapPin strokeWidth={1.8} className="h-3 w-3 text-[var(--season-primary)]" />
+                          <span>Map</span>
+                        </button>
+                      )}
                       <a
                         href={`https://maps.google.com/?q=${stay.coordinates.lat},${stay.coordinates.lng}`}
                         target="_blank"
@@ -465,14 +534,26 @@ export function GuideTab({
                       </strong>
                       {place.mustKnow}
                     </p>
-                    <a
-                      href={`https://maps.google.com/?q=${place.coordinates.lat},${place.coordinates.lng}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mono-num inline-block font-semibold text-[var(--season-primary)]"
-                    >
-                      Open GPS ↗
-                    </a>
+                    <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+                      {onLocateOnMap && place.mapPointId && (
+                        <button
+                          type="button"
+                          onClick={() => onLocateOnMap(place.mapPointId)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 font-semibold text-[var(--text-primary)]"
+                        >
+                          <MapPin strokeWidth={1.8} className="h-3 w-3 text-[var(--season-primary)]" />
+                          <span>Map</span>
+                        </button>
+                      )}
+                      <a
+                        href={`https://maps.google.com/?q=${place.coordinates.lat},${place.coordinates.lng}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mono-num inline-block font-semibold text-[var(--season-primary)]"
+                      >
+                        Open GPS ↗
+                      </a>
+                    </div>
                   </div>
                 )}
               </article>

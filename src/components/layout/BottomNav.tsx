@@ -1,6 +1,6 @@
 import {
   Compass,
-  Mountain,
+  Map,
   Sparkles,
   Sun,
   Trees,
@@ -20,9 +20,9 @@ const TABS: {
 }[] = [
   { id: "today", label: "Today", Icon: Sun },
   { id: "aurora", label: "Aurora", Icon: Sparkles },
-  { id: "explore", label: "Explore", Icon: Mountain },
+  { id: "explore", label: "Explore", Icon: Compass },
+  { id: "map", label: "Map", Icon: Map },
   { id: "nature", label: "Nature", Icon: Trees },
-  { id: "guide", label: "Guide", Icon: Compass },
 ];
 
 export function BottomNav({

@@ -2,32 +2,53 @@ import { useState } from "react";
 import {
   AlertTriangle,
   Backpack,
+  BedDouble,
   Bookmark,
+  BookOpen,
   ChevronDown,
   ChevronUp,
   Compass,
   Download,
   ExternalLink,
   Footprints,
-  Map,
   MapPin,
   ShieldAlert,
   Snowflake,
+  TrainFront,
+  Utensils,
 } from "lucide-react";
-import type { ExploreSubTabId, SeasonId } from "@/lib/types";
+import type {
+  ExploreSubTabId,
+  GuideSubTabId,
+  SeasonId,
+} from "@/lib/types";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "@/data/skiAndActivities";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
 import { getSeasonProfile } from "@/lib/seasons";
-import { ExploreValleyMap } from "@/components/map/ExploreValleyMap";
+import { GuideTab } from "@/components/guide/GuideTab";
 
 interface ExploreTabProps {
   subTab: ExploreSubTabId;
   onChangeSubTab: (sub: ExploreSubTabId) => void;
   activeSeason: SeasonId;
+  onSelectSeason: (season: SeasonId) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
   onOpenGearGuide?: () => void;
+  onLocateOnMap: (pinId?: string) => void;
+}
+
+const GUIDE_SUB_TABS: readonly GuideSubTabId[] = [
+  "stay",
+  "eat",
+  "transport",
+  "seasons",
+  "stories",
+];
+
+function isGuideSubTab(sub: ExploreSubTabId): sub is GuideSubTabId {
+  return (GUIDE_SUB_TABS as readonly string[]).includes(sub);
 }
 
 const SEASON_GEAR_BANNER: Record<
@@ -60,9 +81,11 @@ export function ExploreTab({
   subTab,
   onChangeSubTab,
   activeSeason,
+  onSelectSeason,
   savedIds,
   onToggleSave,
   onOpenGearGuide,
+  onLocateOnMap,
 }: ExploreTabProps) {
   const [hikeFilter, setHikeFilter] = useState<"season" | "short" | "no-car">(
     "season"
@@ -71,14 +94,16 @@ export function ExploreTab({
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [selectedMapPin, setSelectedMapPin] = useState<string>("map-kungsleden");
+  const [lastDoSub, setLastDoSub] = useState<"hikes" | "ski" | "activities">("hikes");
+  const [lastGuideSub, setLastGuideSub] = useState<GuideSubTabId>("stay");
 
   const season = getSeasonProfile(activeSeason);
   const isSnowSeason = activeSeason === "winter" || activeSeason === "spring";
   const gearBanner = SEASON_GEAR_BANNER[activeSeason];
+  const inGuideGroup = isGuideSubTab(subTab);
 
-  const subTabs: {
-    id: ExploreSubTabId;
+  const doSubTabs: {
+    id: "hikes" | "ski" | "activities";
     label: string;
     Icon: typeof Footprints;
   }[] = [
@@ -89,8 +114,29 @@ export function ExploreTab({
     },
     { id: "ski", label: "Ski", Icon: Snowflake },
     { id: "activities", label: "Tours", Icon: Compass },
-    { id: "map", label: "Map", Icon: Map },
   ];
+
+  const guideSubTabs: {
+    id: GuideSubTabId;
+    label: string;
+    Icon: typeof BedDouble;
+  }[] = [
+    { id: "stay", label: "Stay", Icon: BedDouble },
+    { id: "eat", label: "Eat", Icon: Utensils },
+    { id: "transport", label: "Travel", Icon: TrainFront },
+    { id: "seasons", label: "Practical", Icon: Backpack },
+    { id: "stories", label: "About", Icon: BookOpen },
+  ];
+
+  const handleSelectSubTab = (next: ExploreSubTabId) => {
+    if (isGuideSubTab(next)) {
+      setLastGuideSub(next);
+    } else {
+      setLastDoSub(next);
+    }
+    onChangeSubTab(next);
+    setExpandedId(null);
+  };
 
   // Strictly match routes suitable for the active season
   const seasonalHikes = HIKES.filter((h) => h.seasons.includes(activeSeason));
@@ -116,14 +162,12 @@ export function ExploreTab({
     setExpandedId((prev) => (prev === id ? null : id));
 
   const handleLocateOnMap = (pinId?: string) => {
-    if (pinId) setSelectedMapPin(pinId);
-    onChangeSubTab("map");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    onLocateOnMap(pinId);
   };
 
   return (
     <div className="space-y-4">
-      {/* Minimalist Header & 4-Way Switcher */}
+      {/* Unified Header: Do & Explore + Stay & Guide */}
       <section className="surface-card p-4">
         <div className="flex items-baseline justify-between gap-2">
           <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
@@ -134,42 +178,134 @@ export function ExploreTab({
           </span>
         </div>
 
+        {/* 2-Group Switcher */}
         <div
-          className="mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
+          className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
           role="tablist"
-          aria-label="Explore sections"
+          aria-label="Explore category"
         >
-          {subTabs.map(({ id, label, Icon }) => {
-            const active = subTab === id;
-            return (
-              <button
-                key={id}
-                id={`explore-sub-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  onChangeSubTab(id);
-                  setExpandedId(null);
-                }}
-                className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-semibold transition-colors"
-                style={{
-                  background: active ? "var(--bg-surface-solid)" : "transparent",
-                  color: active ? "var(--text-primary)" : "var(--text-muted)",
-                }}
-              >
-                <Icon
-                  strokeWidth={1.8}
-                  className="h-4 w-4 shrink-0"
-                  style={{
-                    color: active ? "var(--season-primary)" : "currentColor",
-                  }}
-                />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+          <button
+            type="button"
+            id="explore-group-do"
+            role="tab"
+            aria-selected={!inGuideGroup}
+            onClick={() => {
+              if (inGuideGroup) handleSelectSubTab(lastDoSub);
+            }}
+            className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors"
+            style={{
+              background: !inGuideGroup
+                ? "var(--season-primary)"
+                : "transparent",
+              color: !inGuideGroup
+                ? "var(--season-ink)"
+                : "var(--text-secondary)",
+            }}
+          >
+            <Compass strokeWidth={1.85} className="h-3.5 w-3.5" />
+            <span>Do &amp; Explore</span>
+          </button>
+          <button
+            type="button"
+            id="explore-group-guide"
+            role="tab"
+            aria-selected={inGuideGroup}
+            onClick={() => {
+              if (!inGuideGroup) handleSelectSubTab(lastGuideSub);
+            }}
+            className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors"
+            style={{
+              background: inGuideGroup
+                ? "var(--season-primary)"
+                : "transparent",
+              color: inGuideGroup
+                ? "var(--season-ink)"
+                : "var(--text-secondary)",
+            }}
+          >
+            <BedDouble strokeWidth={1.85} className="h-3.5 w-3.5" />
+            <span>Stay &amp; Guide</span>
+          </button>
         </div>
+
+        {/* Contextual Sub-Tabs */}
+        {!inGuideGroup ? (
+          <div
+            className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-[var(--bg-surface-subtle)] p-1"
+            role="tablist"
+            aria-label="Explore activity sections"
+          >
+            {doSubTabs.map(({ id, label, Icon }) => {
+              const active = subTab === id;
+              return (
+                <button
+                  key={id}
+                  id={`explore-sub-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectSubTab(id)}
+                  className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-semibold transition-colors"
+                  style={{
+                    background: active
+                      ? "var(--bg-surface-solid)"
+                      : "transparent",
+                    color: active
+                      ? "var(--text-primary)"
+                      : "var(--text-muted)",
+                  }}
+                >
+                  <Icon
+                    strokeWidth={1.8}
+                    className="h-4 w-4 shrink-0"
+                    style={{
+                      color: active ? "var(--season-primary)" : "currentColor",
+                    }}
+                  />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div
+            className="mt-2 grid grid-cols-5 gap-1 rounded-2xl bg-[var(--bg-surface-subtle)] p-1"
+            role="tablist"
+            aria-label="Guide sections"
+          >
+            {guideSubTabs.map(({ id, label, Icon }) => {
+              const active = subTab === id;
+              return (
+                <button
+                  key={id}
+                  id={`guide-sub-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectSubTab(id)}
+                  className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10.5px] font-semibold transition-colors"
+                  style={{
+                    background: active
+                      ? "var(--bg-surface-solid)"
+                      : "transparent",
+                    color: active
+                      ? "var(--text-primary)"
+                      : "var(--text-muted)",
+                  }}
+                >
+                  <Icon
+                    strokeWidth={1.8}
+                    className="h-4 w-4 shrink-0"
+                    style={{
+                      color: active ? "var(--season-primary)" : "currentColor",
+                    }}
+                  />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       {/* 1. SEASON-MATCHED TRAILS & KUNGSLEDEN */}
@@ -713,12 +849,17 @@ export function ExploreTab({
         </section>
       )}
 
-      {/* 4. DETAILED INTERACTIVE VALLEY MAP */}
-      {subTab === "map" && (
-        <ExploreValleyMap
-          selectedPinId={selectedMapPin}
-          onSelectPin={setSelectedMapPin}
-          defaultLayer="all"
+      {/* 4. STAY, EAT, TRAVEL, PRACTICAL & ABOUT (MERGED GUIDE) */}
+      {isGuideSubTab(subTab) && (
+        <GuideTab
+          embedded
+          subTab={subTab}
+          onChangeSubTab={(next) => handleSelectSubTab(next)}
+          activeSeason={activeSeason}
+          onSelectSeason={onSelectSeason}
+          savedIds={savedIds}
+          onToggleSave={onToggleSave}
+          onLocateOnMap={handleLocateOnMap}
         />
       )}
     </div>

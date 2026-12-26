@@ -1,10 +1,10 @@
-export type MainTabId = "today" | "aurora" | "explore" | "nature" | "guide";
+export type MainTabId = "today" | "aurora" | "explore" | "map" | "nature";
 
 export type AuroraSubTabId = "now" | "spots" | "camera" | "sky";
 
-export type ExploreSubTabId = "hikes" | "ski" | "activities" | "map";
-
 export type GuideSubTabId = "stay" | "eat" | "transport" | "seasons" | "stories";
+
+export type ExploreSubTabId = "hikes" | "ski" | "activities" | GuideSubTabId;
 
 export type ThemePreference = "auto" | "dark" | "red-night";
 

@@ -28,7 +28,6 @@ import {
 import type {
   AstronomyData,
   ExploreSubTabId,
-  GuideSubTabId,
   MainTabId,
   SeasonId,
   VerdictResult,
@@ -39,6 +38,7 @@ import { getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
+import { TripPlannerCard } from "./TripPlannerCard";
 
 function describeWeatherSymbol(symbolCode?: string): {
   label: string;
@@ -80,7 +80,7 @@ interface TodayTabProps {
   onRefreshLive: () => void;
   onOpenTab: (tab: MainTabId) => void;
   onOpenExplore: (sub: ExploreSubTabId) => void;
-  onOpenGuide: (sub: GuideSubTabId) => void;
+  onLocateOnMap: (pinId?: string) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
 }
@@ -396,7 +396,7 @@ export function TodayTab({
   onRefreshLive,
   onOpenTab,
   onOpenExplore,
-  onOpenGuide,
+  onLocateOnMap,
   savedIds,
   onToggleSave,
 }: TodayTabProps) {
@@ -453,7 +453,7 @@ export function TodayTab({
           id,
           name: h.name,
           meta: `${h.duration} · ${h.difficulty}`,
-          tab: "explore" as MainTabId,
+          exploreSub: "hikes" as ExploreSubTabId,
         };
       const s = STAY_PLACES.find((x) => x.id === id);
       if (s)
@@ -461,7 +461,7 @@ export function TodayTab({
           id,
           name: s.name,
           meta: `${s.hubLabel} · Stay`,
-          tab: "guide" as MainTabId,
+          exploreSub: "stay" as ExploreSubTabId,
         };
       const e = EAT_PLACES.find((x) => x.id === id);
       if (e)
@@ -469,7 +469,7 @@ export function TodayTab({
           id,
           name: e.name,
           meta: `${e.hubLabel} · ${e.kind}`,
-          tab: "guide" as MainTabId,
+          exploreSub: "eat" as ExploreSubTabId,
         };
       return null;
     })
@@ -831,6 +831,14 @@ export function TodayTab({
         </button>
       )}
 
+      {/* 2b. Interactive Trip Planner & Activity Search */}
+      <TripPlannerCard
+        activeSeason={activeSeason}
+        onOpenTab={onOpenTab}
+        onOpenExplore={onOpenExplore}
+        onLocateOnMap={onLocateOnMap}
+      />
+
       {/* 3. What Can You Do Today? — Photo-First, 1 Short Line */}
       <section className="space-y-3" aria-label="What you can do today">
         <div className="flex items-end justify-between gap-2 px-1">
@@ -937,7 +945,7 @@ export function TodayTab({
           </h2>
           <button
             type="button"
-            onClick={() => onOpenGuide("eat")}
+            onClick={() => onOpenExplore("eat")}
             className="shrink-0 text-xs font-semibold text-[var(--season-primary)]"
           >
             All {EAT_PLACES.length} →
@@ -949,7 +957,7 @@ export function TodayTab({
             <button
               key={place.id}
               type="button"
-              onClick={() => onOpenGuide("eat")}
+              onClick={() => onOpenExplore("eat")}
               className="surface-card overflow-hidden text-left transition-transform active:scale-[0.99]"
             >
               <div className="relative h-28 w-full overflow-hidden">
@@ -984,7 +992,7 @@ export function TodayTab({
               id: "quick-map",
               label: "Valley Map",
               Icon: Map,
-              onClick: () => onOpenExplore("map"),
+              onClick: () => onOpenTab("map"),
             },
             {
               id: "quick-nature",
@@ -996,13 +1004,13 @@ export function TodayTab({
               id: "quick-stay",
               label: "Where to Stay",
               Icon: BedDouble,
-              onClick: () => onOpenGuide("stay"),
+              onClick: () => onOpenExplore("stay"),
             },
             {
               id: "quick-transport",
               label: "Trains, Bus & Taxi",
               Icon: TrainFront,
-              onClick: () => onOpenGuide("transport"),
+              onClick: () => onOpenExplore("transport"),
             },
           ] as const
         ).map(({ id, label, Icon, onClick }) => (
@@ -1055,7 +1063,7 @@ export function TodayTab({
               >
                 <button
                   type="button"
-                  onClick={() => onOpenTab(item.tab)}
+                  onClick={() => onOpenExplore(item.exploreSub)}
                   className="min-w-0 text-left"
                 >
                   <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
