@@ -79,7 +79,7 @@ interface TodayTabProps {
   isRefreshing: boolean;
   onRefreshLive: () => void;
   onOpenTab: (tab: MainTabId) => void;
-  onOpenExplore: (sub: ExploreSubTabId) => void;
+  onOpenExplore: (sub: ExploreSubTabId, itemId?: string) => void;
   onLocateOnMap: (pinId?: string) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
@@ -92,7 +92,7 @@ interface TodayIdea {
   shortLine: string;
   image: string;
   action:
-    | { kind: "explore"; sub: ExploreSubTabId }
+    | { kind: "explore"; sub: ExploreSubTabId; itemId?: string }
     | { kind: "nature" }
     | { kind: "aurora" };
 }
@@ -139,7 +139,7 @@ function getSmartTodayPlan(
             title: "Frozen Abisko Canyon",
             shortLine: "Sheltered decks, 3 min from STF",
             image: "./images/nature-canyon.jpg",
-            action: { kind: "explore", sub: "hikes" },
+            action: { kind: "explore", sub: "hikes", itemId: "abisko-canyon-delta" },
           },
           {
             id: "win-sauna",
@@ -147,7 +147,7 @@ function getSmartTodayPlan(
             title: "Naturum & Wood-Fired Sauna",
             shortLine: "Free museum & lakeside steam",
             image: "./images/activity-sauna.jpg",
-            action: { kind: "explore", sub: "activities" },
+            action: { kind: "explore", sub: "activities", itemId: "sauna-ice-plunge" },
           },
           {
             id: "win-ice",
@@ -155,7 +155,7 @@ function getSmartTodayPlan(
             title: "Guided Ice Climbing or Sámi Tour",
             shortLine: "Thermal suits & certified guides",
             image: "./images/activity-ice-climbing.jpg",
-            action: { kind: "explore", sub: "activities" },
+            action: { kind: "explore", sub: "activities", itemId: "ice-climbing" },
           },
         ],
       };
@@ -171,7 +171,7 @@ function getSmartTodayPlan(
           title: "Kungsleden Winter Route",
           shortLine: "Archway on foot · skis/snowshoes beyond",
           image: "./images/place-kungsleden.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "kungsleden-abiskojaure" },
         },
         {
           id: "win-stornabben",
@@ -179,7 +179,7 @@ function getSmartTodayPlan(
           title: "Stornabben Blue Hour",
           shortLine: "Packed trail · bring wind shell & light",
           image: "./images/place-stornabben.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "stornabben" },
         },
         {
           id: "win-ski",
@@ -187,7 +187,7 @@ function getSmartTodayPlan(
           title: "STF Nordic Ski Lesson",
           shortLine: "Guided skiing through birch woods",
           image: "./images/activity-stf-ski.jpg",
-          action: { kind: "explore", sub: "activities" },
+          action: { kind: "explore", sub: "activities", itemId: "stf-ski-lessons" },
         },
       ],
     };
@@ -204,7 +204,7 @@ function getSmartTodayPlan(
             title: "Lake Njakajaure Snowshoe Loop",
             shortLine: "Sheltered birch woods & ptarmigan",
             image: "./images/place-abiskojaure.jpg",
-            action: { kind: "explore", sub: "hikes" },
+            action: { kind: "explore", sub: "hikes", itemId: "njakajaure" },
           },
           {
             id: "spr-sami",
@@ -212,7 +212,7 @@ function getSmartTodayPlan(
             title: "Sámi & Reindeer Experience",
             shortLine: "Warm lávvu fire & stories",
             image: "./images/activity-sami-tour.jpg",
-            action: { kind: "explore", sub: "activities" },
+            action: { kind: "explore", sub: "activities", itemId: "sami-culture-tours" },
           },
           {
             id: "spr-canyon",
@@ -220,7 +220,7 @@ function getSmartTodayPlan(
             title: "Spring Rapids at Canyon",
             shortLine: "Stay behind rails · snowmelt & ice",
             image: "./images/nature-canyon.jpg",
-            action: { kind: "explore", sub: "hikes" },
+            action: { kind: "explore", sub: "hikes", itemId: "abisko-canyon-delta" },
           },
         ],
       };
@@ -234,7 +234,7 @@ function getSmartTodayPlan(
           title: "Björkliden or Riksgränsen Ski",
           shortLine: "Sunlit slopes · avalanche gear off-piste",
           image: "./images/place-riksgransen.jpg",
-          action: { kind: "explore", sub: "ski" },
+          action: { kind: "explore", sub: "ski", itemId: "bjorkliden-resort" },
         },
         {
           id: "spr-stornabben",
@@ -242,7 +242,7 @@ function getSmartTodayPlan(
           title: "Stornabben Lake Walk",
           shortLine: "Sparkling ice · stay off thin delta ice",
           image: "./images/place-stornabben.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "stornabben" },
         },
         {
           id: "spr-snowmobile",
@@ -250,7 +250,7 @@ function getSmartTodayPlan(
           title: "Snowmobile or Ice Fishing",
           shortLine: "Guided tours outside the park",
           image: "./images/activity-snowmobile.jpg",
-          action: { kind: "explore", sub: "activities" },
+          action: { kind: "explore", sub: "activities", itemId: "snowmobiling" },
         },
       ],
     };
@@ -267,7 +267,7 @@ function getSmartTodayPlan(
             title: "Abisko Canyon & Silverfallet",
             shortLine: "Roaring turquoise meltwater",
             image: "./images/nature-canyon.jpg",
-            action: { kind: "explore", sub: "hikes" },
+            action: { kind: "explore", sub: "hikes", itemId: "abisko-canyon-delta" },
           },
           {
             id: "sum-njak",
@@ -275,7 +275,7 @@ function getSmartTodayPlan(
             title: "Lake Njakajaure Loop",
             shortLine: "Birch forest & marble cliff",
             image: "./images/place-abiskojaure.jpg",
-            action: { kind: "explore", sub: "hikes" },
+            action: { kind: "explore", sub: "hikes", itemId: "njakajaure" },
           },
           {
             id: "sum-naturum",
@@ -297,7 +297,7 @@ function getSmartTodayPlan(
           title: "Kungsleden — King's Trail",
           shortLine: "Archway & suspension bridges",
           image: "./images/place-kungsleden.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "kungsleden-abiskojaure" },
         },
         {
           id: "sum-flowers",
@@ -313,7 +313,7 @@ function getSmartTodayPlan(
           title: "Crystal-Clear Trollsjön",
           shortLine: "Sweden's clearest glacial lake (34 m)",
           image: "./images/place-trollsjon.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "trollsjon" },
         },
       ],
     };
@@ -330,7 +330,7 @@ function getSmartTodayPlan(
           title: "Lake Njakajaure Ruska",
           shortLine: "Golden birch & moose at dusk",
           image: "./images/place-abiskojaure.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "njakajaure" },
         },
         {
           id: "aut-sauna",
@@ -338,7 +338,7 @@ function getSmartTodayPlan(
           title: "Sauna & Torneträsk Dip",
           shortLine: "Cedar steam & crisp lake water",
           image: "./images/activity-sauna.jpg",
-          action: { kind: "explore", sub: "activities" },
+          action: { kind: "explore", sub: "activities", itemId: "sauna-ice-plunge" },
         },
         {
           id: "aut-canyon",
@@ -346,7 +346,7 @@ function getSmartTodayPlan(
           title: "Abisko Canyon & Fika",
           shortLine: "Quick gorge walk & cinnamon buns",
           image: "./images/nature-canyon.jpg",
-          action: { kind: "explore", sub: "hikes" },
+          action: { kind: "explore", sub: "hikes", itemId: "abisko-canyon-delta" },
         },
       ],
     };
@@ -361,7 +361,7 @@ function getSmartTodayPlan(
         title: "Lake Njakajaure Loop",
         shortLine: "Crimson tundra & calm water",
         image: "./images/place-abiskojaure.jpg",
-        action: { kind: "explore", sub: "hikes" },
+        action: { kind: "explore", sub: "hikes", itemId: "njakajaure" },
       },
       {
         id: "aut-berries",
@@ -478,7 +478,7 @@ export function TodayTab({
   const ActiveSeasonIcon = SEASON_ICONS[season.id];
 
   const handleIdeaClick = (action: TodayIdea["action"]) => {
-    if (action.kind === "explore") onOpenExplore(action.sub);
+    if (action.kind === "explore") onOpenExplore(action.sub, action.itemId);
     else if (action.kind === "nature") onOpenTab("nature");
     else onOpenTab("aurora");
   };
@@ -834,8 +834,7 @@ export function TodayTab({
       {/* 2b. Interactive Trip Planner & Activity Search */}
       <TripPlannerCard
         activeSeason={activeSeason}
-        onOpenTab={onOpenTab}
-        onOpenExplore={onOpenExplore}
+        onOpenExploreItem={onOpenExplore}
         onLocateOnMap={onLocateOnMap}
       />
 
@@ -913,7 +912,7 @@ export function TodayTab({
             <button
               key={tour.id}
               type="button"
-              onClick={() => onOpenExplore("activities")}
+              onClick={() => onOpenExplore("activities", tour.id)}
               className="surface-card w-44 shrink-0 overflow-hidden text-left transition-transform active:scale-[0.99]"
             >
               <div className="relative h-28 w-full overflow-hidden">
@@ -957,7 +956,7 @@ export function TodayTab({
             <button
               key={place.id}
               type="button"
-              onClick={() => onOpenExplore("eat")}
+              onClick={() => onOpenExplore("eat", place.id)}
               className="surface-card overflow-hidden text-left transition-transform active:scale-[0.99]"
             >
               <div className="relative h-28 w-full overflow-hidden">
@@ -1063,7 +1062,7 @@ export function TodayTab({
               >
                 <button
                   type="button"
-                  onClick={() => onOpenExplore(item.exploreSub)}
+                  onClick={() => onOpenExplore(item.exploreSub, item.id)}
                   className="min-w-0 text-left"
                 >
                   <p className="truncate text-sm font-semibold text-[var(--text-primary)]">

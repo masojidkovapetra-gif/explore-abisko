@@ -2,37 +2,45 @@ import type { ExploreSubTabId, MainTabId, SeasonId } from "@/lib/types";
 import { HIKES } from "./hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "./skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "./stayAndEat";
-import { GEAR_RENTALS, TRANSPORT_OPTIONS } from "./natureAndPlan";
+import {
+  GEAR_RENTALS,
+  TRANSPORT_OPTIONS,
+  type TransportCategory,
+  type TransportRouteId,
+} from "./natureAndPlan";
 
-export type PlannerCategory =
-  | "all"
-  | "hikes"
-  | "tours"
-  | "ski"
-  | "stay-eat"
-  | "gear-travel";
-
+export type PlannerSection = "activities" | "stay-eat" | "transport" | "gear";
+export type PlannerActivityKind = "all" | "hikes" | "tours" | "ski";
 export type PlannerTimeBucket = "any" | "short" | "medium" | "long";
 export type PlannerDifficulty = "any" | "easy" | "moderate" | "hard";
 export type PlannerGuidance = "any" | "guided" | "self-guided";
 export type PlannerGearMode = "any" | "snowshoe" | "ski" | "foot";
+export type PlannerStayEatFilter = "all" | "stay" | "eat" | "grocery";
 
 export interface PlannerItem {
   id: string;
+  rawId: string;
+  section: PlannerSection;
+  activityKinds: Exclude<PlannerActivityKind, "all">[];
+  stayEatKind?: "stay" | "eat" | "grocery";
+  hasSauna?: boolean;
+  hasKitchen?: boolean;
+  transportCategory?: TransportCategory;
+  transportRoutes?: TransportRouteId[];
   title: string;
   subtitle: string;
+  fullSummary: string;
+  details?: string[];
   image: string;
   badge: string;
   operator?: string;
-  timeLabel: string;
+  timeLabel?: string;
   durationOrPrice: string;
   gearNote?: string;
   seasons: SeasonId[];
-  categories: Exclude<PlannerCategory, "all">[];
-  isActivity: boolean;
-  timeBuckets: Exclude<PlannerTimeBucket, "any">[];
-  difficulty: Exclude<PlannerDifficulty, "any">;
-  difficultyLabel: "Easy" | "Moderate" | "Challenging";
+  timeBuckets?: Exclude<PlannerTimeBucket, "any">[];
+  difficulty?: Exclude<PlannerDifficulty, "any">;
+  difficultyLabel?: "Easy" | "Moderate" | "Challenging";
   guided: boolean;
   selfGuided: boolean;
   snowshoe: boolean;
@@ -41,10 +49,14 @@ export interface PlannerItem {
   isStf: boolean;
   noCarNeeded: boolean;
   isFree: boolean;
+  hikeId?: string;
   mapPinId?: string;
   targetTab: MainTabId;
   targetExploreSub?: ExploreSubTabId;
   externalUrl?: string;
+  bookingLabel?: string;
+  phone?: string;
+  secondaryLinks?: { label: string; url: string }[];
   searchText: string;
 }
 
@@ -67,7 +79,10 @@ function hasWord(text: string, words: string[]): boolean {
 
 function mapHikeDifficulty(
   d: "Very Easy" | "Easy" | "Moderate" | "Challenging"
-): { difficulty: Exclude<PlannerDifficulty, "any">; label: "Easy" | "Moderate" | "Challenging" } {
+): {
+  difficulty: Exclude<PlannerDifficulty, "any">;
+  label: "Easy" | "Moderate" | "Challenging";
+} {
   if (d === "Very Easy" || d === "Easy") {
     return { difficulty: "easy", label: "Easy" };
   }
@@ -83,7 +98,12 @@ function mapHikeTimeBuckets(
 ): Exclude<PlannerTimeBucket, "any">[] {
   if (under2h) return ["short"];
   const d = duration.toLowerCase();
-  if (d.includes("4–") || d.includes("5") || d.includes("6") || d.includes("full")) {
+  if (
+    d.includes("4–") ||
+    d.includes("5") ||
+    d.includes("6") ||
+    d.includes("full")
+  ) {
     return ["long"];
   }
   return ["medium"];
@@ -96,31 +116,29 @@ function mapActivityTimeAndDifficulty(id: string): {
 } {
   switch (id) {
     case "sauna-ice-plunge":
-      return { timeBuckets: ["short"], difficulty: "easy", difficultyLabel: "Easy" };
+      return {
+        timeBuckets: ["short"],
+        difficulty: "easy",
+        difficultyLabel: "Easy",
+      };
     case "snowshoe-safari":
-      return { timeBuckets: ["medium"], difficulty: "easy", difficultyLabel: "Easy" };
+    case "northern-lights-tours":
+    case "aurora-sky-station":
+    case "husky-sledding":
+    case "ice-fishing":
+    case "midnight-sun-lake":
+      return {
+        timeBuckets: ["medium"],
+        difficulty: "easy",
+        difficultyLabel: "Easy",
+      };
     case "stf-ski-lessons":
       return {
         timeBuckets: ["medium", "long"],
         difficulty: "easy",
         difficultyLabel: "Easy",
       };
-    case "northern-lights-tours":
-      return { timeBuckets: ["medium"], difficulty: "easy", difficultyLabel: "Easy" };
-    case "aurora-sky-station":
-      return { timeBuckets: ["medium"], difficulty: "easy", difficultyLabel: "Easy" };
-    case "husky-sledding":
-      return { timeBuckets: ["medium"], difficulty: "easy", difficultyLabel: "Easy" };
-    case "ice-fishing":
-      return { timeBuckets: ["medium"], difficulty: "easy", difficultyLabel: "Easy" };
-    case "midnight-sun-lake":
-      return { timeBuckets: ["medium"], difficulty: "easy", difficultyLabel: "Easy" };
     case "ice-climbing":
-      return {
-        timeBuckets: ["medium"],
-        difficulty: "moderate",
-        difficultyLabel: "Moderate",
-      };
     case "snowmobiling":
       return {
         timeBuckets: ["medium"],
@@ -128,7 +146,11 @@ function mapActivityTimeAndDifficulty(id: string): {
         difficultyLabel: "Moderate",
       };
     case "sami-culture-tours":
-      return { timeBuckets: ["long"], difficulty: "easy", difficultyLabel: "Easy" };
+      return {
+        timeBuckets: ["long"],
+        difficulty: "easy",
+        difficultyLabel: "Easy",
+      };
     case "summer-guided-hike":
       return {
         timeBuckets: ["medium", "long"],
@@ -148,7 +170,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
   const items: PlannerItem[] = [];
   const isSnow = activeSeason === "winter" || activeSeason === "spring";
 
-  // 1. All 11 Hikes & Trails
+  // 1. All 11 Hikes & Trails (Activities)
   for (const h of HIKES) {
     const seasonGear = h.gearBySeason[activeSeason] ?? h.winterNote;
     const combinedGear = `${h.winterNote} ${Object.values(h.gearBySeason).join(" ")}`;
@@ -163,17 +185,20 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
 
     items.push({
       id: `hike-${h.id}`,
+      rawId: h.id,
+      section: "activities",
+      activityKinds: ["hikes"],
       title,
       subtitle: h.subtitle,
+      fullSummary: h.summary,
+      details: h.highlights,
       image: h.image,
       badge: `Self-guided · ${h.distanceKm}`,
       operator: isStf ? "Starts at STF Turiststation" : h.trailhead,
       timeLabel: h.duration,
-      durationOrPrice: `${h.distanceKm} · Free`,
-      gearNote: seasonGear,
+      durationOrPrice: `${h.distanceKm} · +${h.elevationGainM} m · Free`,
+      gearNote: `${seasonGear} ${h.localTip}`,
       seasons: h.seasons,
-      categories: ["hikes"],
-      isActivity: true,
       timeBuckets,
       difficulty: diff.difficulty,
       difficultyLabel: diff.label,
@@ -185,6 +210,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       isStf,
       noCarNeeded: h.noCarNeeded,
       isFree: true,
+      hikeId: h.id,
       mapPinId: h.mapPointId,
       targetTab: "explore",
       targetExploreSub: "hikes",
@@ -213,10 +239,15 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
     });
   }
 
-  // 2. Guided Tours, Lessons & Experiences
+  // 2. Guided Tours, Lessons & Experiences (Activities)
   for (const act of ACTIVITIES) {
     const raw = `${act.name} ${act.provider ?? ""} ${act.summary} ${act.insiderTip}`;
-    const isStf = hasWord(raw, ["stf", "fjallboden", "turiststation", "sky station"]);
+    const isStf = hasWord(raw, [
+      "stf",
+      "fjallboden",
+      "turiststation",
+      "sky station",
+    ]);
     const snowshoe = hasWord(raw, ["snowshoe", "snowshoes"]);
     const ski = hasWord(raw, ["ski", "skiing", "touring", "turskidakning"]);
     const isHikeActivity =
@@ -227,9 +258,9 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
     const isFreeOption = hasWord(act.priceGuide, ["free", "included"]);
     const td = mapActivityTimeAndDifficulty(act.id);
 
-    const categories: Exclude<PlannerCategory, "all">[] = ["tours"];
-    if (isHikeActivity) categories.push("hikes");
-    if (isSkiActivity) categories.push("ski");
+    const activityKinds: Exclude<PlannerActivityKind, "all">[] = ["tours"];
+    if (isHikeActivity) activityKinds.push("hikes");
+    if (isSkiActivity) activityKinds.push("ski");
 
     const mapPinId =
       act.id === "aurora-sky-station"
@@ -244,8 +275,12 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
 
     items.push({
       id: `act-${act.id}`,
+      rawId: act.id,
+      section: "activities",
+      activityKinds,
       title: act.name,
-      subtitle: act.summary,
+      subtitle: act.provider ?? act.summary,
+      fullSummary: act.summary,
       image: act.image,
       badge: isSaunaOrLift ? "Experience" : "Guided",
       operator: act.provider,
@@ -253,8 +288,6 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       durationOrPrice: act.priceGuide,
       gearNote: act.insiderTip,
       seasons: act.seasons,
-      categories,
-      isActivity: true,
       timeBuckets: td.timeBuckets,
       difficulty: td.difficulty,
       difficultyLabel: td.difficultyLabel,
@@ -275,6 +308,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       targetTab: "explore",
       targetExploreSub: "activities",
       externalUrl: act.bookingUrl,
+      bookingLabel: act.bookingUrl ? "Book / Website" : undefined,
       searchText: normalizeSearchText(
         [
           act.name,
@@ -295,7 +329,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
     });
   }
 
-  // 3. Ski Options
+  // 3. Ski Options (Activities)
   for (const s of SKI_OPTIONS) {
     const raw = `${s.name} ${s.style} ${s.location} ${s.summary} ${s.tip}`;
     const isStf = hasWord(raw, ["stf", "fjallboden", "nuolja"]);
@@ -320,8 +354,12 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
 
     items.push({
       id: `ski-${s.id}`,
+      rawId: s.id,
+      section: "activities",
+      activityKinds: ["ski"],
       title: s.name,
       subtitle: `${s.style} · ${s.level}`,
+      fullSummary: s.summary,
       image: s.image,
       badge: `Ski · ${s.style}`,
       operator: isStf ? "STF Abisko · Shop Fjällboden" : s.location,
@@ -329,8 +367,6 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       durationOrPrice: s.seasonWindow,
       gearNote: s.tip,
       seasons: s.seasons,
-      categories: ["ski"],
-      isActivity: true,
       timeBuckets,
       difficulty,
       difficultyLabel,
@@ -353,6 +389,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       targetTab: "explore",
       targetExploreSub: "ski",
       externalUrl: s.link?.url,
+      bookingLabel: s.link?.label,
       searchText: normalizeSearchText(
         [
           s.name,
@@ -370,17 +407,23 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
     });
   }
 
-  // 4. Stays
+  // 4. Stays (NO difficulty / NO activity duration!)
   for (const st of STAY_PLACES) {
     const isStf = hasWord(`${st.name} ${st.summary}`, ["stf"]);
     items.push({
       id: `stay-${st.id}`,
+      rawId: st.id,
+      section: "stay-eat",
+      activityKinds: [],
+      stayEatKind: "stay",
+      hasSauna: st.hasSauna,
+      hasKitchen: st.hasKitchen,
       title: st.name,
       subtitle: `${st.type} · ${st.hubLabel}`,
+      fullSummary: st.summary,
       image: st.image,
       badge: `Stay · ${st.priceTier}`,
       operator: st.walkToTrain,
-      timeLabel: "Overnight",
       durationOrPrice: [
         st.hasSauna ? "Sauna" : "",
         st.hasRestaurant ? "Dining" : "",
@@ -390,16 +433,11 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
         .join(" · "),
       gearNote: st.bestFor,
       seasons: ALL_SEASONS,
-      categories: ["stay-eat"],
-      isActivity: false,
-      timeBuckets: ["long"],
-      difficulty: "easy",
-      difficultyLabel: "Easy",
       guided: false,
       selfGuided: true,
       snowshoe: false,
-      ski: st.hub === "bjorkliden" || isStf,
-      onFoot: true,
+      ski: false,
+      onFoot: false,
       isStf,
       noCarNeeded: true,
       isFree: false,
@@ -407,6 +445,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       targetTab: "explore",
       targetExploreSub: "stay",
       externalUrl: st.url,
+      bookingLabel: "Book / Website",
       searchText: normalizeSearchText(
         [
           st.name,
@@ -425,7 +464,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
     });
   }
 
-  // 5. Dining, Cafés & Groceries
+  // 5. Dining, Cafés & Groceries (NO difficulty / NO activity duration!)
   for (const eat of EAT_PLACES) {
     const isStf = hasWord(`${eat.name} ${eat.hubLabel} ${eat.summary}`, [
       "stf",
@@ -433,9 +472,8 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       "sky station",
       "fjallboden",
     ]);
-    const hasGearRental = eat.kind === "Gear & Trail Food";
-    const categories: Exclude<PlannerCategory, "all">[] = ["stay-eat"];
-    if (hasGearRental) categories.push("gear-travel");
+    const isGrocery = eat.kind === "Grocery";
+    const isGearShop = eat.kind === "Gear & Trail Food";
 
     const mapPinId =
       eat.mapPointId ??
@@ -445,33 +483,43 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
           ? "map-fjallboden"
           : undefined);
 
+    const officialUrl =
+      eat.id === "brasserie-fjallkoket"
+        ? "https://abiskomountainlodge.se/"
+        : eat.id === "restaurant-lapporten"
+          ? "https://bjorkliden.com/en/"
+          : isStf
+            ? "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/"
+            : undefined;
+
     items.push({
       id: `eat-${eat.id}`,
+      rawId: eat.id,
+      section: isGearShop ? "gear" : "stay-eat",
+      activityKinds: [],
+      stayEatKind: isGrocery ? "grocery" : "eat",
       title: eat.name,
       subtitle: `${eat.kind} · ${eat.hubLabel}`,
+      fullSummary: eat.summary,
       image: eat.image,
       badge: `${eat.kind} · ${eat.booking}`,
       operator: eat.hoursNote,
-      timeLabel: "< 2 h",
-      durationOrPrice: eat.booking,
+      durationOrPrice: `${eat.hubLabel} · ${eat.booking}`,
       gearNote: eat.mustKnow,
       seasons: ALL_SEASONS,
-      categories,
-      isActivity: false,
-      timeBuckets: ["short"],
-      difficulty: "easy",
-      difficultyLabel: "Easy",
       guided: false,
       selfGuided: true,
-      snowshoe: hasGearRental,
-      ski: hasGearRental,
-      onFoot: true,
+      snowshoe: isGearShop,
+      ski: isGearShop,
+      onFoot: false,
       isStf,
       noCarNeeded: true,
       isFree: false,
       mapPinId,
       targetTab: "explore",
       targetExploreSub: "eat",
+      externalUrl: officialUrl,
+      bookingLabel: officialUrl ? "Website / Menu" : undefined,
       searchText: normalizeSearchText(
         [
           eat.name,
@@ -481,82 +529,35 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
           eat.summary,
           eat.mustKnow,
           "eat food dinner lunch breakfast fika coffee restaurant grocery",
-          hasGearRental ? "rent rental gear snowshoe skis boots spikes" : "",
+          isGearShop ? "rent rental gear snowshoe skis boots spikes" : "",
           isStf ? "stf" : "",
         ].join(" ")
       ),
     });
   }
 
-  // 6. Gear Rentals & Key Transport
-  for (const g of GEAR_RENTALS) {
-    const isStf = hasWord(`${g.name} ${g.hub}`, ["stf", "fjallboden"]);
-    const snowshoe = hasWord(`${g.items} ${g.tip}`, ["snowshoe"]);
-    const ski = hasWord(`${g.items} ${g.tip}`, ["ski"]);
-    items.push({
-      id: `gear-${g.id}`,
-      title: g.name,
-      subtitle: g.items,
-      image: isStf
-        ? "./images/eat-fjallboden.jpg"
-        : "./images/stay-mountain-lodge.jpg",
-      badge: `Gear Rental · ${g.who}`,
-      operator: g.hub,
-      timeLabel: "Quick pickup",
-      durationOrPrice: g.who,
-      gearNote: g.tip,
-      seasons: ALL_SEASONS,
-      categories: ["gear-travel"],
-      isActivity: false,
-      timeBuckets: ["short"],
-      difficulty: "easy",
-      difficultyLabel: "Easy",
-      guided: false,
-      selfGuided: true,
-      snowshoe,
-      ski,
-      onFoot: true,
-      isStf,
-      noCarNeeded: true,
-      isFree: false,
-      mapPinId: isStf ? "map-fjallboden" : "map-lodge",
-      targetTab: "explore",
-      targetExploreSub: "seasons",
-      externalUrl: g.url,
-      searchText: normalizeSearchText(
-        [
-          g.name,
-          g.hub,
-          g.who,
-          g.items,
-          g.tip,
-          "gear rent rental equipment boots spikes crampons overalls snowshoes skis",
-          isStf ? "stf" : "",
-        ].join(" ")
-      ),
-    });
-  }
-
+  // 6. Transport & Ticket Booking (Dedicated Transport section — NO difficulty!)
   for (const t of TRANSPORT_OPTIONS) {
     items.push({
       id: `travel-${t.id}`,
+      rawId: t.id,
+      section: "transport",
+      activityKinds: [],
+      transportCategory: t.category,
+      transportRoutes: t.routes,
       title: t.title,
       subtitle: `${t.mode} · ${t.duration}`,
+      fullSummary: t.summary,
+      details: t.details,
       image:
         t.category === "train"
           ? "./images/place-stf.jpg"
           : "./images/place-abisko-village.jpg",
-      badge: `Travel · ${t.mode}`,
+      badge: t.mode,
       operator: t.priceHint ?? t.frequency,
-      timeLabel: t.duration,
-      durationOrPrice: t.frequency,
+      durationOrPrice: t.duration,
       gearNote: t.bookingTip,
       seasons: ALL_SEASONS,
-      categories: ["gear-travel"],
-      isActivity: false,
-      timeBuckets: ["short", "medium"],
-      difficulty: "easy",
-      difficultyLabel: "Easy",
       guided: false,
       selfGuided: true,
       snowshoe: false,
@@ -576,16 +577,68 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
             : undefined,
       targetTab: "explore",
       targetExploreSub: "transport",
-      externalUrl: t.links[0]?.url,
+      externalUrl: t.bookingCta.url,
+      bookingLabel: t.bookingCta.label,
+      phone: t.phone,
+      secondaryLinks: t.links,
       searchText: normalizeSearchText(
         [
           t.title,
           t.mode,
           t.category,
+          t.routes.join(" "),
           t.summary,
           t.bookingTip,
           t.details.join(" "),
-          "travel transport train bus shuttle taxi transfer airport kiruna narvik stockholm",
+          "travel transport ticket book train bus shuttle taxi transfer airport kiruna narvik stockholm bjorkliden riksgransen",
+        ].join(" ")
+      ),
+    });
+  }
+
+  // 7. Gear Rentals (Dedicated Gear section — NO difficulty!)
+  for (const g of GEAR_RENTALS) {
+    const isStf = hasWord(`${g.name} ${g.hub}`, ["stf", "fjallboden"]);
+    const snowshoe = hasWord(`${g.items} ${g.tip}`, ["snowshoe"]);
+    const ski = hasWord(`${g.items} ${g.tip}`, ["ski"]);
+    items.push({
+      id: `gear-${g.id}`,
+      rawId: g.id,
+      section: "gear",
+      activityKinds: [],
+      title: g.name,
+      subtitle: g.items,
+      fullSummary: g.items,
+      image: isStf
+        ? "./images/eat-fjallboden.jpg"
+        : "./images/stay-mountain-lodge.jpg",
+      badge: `Gear Rental · ${g.who}`,
+      operator: g.hub,
+      durationOrPrice: `${g.hub} · ${g.who}`,
+      gearNote: g.tip,
+      seasons: ALL_SEASONS,
+      guided: false,
+      selfGuided: true,
+      snowshoe,
+      ski,
+      onFoot: false,
+      isStf,
+      noCarNeeded: true,
+      isFree: false,
+      mapPinId: isStf ? "map-fjallboden" : "map-lodge",
+      targetTab: "explore",
+      targetExploreSub: "seasons",
+      externalUrl: g.url,
+      bookingLabel: g.url ? "Rental Website" : undefined,
+      searchText: normalizeSearchText(
+        [
+          g.name,
+          g.hub,
+          g.who,
+          g.items,
+          g.tip,
+          "gear rent rental equipment boots spikes crampons overalls snowshoes skis",
+          isStf ? "stf" : "",
         ].join(" ")
       ),
     });

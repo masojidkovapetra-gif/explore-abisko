@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 :root {
-  --font-display: "Fraunces";
-  --font-jakarta: "Plus Jakarta Sans";
+  --font-display: "Inter";
+  --font-jakarta: "Inter";
   --font-jetbrains: "JetBrains Mono";
 
   /* Warm Obsidian Dark (Aurora tab & Dark mode) */
@@ -271,9 +271,8 @@ body {
 }
 
 .font-display {
-  font-family: var(--font-display), Georgia, "Times New Roman", serif;
-  letter-spacing: -0.02em;
-  font-optical-sizing: auto;
+  font-family: var(--font-display), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.028em;
 }
 
 [data-theme="red-night"] .night-media-filter {

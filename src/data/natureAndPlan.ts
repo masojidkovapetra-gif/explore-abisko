@@ -15,9 +15,16 @@ export interface WildlifeSpecies {
 
 export type TransportCategory = "train" | "bus" | "taxi" | "other";
 
+export type TransportRouteId =
+  | "kiruna-airport"
+  | "stockholm"
+  | "narvik"
+  | "local";
+
 export interface TransportOption {
   id: string;
   category: TransportCategory;
+  routes: TransportRouteId[];
   mode: string;
   title: string;
   duration: string;
@@ -26,6 +33,7 @@ export interface TransportOption {
   summary: string;
   details: string[];
   bookingTip: string;
+  bookingCta: { label: string; url: string };
   phone?: string;
   links: { label: string; url: string }[];
 }
@@ -138,6 +146,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "train-night",
     category: "train",
+    routes: ["stockholm", "narvik"],
     mode: "Night Train",
     title: "SJ Night Train (Stockholm ⇄ Abisko ⇄ Narvik)",
     duration: "~17h from Stockholm C / Arlanda",
@@ -152,6 +161,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Book 2–3 months ahead for Dec–Mar aurora season. Booking your whole route on one SJ ticket includes SJ's travel guarantee if delays happen.",
+    bookingCta: { label: "Book on SJ.se", url: "https://www.sj.se/en" },
     links: [
       { label: "SJ.se Timetables & Tickets", url: "https://www.sj.se/en" },
     ],
@@ -159,6 +169,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "train-arctic",
     category: "train",
+    routes: ["kiruna-airport", "narvik", "local"],
     mode: "Regional Train",
     title: "Arctic Circle Train (Kiruna ⇄ Abisko ⇄ Narvik)",
     duration: "1h 15m Kiruna · 10m Björkliden · 30m Riksgränsen · 1h 30m Narvik",
@@ -173,6 +184,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Heavy iron-ore freight shares this single-track line (Malmbanan) — allow a generous buffer before flights out of Kiruna.",
+    bookingCta: { label: "Book on SJ.se", url: "https://www.sj.se/en" },
     links: [
       { label: "SJ.se (Sweden)", url: "https://www.sj.se/en" },
       { label: "Vy.se (Ofoten Line)", url: "https://www.vy.se/en" },
@@ -181,6 +193,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "bus-91",
     category: "bus",
+    routes: ["kiruna-airport", "local", "narvik"],
     mode: "Public Bus",
     title: "Länstrafiken Norrbotten — Bus Line 91",
     duration: "1h 25m Kiruna ⇄ Abisko · continues to Björkliden & Riksgränsen",
@@ -195,6 +208,10 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Line 91 runs on a strict public timetable and cannot wait for delayed flights. Always verify the seasonal schedule before relying on it.",
+    bookingCta: {
+      label: "Timetable & Tickets",
+      url: "https://lanstrafikennorrbotten.se/",
+    },
     links: [
       {
         label: "Länstrafiken Norrbotten",
@@ -205,6 +222,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "bus-shuttle",
     category: "bus",
+    routes: ["kiruna-airport", "local"],
     mode: "Airport Shuttle",
     title: "Visit Abisko & Abisko Transfers (KRN ⇄ Abisko)",
     duration: "1h 20m – 1h 35m door-to-door",
@@ -219,6 +237,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Pre-book online at least 48 hours ahead — there are no spontaneous walk-up buses waiting at Kiruna Airport for Abisko.",
+    bookingCta: { label: "Book Shuttle", url: "https://www.visitabisko.com/" },
     links: [
       { label: "Visit Abisko Bus", url: "https://www.visitabisko.com/" },
       { label: "Abisko Transfers", url: "https://abiskotransfers.se/" },
@@ -227,6 +246,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "bus-kiruna-airport",
     category: "bus",
+    routes: ["kiruna-airport"],
     mode: "Connecting Bus",
     title: "Kiruna Flygbussen & Nikkaluoktaexpressen",
     duration: "15m KRN → Kiruna · 1h 15m Kiruna → Nikkaluokta",
@@ -241,6 +261,10 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "There is no ATM or currency exchange at Kiruna Airport — keep a contactless card or Apple/Google Pay ready.",
+    bookingCta: {
+      label: "Bus Info & Tickets",
+      url: "https://www.swedavia.com/kiruna/bus/",
+    },
     links: [
       {
         label: "Swedavia Kiruna Buses",
@@ -255,6 +279,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "taxi-airport",
     category: "taxi",
+    routes: ["kiruna-airport", "narvik", "local"],
     mode: "Private Taxi",
     title: "Pre-Booked Taxis (Kiruna, Airport & Narvik)",
     duration: "1h 15m from Kiruna/KRN · 1h 10m from Narvik",
@@ -269,6 +294,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Always agree on a fixed price before departure and mention your flight number plus any ski bags or child seats.",
+    bookingCta: { label: "Book Taxi", url: "https://abiskotransfers.se/" },
     phone: "+46705923104",
     links: [
       { label: "Abisko Transfers", url: "https://abiskotransfers.se/" },
@@ -278,6 +304,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "taxi-local",
     category: "taxi",
+    routes: ["local"],
     mode: "Local Hops",
     title: "Getting Between Abisko Östra, STF & Björkliden",
     duration: "5m drive · 3m train · 25m walk (Östra ⇄ STF)",
@@ -292,6 +319,10 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Many guided winter tours include free hotel pickup across both Abisko Östra and Turiststation — confirm your pickup point when booking.",
+    bookingCta: {
+      label: "Book Local Transfer",
+      url: "https://www.visitabisko.com/",
+    },
     links: [
       { label: "Visit Abisko Local Transfer", url: "https://www.visitabisko.com/" },
     ],
@@ -299,6 +330,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
   {
     id: "flight-airports",
     category: "other",
+    routes: ["stockholm", "kiruna-airport", "narvik"],
     mode: "Flights",
     title: "Kiruna (KRN) & Harstad/Narvik Evenes (EVE)",
     duration: "1h 30m flight from Stockholm → KRN · 1h 45m Oslo → EVE",
@@ -312,14 +344,17 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Book airport transfers at the same time as your flight — winter flights sell out shuttles fast.",
+    bookingCta: { label: "Kiruna Airport", url: "https://www.swedavia.com/kiruna/" },
     links: [
       { label: "Kiruna Airport (KRN)", url: "https://www.swedavia.com/kiruna/" },
       { label: "Evenes Airport (EVE)", url: "https://avinor.no/en/airport/harstadnarvik-airport/" },
+      { label: "SAS Flights", url: "https://www.flysas.com/" },
     ],
   },
   {
     id: "car-e10",
     category: "other",
+    routes: ["kiruna-airport", "narvik", "local"],
     mode: "Driving E10",
     title: "Driving the E10 Arctic Highway",
     duration: "1h 15m from Kiruna · 1h 10m from Narvik",
@@ -333,6 +368,10 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     ],
     bookingTip:
       "Most visitors don't need a car inside Abisko — trains, tours, and trails are right at your doorstep.",
+    bookingCta: {
+      label: "Live Road Status",
+      url: "https://www.trafikverket.se/trafikinformation/vag/",
+    },
     links: [
       {
         label: "Trafikverket Road Status",

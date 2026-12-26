@@ -188,6 +188,7 @@ export function ExploreAbiskoApp() {
   const exploreSubTab = navView.exploreSub;
   const natureTopic = navView.natureTopic;
   const [selectedMapPinId, setSelectedMapPinId] = useState<string>("map-kungsleden");
+  const [focusExploreItemId, setFocusExploreItemId] = useState<string | null>(null);
 
   const [themePref, setThemePref] = useState<ThemePreference>(() =>
     loadThemePref()
@@ -481,11 +482,13 @@ export function ExploreAbiskoApp() {
   }, []);
 
   const handleChangeTab = (tab: MainTabId) => {
+    setFocusExploreItemId(null);
     navigateTo({ tab }, true);
   };
 
-  const handleOpenExplore = (sub: ExploreSubTabId) => {
-    navigateTo({ tab: "explore", exploreSub: sub }, true);
+  const handleOpenExplore = (sub: ExploreSubTabId, itemId?: string) => {
+    setFocusExploreItemId(itemId ?? null);
+    navigateTo({ tab: "explore", exploreSub: sub }, !itemId);
   };
 
   const handleLocateOnMap = (pinId?: string) => {
@@ -494,6 +497,7 @@ export function ExploreAbiskoApp() {
   };
 
   const handleOpenGearGuide = () => {
+    setFocusExploreItemId(null);
     navigateTo({ tab: "explore", exploreSub: "seasons" }, false);
     setTimeout(() => {
       document
@@ -593,13 +597,17 @@ export function ExploreAbiskoApp() {
         {activeTab === "explore" && (
           <ExploreTab
             subTab={exploreSubTab}
-            onChangeSubTab={(sub) => navigateTo({ exploreSub: sub }, false)}
+            onChangeSubTab={(sub) => {
+              setFocusExploreItemId(null);
+              navigateTo({ exploreSub: sub }, false);
+            }}
             activeSeason={activeSeason}
             onSelectSeason={(s) => setSelectedSeason(s)}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
             onOpenGearGuide={handleOpenGearGuide}
             onLocateOnMap={handleLocateOnMap}
+            focusItemId={focusExploreItemId}
           />
         )}
 

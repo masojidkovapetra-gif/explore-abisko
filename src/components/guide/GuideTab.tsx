@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Backpack,
@@ -17,10 +17,13 @@ import {
   MapPin,
   PhoneCall,
   Plane,
+  Search,
   ShoppingBasket,
   Square,
+  Ticket,
   TrainFront,
   Utensils,
+  X,
 } from "lucide-react";
 import type { GuideSubTabId, HubId, SeasonId } from "@/lib/types";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
@@ -30,6 +33,7 @@ import {
   PRACTICAL_TIPS,
   TRANSPORT_OPTIONS,
   type TransportCategory,
+  type TransportRouteId,
 } from "@/data/natureAndPlan";
 import { ABISKO_STORIES } from "@/data/abiskoStories";
 import { SEASONS } from "@/lib/seasons";
@@ -44,10 +48,12 @@ interface GuideTabProps {
   onToggleSave: (id: string) => void;
   embedded?: boolean;
   onLocateOnMap?: (pinId?: string) => void;
+  focusItemId?: string | null;
 }
 
 type HubFilter = "all" | Exclude<HubId, "beyond">;
 type TransportFilter = "all" | TransportCategory;
+type RouteFilter = "all" | TransportRouteId;
 
 const SUB_TABS: {
   id: GuideSubTabId;
@@ -76,6 +82,14 @@ const TRANSPORT_FILTERS: { id: TransportFilter; label: string }[] = [
   { id: "other", label: "Flights & Car" },
 ];
 
+const ROUTE_FILTERS: { id: RouteFilter; label: string }[] = [
+  { id: "all", label: "All routes" },
+  { id: "kiruna-airport", label: "Kiruna Airport" },
+  { id: "stockholm", label: "Stockholm" },
+  { id: "narvik", label: "Narvik" },
+  { id: "local", label: "Local / Valley" },
+];
+
 function getTransportIcon(id: string, category: TransportCategory) {
   if (category === "train") return TrainFront;
   if (category === "bus") return Bus;
@@ -93,15 +107,47 @@ export function GuideTab({
   onToggleSave,
   embedded = false,
   onLocateOnMap,
+  focusItemId,
 }: GuideTabProps) {
   const [hub, setHub] = useState<HubFilter>("all");
   const [transportFilter, setTransportFilter] =
     useState<TransportFilter>("all");
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [routeFilter, setRouteFilter] = useState<RouteFilter>("all");
+  const [transportQuery, setTransportQuery] = useState("");
+  const [expandedState, setExpandedState] = useState<{
+    focusKey: string | null | undefined;
+    id: string | null;
+  }>({ focusKey: focusItemId, id: focusItemId ?? null });
   const [showFoodTips, setShowFoodTips] = useState(false);
   const [checkedPacking, setCheckedPacking] = useState<Record<string, boolean>>(
     () => loadCheckedPacking()
   );
+
+  const expandedId =
+    expandedState.focusKey === focusItemId
+      ? expandedState.id
+      : (focusItemId ?? null);
+
+  const setExpandedId = (
+    next: string | null | ((prev: string | null) => string | null)
+  ) => {
+    setExpandedState((prev) => {
+      const current =
+        prev.focusKey === focusItemId ? prev.id : (focusItemId ?? null);
+      const resolved = typeof next === "function" ? next(current) : next;
+      return { focusKey: focusItemId, id: resolved };
+    });
+  };
+
+  useEffect(() => {
+    if (!focusItemId) return;
+    const t = setTimeout(() => {
+      document
+        .getElementById(`guide-item-${focusItemId}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 90);
+    return () => clearTimeout(t);
+  }, [focusItemId]);
 
   const toggleExpand = (id: string) =>
     setExpandedId((prev) => (prev === id ? null : id));
@@ -110,10 +156,21 @@ export function GuideTab({
     hub === "all" ? STAY_PLACES : STAY_PLACES.filter((s) => s.hub === hub);
   const filteredEat =
     hub === "all" ? EAT_PLACES : EAT_PLACES.filter((e) => e.hub === hub);
-  const filteredTransport =
-    transportFilter === "all"
-      ? TRANSPORT_OPTIONS
-      : TRANSPORT_OPTIONS.filter((t) => t.category === transportFilter);
+
+  const normalizedQuery = transportQuery.trim().toLowerCase();
+  const filteredTransport = TRANSPORT_OPTIONS.filter((t) => {
+    if (transportFilter !== "all" && t.category !== transportFilter) {
+      return false;
+    }
+    if (routeFilter !== "all" && !t.routes.includes(routeFilter)) {
+      return false;
+    }
+    if (normalizedQuery) {
+      const hay = `${t.title} ${t.mode} ${t.duration} ${t.summary} ${t.details.join(" ")}`.toLowerCase();
+      return hay.includes(normalizedQuery);
+    }
+    return true;
+  });
 
   const togglePackItem = (id: string) => {
     setCheckedPacking((prev) => {
@@ -283,7 +340,11 @@ export function GuideTab({
             const isSaved = savedIds.includes(stay.id);
             const isOpen = expandedId === stay.id;
             return (
-              <article key={stay.id} className="surface-card overflow-hidden">
+              <article
+                key={stay.id}
+                id={`guide-item-${stay.id}`}
+                className="surface-card overflow-hidden"
+              >
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
                     src={stay.image}
@@ -451,7 +512,11 @@ export function GuideTab({
             const isSaved = savedIds.includes(place.id);
             const isOpen = expandedId === place.id;
             return (
-              <article key={place.id} className="surface-card overflow-hidden">
+              <article
+                key={place.id}
+                id={`guide-item-${place.id}`}
+                className="surface-card overflow-hidden"
+              >
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
                     src={place.image}
@@ -562,44 +627,109 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 3. TRAVEL — Trains, Buses, Taxi & Arrival */}
+      {/* 3. TRAVEL — Transport Planner, Ticket Links, Trains, Buses & Taxi */}
       {subTab === "transport" && (
         <section className="space-y-3" aria-label="Trains, buses, and taxi">
-          {(transportFilter === "all" || transportFilter === "train") && (
-            <div className="surface-card p-4">
-              <div className="flex items-center gap-2">
-                <AlertTriangle
-                  strokeWidth={1.8}
-                  className="h-4 w-4 text-[var(--accent-wait)]"
-                />
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                  Two Train Stops (2 km Apart)
-                </h2>
-              </div>
-
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                <div className="surface-elevated rounded-2xl p-3">
-                  <p className="font-semibold text-[var(--season-primary)]">
-                    Turiststation
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                    STF · Kungsleden · Sky Station
-                  </p>
-                </div>
-                <div className="surface-elevated rounded-2xl p-3">
-                  <p className="font-semibold text-[var(--season-primary)]">
-                    Abisko Östra
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                    Village · Lodges · Supermarket
-                  </p>
-                </div>
-              </div>
-              <p className="mt-2.5 text-[11px] text-[var(--text-muted)]">
-                Connected by a 25 min walk along E10, a 3 min train hop, Bus 91, or a short lodge shuttle.
+          {/* Interactive Transport Route Finder */}
+          <div className="surface-card space-y-2.5 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-bold text-[var(--text-primary)]">
+                Find Transport &amp; Tickets
               </p>
+              <span className="mono-num text-[10.5px] text-[var(--text-muted)]">
+                {filteredTransport.length} options
+              </span>
             </div>
-          )}
+
+            <div className="relative">
+              <Search
+                strokeWidth={2}
+                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--season-primary)]"
+              />
+              <input
+                type="search"
+                value={transportQuery}
+                onChange={(e) => setTransportQuery(e.target.value)}
+                placeholder="Search Kiruna Airport, Stockholm, Narvik, Bus 91, taxi…"
+                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] py-2 pr-8 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--season-primary)] focus:outline-none"
+              />
+              {transportQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear transport search"
+                  onClick={() => setTransportQuery("")}
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-muted)]"
+                >
+                  <X strokeWidth={2} className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {ROUTE_FILTERS.map((r) => {
+                const active = routeFilter === r.id;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setRouteFilter(r.id)}
+                    className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--season-primary)"
+                        : "var(--bg-surface-subtle)",
+                      color: active
+                        ? "var(--season-ink)"
+                        : "var(--text-secondary)",
+                      borderColor: active
+                        ? "var(--season-primary)"
+                        : "var(--border-subtle)",
+                    }}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {(transportFilter === "all" || transportFilter === "train") &&
+            !normalizedQuery &&
+            routeFilter === "all" && (
+              <div className="surface-card p-4">
+                <div className="flex items-center gap-2">
+                  <AlertTriangle
+                    strokeWidth={1.8}
+                    className="h-4 w-4 text-[var(--accent-wait)]"
+                  />
+                  <h2 className="text-sm font-bold text-[var(--text-primary)]">
+                    Two Train Stops (2 km Apart)
+                  </h2>
+                </div>
+
+                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
+                  <div className="surface-elevated rounded-2xl p-3">
+                    <p className="font-semibold text-[var(--season-primary)]">
+                      Turiststation
+                    </p>
+                    <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                      STF · Kungsleden · Sky Station
+                    </p>
+                  </div>
+                  <div className="surface-elevated rounded-2xl p-3">
+                    <p className="font-semibold text-[var(--season-primary)]">
+                      Abisko Östra
+                    </p>
+                    <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                      Village · Lodges · Supermarket
+                    </p>
+                  </div>
+                </div>
+                <p className="mt-2.5 text-[11px] text-[var(--text-muted)]">
+                  Connected by a 25 min walk along E10, a 3 min train hop, Bus 91, or a short lodge shuttle.
+                </p>
+              </div>
+            )}
 
           {transportFilter === "taxi" && (
             <div className="surface-card flex items-start gap-3 p-4 text-xs">
@@ -621,15 +751,38 @@ export function GuideTab({
             </div>
           )}
 
+          {filteredTransport.length === 0 && (
+            <div className="surface-card p-4 text-xs">
+              <p className="font-semibold text-[var(--text-primary)]">
+                No transport options match that search.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTransportFilter("all");
+                  setRouteFilter("all");
+                  setTransportQuery("");
+                }}
+                className="mt-2 font-semibold text-[var(--season-primary)]"
+              >
+                Show all transport →
+              </button>
+            </div>
+          )}
+
           {filteredTransport.map((t) => {
             const isOpen = expandedId === t.id;
             const ModeIcon = getTransportIcon(t.id, t.category);
             return (
-              <article key={t.id} className="surface-card overflow-hidden">
+              <article
+                key={t.id}
+                id={`guide-item-${t.id}`}
+                className="surface-card overflow-hidden"
+              >
                 <button
                   type="button"
                   onClick={() => toggleExpand(t.id)}
-                  className="flex w-full items-center justify-between gap-3 p-4 text-left"
+                  className="flex w-full items-center justify-between gap-3 p-4 pb-3 text-left"
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div
@@ -673,11 +826,40 @@ export function GuideTab({
                   )}
                 </button>
 
+                {/* Always-visible Direct Ticket / Booking Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs">
+                  <span className="truncate text-[11px] text-[var(--text-muted)]">
+                    {t.frequency}
+                  </span>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {t.phone && (
+                      <a
+                        href={`tel:${t.phone}`}
+                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)]"
+                      >
+                        <PhoneCall strokeWidth={1.8} className="h-3 w-3" />
+                        <span>Call</span>
+                      </a>
+                    )}
+                    <a
+                      href={t.bookingCta.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                      style={{
+                        background: "var(--season-primary)",
+                        color: "var(--season-ink)",
+                      }}
+                    >
+                      <Ticket strokeWidth={1.9} className="h-3 w-3" />
+                      <span>{t.bookingCta.label}</span>
+                      <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+
                 {isOpen && (
                   <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                    <p className="text-[11px] font-semibold text-[var(--text-muted)]">
-                      {t.frequency}
-                    </p>
                     <p className="leading-relaxed text-[var(--text-secondary)]">
                       {t.summary}
                     </p>
@@ -700,33 +882,22 @@ export function GuideTab({
                       {t.bookingTip}
                     </p>
 
-                    <div className="flex flex-wrap gap-2 pt-0.5">
-                      {t.phone && (
-                        <a
-                          href={`tel:${t.phone}`}
-                          className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-semibold"
-                          style={{
-                            background: "var(--season-primary)",
-                            color: "var(--season-ink)",
-                          }}
-                        >
-                          <PhoneCall strokeWidth={1.8} className="h-3 w-3" />
-                          <span>Call / WhatsApp</span>
-                        </a>
-                      )}
-                      {t.links.map((link) => (
-                        <a
-                          key={link.label}
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 font-semibold text-[var(--season-primary)]"
-                        >
-                          <span>{link.label}</span>
-                          <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
-                        </a>
-                      ))}
-                    </div>
+                    {t.links.length > 1 && (
+                      <div className="flex flex-wrap gap-2 pt-0.5">
+                        {t.links.map((link) => (
+                          <a
+                            key={link.label}
+                            href={link.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 font-semibold text-[var(--season-primary)]"
+                          >
+                            <span>{link.label}</span>
+                            <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                          </a>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </article>

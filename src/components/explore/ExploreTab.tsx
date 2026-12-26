@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Backpack,
@@ -37,6 +37,7 @@ interface ExploreTabProps {
   onToggleSave: (id: string) => void;
   onOpenGearGuide?: () => void;
   onLocateOnMap: (pinId?: string) => void;
+  focusItemId?: string | null;
 }
 
 const GUIDE_SUB_TABS: readonly GuideSubTabId[] = [
@@ -86,6 +87,7 @@ export function ExploreTab({
   onToggleSave,
   onOpenGearGuide,
   onLocateOnMap,
+  focusItemId,
 }: ExploreTabProps) {
   const [hikeFilter, setHikeFilter] = useState<"season" | "short" | "no-car">(
     "season"
@@ -93,9 +95,38 @@ export function ExploreTab({
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedState, setExpandedState] = useState<{
+    focusKey: string | null | undefined;
+    id: string | null;
+  }>({ focusKey: focusItemId, id: focusItemId ?? null });
   const [lastDoSub, setLastDoSub] = useState<"hikes" | "ski" | "activities">("hikes");
   const [lastGuideSub, setLastGuideSub] = useState<GuideSubTabId>("stay");
+
+  const expandedId =
+    expandedState.focusKey === focusItemId
+      ? expandedState.id
+      : (focusItemId ?? null);
+
+  const setExpandedId = (
+    next: string | null | ((prev: string | null) => string | null)
+  ) => {
+    setExpandedState((prev) => {
+      const current =
+        prev.focusKey === focusItemId ? prev.id : (focusItemId ?? null);
+      const resolved = typeof next === "function" ? next(current) : next;
+      return { focusKey: focusItemId, id: resolved };
+    });
+  };
+
+  useEffect(() => {
+    if (!focusItemId) return;
+    const t = setTimeout(() => {
+      document
+        .getElementById(`explore-item-${focusItemId}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 90);
+    return () => clearTimeout(t);
+  }, [focusItemId, subTab]);
 
   const season = getSeasonProfile(activeSeason);
   const isSnowSeason = activeSeason === "winter" || activeSeason === "spring";
@@ -383,7 +414,11 @@ export function ExploreTab({
               "Dress for Arctic conditions & check weather";
 
             return (
-              <article key={hike.id} className="surface-card overflow-hidden">
+              <article
+                key={hike.id}
+                id={`explore-item-${hike.id}`}
+                className="surface-card overflow-hidden"
+              >
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
                     src={hike.image}
@@ -651,7 +686,11 @@ export function ExploreTab({
               {SKI_OPTIONS.map((ski) => {
                 const isOpen = expandedId === ski.id;
                 return (
-                  <article key={ski.id} className="surface-card overflow-hidden">
+                  <article
+                    key={ski.id}
+                    id={`explore-item-${ski.id}`}
+                    className="surface-card overflow-hidden"
+                  >
                     <button
                       type="button"
                       onClick={() => toggleExpand(ski.id)}
@@ -758,7 +797,11 @@ export function ExploreTab({
             const isOpen = expandedId === act.id;
             const inSeason = act.seasons.includes(activeSeason);
             return (
-              <article key={act.id} className="surface-card overflow-hidden">
+              <article
+                key={act.id}
+                id={`explore-item-${act.id}`}
+                className="surface-card overflow-hidden"
+              >
                 <button
                   type="button"
                   onClick={() => toggleExpand(act.id)}
@@ -860,6 +903,7 @@ export function ExploreTab({
           savedIds={savedIds}
           onToggleSave={onToggleSave}
           onLocateOnMap={handleLocateOnMap}
+          focusItemId={focusItemId}
         />
       )}
     </div>
