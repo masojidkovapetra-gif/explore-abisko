@@ -254,11 +254,24 @@ export interface EatPlace {
 
 export type MapLayerId = "all" | "trails" | "stay" | "eat" | "transport" | "aurora";
 
+export type MapPinIcon =
+  | "trail"
+  | "mountain"
+  | "waterfall"
+  | "lake"
+  | "bed"
+  | "food"
+  | "coffee"
+  | "grocery"
+  | "train"
+  | "aurora";
+
 export interface MapPin {
   id: string;
   label: string;
   shortNum: string;
   layer: Exclude<MapLayerId, "all">;
+  icon?: MapPinIcon;
   x: number;
   y: number;
   hub: string;

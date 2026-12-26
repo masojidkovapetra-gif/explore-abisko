@@ -321,4 +321,34 @@ export const HIKES: HikeTrail[] = [
     coordinates: { lat: 68.31892, lng: 18.86544 },
     mapPointId: "map-paddus",
   },
+  {
+    id: "karsafallen",
+    name: "Kårsafallen Waterfall",
+    subtitle: "Roaring turquoise cascade tucked inside a quiet birch valley",
+    tag: "Waterfall & Gorge",
+    image: "./images/place-karsafallen.jpg",
+    hub: "turiststation",
+    trailhead: "STF Abisko Turiststation (west side of Abiskojåkka)",
+    distanceKm: "7.6 km RT",
+    duration: "2.5 – 3 h",
+    elevationGainM: 145,
+    difficulty: "Easy",
+    seasons: ["summer", "autumn"],
+    gearBySeason: {
+      summer: "Waterproof hiking boots · Rain shell, snack & mosquito repellent",
+      autumn: "Sturdy boots · Warm layers & headlamp",
+    },
+    winterNote:
+      "Summer and autumn trail — deep snow, river hazards, and unplowed birch forest in winter/spring (ski touring with experienced guide only).",
+    noCarNeeded: true,
+    under2h: false,
+    familyFriendly: true,
+    highlights: ["Dramatic Kårsajåkka falls", "Peaceful birch forest", "Less crowded than Kungsleden"],
+    summary:
+      "A local favorite following the quiet west side of Abiskojåkka through mossy birch forest and alpine meadows to the thundering multi-tiered Kårsafallen waterfall.",
+    localTip:
+      "Bring a thermos for fika on the smooth sun-warmed rocks beside the falls — far quieter than Kungsleden in July.",
+    coordinates: { lat: 68.33042, lng: 18.74404 },
+    mapPointId: "map-karsafallen",
+  },
 ];
