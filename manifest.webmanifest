@@ -1,0 +1,32 @@
+{
+  "name": "Explore Abisko — Arctic Visitor Guide",
+  "short_name": "Explore Abisko",
+  "description": "Offline-first mobile companion for visiting Abisko, Sweden (68.35° N): live weather, Northern Lights verdict, hikes & lakes, ski, dining, stays, transport, and seasonal guide.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05090F",
+  "theme_color": "#05090F",
+  "categories": ["travel", "weather", "navigation", "lifestyle"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
