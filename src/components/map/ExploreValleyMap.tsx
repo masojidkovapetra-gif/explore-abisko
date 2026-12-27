@@ -78,20 +78,6 @@ const LAYERS: {
   { id: "transport", label: "Travel", Icon: TrainFront },
 ];
 
-const HUB_VIEWS: {
-  id: string;
-  label: string;
-  center?: [number, number];
-  zoom?: number;
-  fitAllHikes?: boolean;
-}[] = [
-  { id: "all-hikes", label: "Valley", fitAllHikes: true },
-  { id: "stf", label: "STF", center: [68.3585, 18.784], zoom: 15 },
-  { id: "ostra", label: "Östra", center: [68.3492, 18.8315], zoom: 15 },
-  { id: "bjorkliden", label: "Björkliden", center: [68.4048, 18.681], zoom: 14 },
-  { id: "riksgransen", label: "Riksgränsen", center: [68.4266, 18.121], zoom: 14 },
-];
-
 const TILE_CONFIG: Record<
   BaseMapStyle,
   {
@@ -104,19 +90,18 @@ const TILE_CONFIG: Record<
   }
 > = {
   street: {
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution: "© OpenStreetMap · CARTO",
-    maxZoom: 20,
-    subdomains: "abcd",
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
+    attribution: "© Esri · OpenStreetMap",
+    maxZoom: 18,
     label: "Clean Map",
-    desc: "Crisp roads, lakes & trails",
+    desc: "Roads, lakes, terrain & peaks",
   },
   topo: {
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     attribution: "© OpenStreetMap · OpenTopoMap",
     maxZoom: 17,
     label: "Mountain Topo",
-    desc: "Contour lines & elevation",
+    desc: "Detailed contours & trails",
   },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -630,7 +615,16 @@ export function ExploreValleyMap({
     markersLayerRef.current = markersGroup;
     userLayerRef.current = userGroup;
 
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            map.invalidateSize({ animate: false });
+          })
+        : null;
+    resizeObserver?.observe(el);
+
     return () => {
+      resizeObserver?.disconnect();
       if (watchIdRef.current !== null && "geolocation" in navigator) {
         navigator.geolocation.clearWatch(watchIdRef.current);
         watchIdRef.current = null;
@@ -683,7 +677,6 @@ export function ExploreValleyMap({
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
       subdomains: cfg.subdomains ?? "abc",
-      crossOrigin: true,
     });
     nextLayer.addTo(map);
     tileLayerRef.current = nextLayer;
@@ -826,18 +819,6 @@ export function ExploreValleyMap({
     return () => clearTimeout(t);
   }, [isFullscreen, fullBleed]);
 
-  const handleHubJump = (hub: (typeof HUB_VIEWS)[number]) => {
-    setShowPinCard(false);
-    setShowHikesSheet(false);
-    if (hub.fitAllHikes) {
-      fitAllHikes();
-      return;
-    }
-    if (hub.center && hub.zoom) {
-      mapRef.current?.flyTo(hub.center, hub.zoom, { duration: 0.65 });
-    }
-  };
-
   const badgeToneStyle = (tone: MapDetailBadge["tone"]) => {
     switch (tone) {
       case "easy":
@@ -889,7 +870,7 @@ export function ExploreValleyMap({
           isFullscreen
             ? "min-h-0 flex-1"
             : fullBleed
-              ? "h-[calc(100dvh-134px)] min-h-[560px]"
+              ? "h-[calc(100dvh-176px)] min-h-[480px]"
               : "h-[70dvh] min-h-[500px] sm:h-[620px]"
         }`}
       >
@@ -1185,22 +1166,6 @@ export function ExploreValleyMap({
             )}
           </button>
         </div>
-
-        {/* Bottom Floating Area Quick-Jump Bar (hidden when a sheet is open) */}
-        {!showPinCard && !showHikesSheet && (
-          <div className="no-scrollbar pointer-events-auto absolute bottom-5 inset-x-2.5 z-[400] mx-auto flex max-w-lg items-center gap-1.5 overflow-x-auto">
-            {HUB_VIEWS.map((h) => (
-              <button
-                key={h.id}
-                type="button"
-                onClick={() => handleHubJump(h)}
-                className="shrink-0 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#1C1B18] shadow-md ring-1 ring-black/8 backdrop-blur-xl transition-transform active:scale-95"
-              >
-                {h.label}
-              </button>
-            ))}
-          </div>
-        )}
 
         {/* Floating Hikes & GPX Overlay Sheet */}
         {showHikesSheet && (

@@ -1019,10 +1019,10 @@ export function TodayTab({
               )}
             </div>
 
-            <p className="mt-3 truncate text-[18px] leading-tight font-bold tracking-tight text-[var(--text-primary)]">
+            <p className="mt-2.5 text-[15.5px] leading-snug font-bold tracking-tight text-[var(--text-primary)]">
               {isPreviewingOtherSeason
                 ? activeSeason === "summer"
-                  ? "24h light"
+                  ? "24h Arctic light"
                   : activeSeason === "winter"
                     ? "Short & blue"
                     : activeSeason === "spring"
@@ -1031,7 +1031,7 @@ export function TodayTab({
                 : astronomy.daylightLeftShort}
             </p>
 
-            <p className="mono-num mt-2 truncate text-[11px] font-medium text-[var(--text-secondary)]">
+            <p className="mt-1.5 text-[10.5px] leading-snug font-medium text-[var(--text-secondary)]">
               {isPreviewingOtherSeason
                 ? season.months
                 : astronomy.daylightSubShort}
@@ -1276,7 +1276,7 @@ export function TodayTab({
           </div>
         )}
 
-        {/* Drawer 2: Simple Daylight, Sunrise & Sunset Guide */}
+        {/* Drawer 2: Beginner-Friendly Daylight & Polar Night Guide */}
         {activePanel === "daylight" && (
           <div
             id="today-daylight-panel"
@@ -1304,10 +1304,12 @@ export function TodayTab({
                     {isPreviewingOtherSeason
                       ? `${season.shortName} Daylight`
                       : astronomy.isPolarNight
-                        ? "Polar Night · No Sunrise Today"
+                        ? "Polar Night — No Sunrise Today"
                         : astronomy.isMidnightSun
-                          ? "Midnight Sun · 24h Daylight"
-                          : astronomy.daylightLeftShort}
+                          ? "Midnight Sun — 24h Daylight"
+                          : !astronomy.hasDarkNightTonight
+                            ? "Bright Arctic Nights"
+                            : astronomy.daylightLeftShort}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)]">
                     {isPreviewingOtherSeason
@@ -1328,64 +1330,168 @@ export function TodayTab({
 
             {!isPreviewingOtherSeason ? (
               <>
-                {/* Simple 3-Box Glance: Light Left · Midday/Sunrise-Sunset · Dark Sky */}
-                <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2.5 text-center">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      {astronomy.isPolarNight
-                        ? "Light Left"
-                        : astronomy.isMidnightSun
-                          ? "Daylight"
-                          : "Sunrise"}
-                    </p>
-                    <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
-                      {astronomy.isPolarNight
-                        ? (astronomy.daylightLeftValue ?? "Dark now")
-                        : astronomy.isMidnightSun
-                          ? "24 hours"
-                          : (astronomy.sunriseStr ?? "—")}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2.5 text-center">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      {astronomy.isPolarNight
-                        ? "Midday Light"
-                        : astronomy.isMidnightSun
-                          ? "Sunset"
-                          : "Sunset"}
-                    </p>
-                    <p className="mono-num mt-1 text-xs font-bold leading-5 text-[var(--text-primary)]">
-                      {astronomy.isPolarNight
-                        ? (astronomy.blueHourWindowStr ?? "09:10–14:20")
-                        : astronomy.isMidnightSun
-                          ? "None"
-                          : (astronomy.sunsetStr ?? "—")}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2.5 text-center">
-                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                      {astronomy.hasDarkNightTonight ? "Dark Sky" : "Night Sky"}
-                    </p>
-                    <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
-                      {astronomy.isDarkEnough
-                        ? "Dark now"
-                        : astronomy.darkStartsAt
-                          ? astronomy.darkStartsAt
-                          : "Bright"}
-                    </p>
-                  </div>
+                {/* Plain-English Explainer for First-Time Arctic Visitors */}
+                <div
+                  className="rounded-2xl border p-3.5"
+                  style={{
+                    background: daylightTint.bg,
+                    borderColor: daylightTint.border,
+                  }}
+                >
+                  <p
+                    className="text-[11px] font-bold uppercase tracking-[0.06em]"
+                    style={{ color: daylightTint.accent }}
+                  >
+                    {astronomy.isPolarNight
+                      ? "What is Polar Night?"
+                      : astronomy.isMidnightSun
+                        ? "What is Midnight Sun?"
+                        : !astronomy.hasDarkNightTonight
+                          ? "Why doesn’t it get dark?"
+                          : "Today’s Arctic Light"}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-primary)]">
+                    {astronomy.isPolarNight
+                      ? `From early December to early January, the sun never rises above the horizon in Abisko. Don’t worry — it is not pitch black all day! Around midday (${astronomy.blueHourWindowStr ?? "09:10–14:20"}), the sky glows soft pink and twilight blue, bright enough to walk and sightsee without a torch.`
+                      : astronomy.isMidnightSun
+                        ? "From late May to mid-July, the sun never sets below the horizon. Expect bright daylight all 24 hours — amazing for late-night walks, and pack a sleep mask for bedtime."
+                        : !astronomy.hasDarkNightTonight
+                          ? "The sun dips only slightly below the horizon at night, so the sky stays bright all night long. Great for late walks, though too bright for Northern Lights until late August."
+                          : `Today has about ${astronomy.daylightHoursApprox ?? 8} hours of daylight from sunrise (${astronomy.sunriseStr ?? "—"}) to sunset (${astronomy.sunsetStr ?? "—"}). Carry a headlamp if your walk runs past sunset.`}
+                  </p>
                 </div>
 
-                {/* Friendly Visitor Tip */}
-                <p className="rounded-2xl bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {astronomy.isMidnightSun || !astronomy.hasDarkNightTonight
-                    ? "The Arctic sky stays bright all night right now — great for late walks, and pack a sleep mask for bedtime."
-                    : astronomy.isPolarNight
-                      ? "The sun stays below the horizon all day until mid-January. Enjoy pastel pink & blue midday light — carry a headlamp after dusk."
-                      : `Moon is ${astronomy.moonIlluminationPct}% lit (${astronomy.moonPhaseName}). Pack a headlamp if your hike runs close to sunset.`}
-                </p>
+                {/* Simple Step-by-Step Light Schedule (Zero Astronomy Jargon) */}
+                <div className="divide-y divide-[var(--border-subtle)] rounded-2xl bg-[var(--bg-surface-solid)] px-3.5">
+                  {astronomy.isPolarNight ? (
+                    <>
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          {astronomy.dawnStr ?? "09:10"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Blue daylight begins
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            Soft pink &amp; blue outdoor light — no flashlight needed
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          {astronomy.duskStr ?? "14:20"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Gets dark — bring a headlamp
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            {astronomy.daylightLeftValue &&
+                            astronomy.daylightLeftValue !== "Dark now" &&
+                            !astronomy.daylightLeftValue.startsWith("In ")
+                              ? `About ${astronomy.daylightLeftValue} of outdoor light left right now`
+                              : "Daylight fades fast after midday"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          {astronomy.isDarkEnough
+                            ? "Now"
+                            : (astronomy.darkStartsAt ?? "15:25")}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Dark enough for Northern Lights
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            Night sky stays dark until tomorrow morning
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  ) : astronomy.isMidnightSun ? (
+                    <>
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          24h
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Continuous daylight
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            No sunrise or sunset — bright all night long
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          00:00
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Golden Midnight Sun
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            Low warm sun glowing over Lake Torneträsk
+                          </p>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          {astronomy.sunriseStr ?? "—"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Sunrise
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            Morning sun rises over the Abisko valley
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 py-2.5">
+                        <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                          {astronomy.sunsetStr ?? "—"}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-[var(--text-primary)]">
+                            Sunset
+                          </p>
+                          <p className="text-[11px] text-[var(--text-secondary)]">
+                            {astronomy.hasDarkNightTonight
+                              ? "Light fades after sunset — carry a headlamp"
+                              : "Sun dips briefly, but sky stays light all night"}
+                          </p>
+                        </div>
+                      </div>
+                      {astronomy.hasDarkNightTonight && (
+                        <div className="flex items-center gap-3 py-2.5">
+                          <span className="mono-num w-14 shrink-0 text-xs font-bold text-[var(--text-primary)]">
+                            {astronomy.isDarkEnough
+                              ? "Now"
+                              : (astronomy.darkStartsAt ?? "Night")}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-[var(--text-primary)]">
+                              Dark enough for Northern Lights
+                            </p>
+                            <p className="text-[11px] text-[var(--text-secondary)]">
+                              Moon is {astronomy.moonIlluminationPct}% lit ({astronomy.moonPhaseName})
+                            </p>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
               </>
             ) : (
               <p className="rounded-2xl bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">

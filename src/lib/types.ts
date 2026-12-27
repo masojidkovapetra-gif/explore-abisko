@@ -123,6 +123,9 @@ export interface AstronomyData {
   shortWaitForDark: string | null;
   sunriseStr: string | null;
   sunsetStr: string | null;
+  dawnStr: string | null;
+  duskStr: string | null;
+  daylightHoursApprox: number | null;
   blueHourWindowStr: string | null;
   daylightLeftValue: string | null;
   daylightLeftShort: string;
