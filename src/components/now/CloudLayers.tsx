@@ -169,7 +169,7 @@ export function CloudLayers({ weather }: CloudLayersProps) {
                   className="flex flex-col items-center rounded-xl bg-[var(--bg-surface-subtle)] px-1 py-2 border border-[var(--border-subtle)]"
                 >
                   <span className="mono-num text-[10px] font-medium text-[var(--text-muted)]">
-                    {idx === 0 ? "Now" : pt.timeLabel.slice(0, 2) + "h"}
+                    {idx === 0 ? "Now" : pt.timeLabel}
                   </span>
                   <div className="my-1.5 flex h-10 w-2 items-end overflow-hidden rounded-full bg-[var(--bg-canvas)]/70">
                     <div

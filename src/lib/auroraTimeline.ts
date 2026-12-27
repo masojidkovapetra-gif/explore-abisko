@@ -101,7 +101,7 @@ export function buildAuroraTonightPlan(
         : parseSlotDate(pt?.isoTime, idx, now);
 
     const timeLabel = pt?.timeLabel || formatAbiskoTime(slotDate);
-    const shortHour = idx === 0 ? "Now" : `${timeLabel.slice(0, 2)}h`;
+    const shortHour = idx === 0 ? "Now" : timeLabel;
 
     const sunAlt = isLive
       ? SunCalc.getPosition(slotDate, ABISKO_COORDS.lat, ABISKO_COORDS.lon).altitude

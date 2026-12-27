@@ -148,7 +148,7 @@ export function AuroraTimelineCard({ plan }: AuroraTimelineCardProps) {
                 key={slot.key}
                 type="button"
                 onClick={() => setSelectedIdx(idx)}
-                className="flex min-w-[48px] shrink-0 flex-col items-center rounded-2xl border px-1.5 py-2 transition-all active:scale-95"
+                className="flex min-w-[54px] shrink-0 flex-col items-center rounded-2xl border px-1.5 py-2 transition-all active:scale-95"
                 style={{
                   background: isSelected
                     ? st.bg
