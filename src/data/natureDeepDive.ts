@@ -81,11 +81,11 @@ export interface SamiTradition {
 
 export const SEASON_WILDLIFE_INTRO: Record<SeasonId, string> = {
   winter:
-    "Quiet tracks in fresh snow — watch for moose in birch woods, pure-white willow ptarmigan, and soaring golden eagles.",
+    "Abisko's rain shadow keeps snow seldom deep — helping moose thrive all winter. Watch fresh snow for moose, lynx, mountain hare, small rodent, and white willow grouse tracks, and spot white-throated dippers diving into open canyon whirlpools.",
   spring:
-    "Returning sun awakens the fells — reindeer migrate west to calve (keep distance) and ice fishing peaks on Torneträsk.",
+    "Returning sun awakens the fells — reindeer migrate west to calve on patches of snowless ground (keep distance) and ice fishing peaks on Torneträsk.",
   summer:
-    "24-hour daylight brings nesting birds, reindeer on high snow patches, and clear alpine tarns alive with Arctic char.",
+    "24-hour daylight brings singing nesting birds, reindeer on high snow patches, and clear alpine tarns alive with Arctic char.",
   autumn:
     "Crisp golden birch woods — prime season for spotting moose at dusk, reindeer in rut, and ptarmigan turning white.",
 };
@@ -103,9 +103,9 @@ export const SEASON_FLORA_INTRO: Record<SeasonId, string> = {
 
 export const SEASON_WATER_INTRO: Record<SeasonId, string> = {
   winter:
-    "Lake Torneträsk locks under solid winter ice (Jan–May), while Abiskojåkka Canyon sculpts blue frozen waterfalls.",
+    "Lake Torneträsk locks under solid winter ice (Jan–May), while Abiskojåkka Canyon sculpts blue frozen waterfalls — underneath the canyon ice water still flows, so river ice is never safe.",
   spring:
-    "Long sun softens lake ice near inlets and rivers — stay well off spring river mouths as snowmelt rapids awaken in May.",
+    "Long sun softens lake ice near inlets and rivers — always verify ice thickness before spring-winter lake skiing, and stay off river mouths as May melt begins.",
   summer:
     "Torneträsk breaks free of ice in June, Abiskojåkka roars with turquoise meltwater, and Trollsjön gleams with 34 m visibility.",
   autumn:
@@ -122,30 +122,30 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     group: "Mammals",
     season: "Year-round · Best Autumn & Winter",
     seasonNote: {
-      winter: "Browsing birch twigs near Njakajaure & E10 in shallow snow",
+      winter: "Thriving in Abisko's shallow snow cover around Njakajaure & E10",
       spring: "Calving in quiet birch woods — give mothers extra space",
       summer: "Feeding on fresh willow & birch shoots near valley lakes",
       autumn: "Rutting season in golden birch forest — most active at dusk",
     },
     habitat: "Birch forest around Lake Njakajaure, Abisko Canyon & E10 at dusk",
-    note: "Abisko's quiet mountain birch woods are prime winter browsing grounds. Keep at least 50 m distance — calm moose can charge if startled.",
+    note: "Because Abisko gets little precipitation and snow cover is seldom deep, moose do unusually well here all winter. Feel free to admire them — never stress them and always keep a calm, safe distance.",
   },
   {
     id: "ptarmigan",
-    name: "Willow Ptarmigan",
+    name: "Willow Grouse (Ptarmigan)",
     swedishName: "Dalripa",
     samiName: "Rievssat",
     image: "./images/nature-ptarmigan.jpg",
     group: "Birds",
     season: "Year-round",
     seasonNote: {
-      winter: "Pure snow-white winter plumage — listen for cackling in birch woods",
+      winter: "Pure snow-white plumage + feathered feet that act like natural snowshoes",
       spring: "Moulting into speckled brown as snow patches melt",
       summer: "Mottled brown camouflage with chicks across tundra heath",
       autumn: "Growing white winter feathers ahead of first October snow",
     },
     habitat: "Birch forest around STF, Njakajaure & Stornabben",
-    note: "Camouflages in pure snow-white feathers all winter (only black tail tips show) and mottled russet-brown in summer. Listen for its wooden cackling call.",
+    note: "Willow grouse (Lagopus lagopus) grow snow-white winter plumage and broad feathered feet that spread their weight on deep snow. Sharp eyes can spot them and their tracks across winter birch woods.",
   },
   {
     id: "reindeer",

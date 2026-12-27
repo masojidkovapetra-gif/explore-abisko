@@ -52,6 +52,21 @@ export const SKI_OPTIONS: SkiOption[] = [
     link: { label: "Björkliden Slopes", url: "https://bjorkliden.com/en/" },
   },
   {
+    id: "tornetrask-lake-ski",
+    name: "Spring-Winter Skiing on Lake Torneträsk",
+    image: "./images/season-spring.jpg",
+    style: "Cross-Country",
+    location: "Frozen Lake Torneträsk (from STF or Östra shore)",
+    distanceFromAbisko: "0 km (step right onto the frozen shoreline)",
+    seasonWindow: "Mar – Mid-Apr (Vårvinter)",
+    seasons: ["spring", "winter"],
+    level: "Beginner to Intermediate · Flat wide-open glacier views",
+    avalancheGear: false,
+    summary:
+      "During bright 'spring-winter' (vårvinter), locals and visitors ski straight across the vast frozen expanse of Lake Torneträsk under dazzling sun and panoramic views of Lapporten and Mt. Njullá.",
+    tip: "Always check locally (STF / Naturum) that lake ice is thick and safe before heading out — stay well away from the Abiskojåkka river mouth where moving currents thin the ice.",
+  },
+  {
     id: "riksgransen",
     name: "Riksgränsen (Spring & Midnight Sun Ski)",
     image: "./images/place-riksgransen.jpg",

@@ -29,14 +29,40 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     image: "./images/place-abisko-park.jpg",
     badges: [
       { label: "Free Entry", tone: "easy" },
-      { label: "1 min from STF", tone: "neutral" },
-      { label: "Visitor Center", tone: "accent" },
+      { label: "Library & Shop", tone: "neutral" },
+      { label: "3-D Park Model", tone: "accent" },
     ],
     about:
-      "Abisko National Park's official visitor center with exhibitions on Arctic wildlife, geology, and Sámi heritage — plus park rangers for live trail conditions, maps, and free toilets.",
-    note: "Great indoor warm-up stop; check daily ranger talks in summer & winter.",
+      "Abisko National Park's official visitor center with exhibitions, a shop, a library, and rangers giving live route tips. Outside you'll find park info boards and a 3-D terrain model of the national park.",
+    note: "Start here for the 9 nearby Explorer Points, paper mountain maps & free toilets.",
     actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
     actionLabel: "Park Info",
+  },
+  "map-explorer-points": {
+    image: "./images/place-abisko-park.jpg",
+    badges: [
+      { label: "9 Discovery Stops", tone: "accent" },
+      { label: "Family Friendly", tone: "easy" },
+      { label: "Around STF & Canyon", tone: "neutral" },
+    ],
+    about:
+      "Nine official Abisko National Park Explorer Points scattered around STF, Abisko Canyon, the Torneträsk shore, and the Sami Camp — helping you spot tracks, geology, flora, and Arctic life up close.",
+    note: "Pick up a free trail brochure at Naturum Abisko right next door.",
+    actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
+    actionLabel: "Sveriges Nationalparker",
+  },
+  "map-delta-sanctuary": {
+    image: "./images/nature-tornetrask.jpg",
+    badges: [
+      { label: "Closed 1 May – 31 Jul", tone: "hard" },
+      { label: "Bird Sanctuary", tone: "accent" },
+      { label: "No Entry in Summer", tone: "neutral" },
+    ],
+    about:
+      "Sensitive Arctic wetland where the Abiskojåkka river empties into Lake Torneträsk. Protected breeding ground for migratory birds — strictly closed to all entry from 1 May through 31 July.",
+    note: "Observe from the Fågelkullen overlook and the Torneträsk shore trail instead.",
+    actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
+    actionLabel: "Park Rules",
   },
   "map-fjallboden": {
     image: "./images/eat-fjallboden.jpg",
@@ -56,12 +82,12 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     image: "./images/nature-sami.jpg",
     badges: [
       { label: "Free", tone: "easy" },
-      { label: "5 min walk", tone: "neutral" },
+      { label: "30 min / 1.5 km", tone: "neutral" },
       { label: "Sámi Heritage", tone: "accent" },
     ],
     about:
-      "Open-air historic Sámi camp tucked in the mountain birch forest just south of Naturum, featuring traditional turf huts (goahti) and elevated wooden food storehouses (njalla).",
-    note: "Accessible year-round on foot or snowshoes along the easy forest trail.",
+      "Reconstruction of a traditional Sámi camp tucked in the birch forest a few hundred metres from the railway station car park, featuring turf goahti huts and elevated wooden food storehouses (njalla).",
+    note: "Trail starts on the east side of the railway station car park — open year-round.",
   },
   "map-lapporten-view": {
     image: "./images/season-autumn.jpg",

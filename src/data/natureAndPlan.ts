@@ -47,60 +47,67 @@ export interface PackingItem {
 
 export const PARK_RULES: ParkRule[] = [
   {
-    id: "no-drones",
-    title: "No Drones in National Park",
-    allowed: false,
-    detail:
-      "Flying drones is strictly forbidden inside Abisko National Park to protect wildlife and mountain peace.",
-  },
-  {
     id: "camping",
-    title: "Tent Only at Designated Sites",
+    title: "Tent Only at 3 Designated Campgrounds",
     allowed: false,
     detail:
-      "Unlike general Swedish Allemansrätten, wild camping is banned in the park. Use Nissunjåkka, Abiskojaure, or the STF campsite.",
+      "You must not pitch a tent except at the 3 official campgrounds: STF Tourist Station, Nissonjohka (4 km on Kungsleden), and the Abiskojaure cabins.",
   },
   {
     id: "campfires",
-    title: "Fires Only at Official Fireplaces",
+    title: "Fires Only at Designated Fireplaces",
     allowed: false,
     detail:
-      "No open fires on the ground and never break branches off birch trees (even dead wood). Camp stoves are allowed.",
+      "You must not light a fire or use a grill except at a designated fireplace. Using a camp stove IS permitted.",
   },
   {
-    id: "flora",
-    title: "Leave Flowers, Rocks & Fossils",
+    id: "no-drones",
+    title: "No Starting or Landing a Drone",
     allowed: false,
     detail:
-      "Picking flowers, lichens, or collecting stones is prohibited (you may pick berries & edible mushrooms).",
+      "Starting or landing a drone is strictly prohibited anywhere inside Abisko National Park.",
   },
   {
     id: "dogs",
-    title: "Dogs Always on a Leash",
+    title: "Strict Dog Rules (Leash Dates & Trails)",
     allowed: false,
     detail:
-      "Dogs must remain leashed year-round to protect reindeer herds and ground-nesting Arctic birds.",
+      "Dogs are generally prohibited, EXCEPT a dog on a leash may be brought anywhere in the park between 1 January and 30 April, and at all times of year on roads, marked trails, and immediately around STF Tourist Station & Abiskojaure cabins.",
+  },
+  {
+    id: "delta-closed",
+    title: "Abiskojåkka Delta Closed 1 May – 31 July",
+    allowed: false,
+    detail:
+      "You must not enter the Abiskojåkka Delta between 1 May and 31 July to protect nesting Arctic birds.",
+  },
+  {
+    id: "flora",
+    title: "No Picking Plants or Damaging Trees",
+    allowed: false,
+    detail:
+      "Do not pick or dig up plants, or damage living/dead trees, bushes, objects, or land. Edible berries and mushrooms MAY be picked.",
+  },
+  {
+    id: "wildlife-fishing",
+    title: "No Fishing, Hunting or Disturbing Wildlife",
+    allowed: false,
+    detail:
+      "You must not fish, hunt, kill, capture animals, or remove eggs or nests. Keep a calm, safe distance from moose and reindeer.",
   },
   {
     id: "snowmobiles",
-    title: "No Snowmobiles Inside Park",
+    title: "No Motorised Vehicles Off-Road",
     allowed: false,
     detail:
-      "Motorized snowmobiles are forbidden in Abisko National Park — guided tours run east of Abisko Östra.",
+      "Do not ride or use motorised vehicles off roads or official snowmobile trails. Special regulations & permits apply to dog sleds, groups, and organised activities (sverigesnationalparker.se).",
   },
   {
     id: "water",
-    title: "Drink Fresh Mountain Streams",
+    title: "Camp Stoves, Berries & Mountain Streams",
     allowed: true,
     detail:
-      "Fast-flowing clear alpine streams and Lake Torneträsk water away from huts are naturally pure and crisp.",
-  },
-  {
-    id: "trails",
-    title: "Roam Freely on Foot or Skis",
-    allowed: true,
-    detail:
-      "Enjoy trails, viewpoints, photography, and berry picking responsibly — pack out every wrapper.",
+      "Camp stoves are permitted, edible berries & mushrooms may be picked, and clear alpine streams away from huts are crisp and drinkable.",
   },
 ];
 
@@ -537,6 +544,27 @@ export const PRACTICAL_TIPS: PracticalTip[] = [
     tag: "Local Habit",
     detail:
       "STF, lodges, and mountain cabins have heated drying rooms. Shake snow off boots outside and hang gloves, shells, and liners overnight so everything starts warm and dry.",
+  },
+  {
+    id: "tip-river-lake-ice",
+    title: "River Ice Is Unsafe & Check Torneträsk Ice",
+    tag: "Ice Safety",
+    detail:
+      "Even when Abiskojåkka canyon looks frozen over, a strong current flows underneath — river ice and snow bridges are NOT safe. Before spring-winter skiing on Lake Torneträsk, always check locally at STF or Naturum that lake ice is solid.",
+  },
+  {
+    id: "tip-mountain-map",
+    title: "Bring a Proper Mountain Map for Longer Tours",
+    tag: "Navigation",
+    detail:
+      "Park brochures only cover short valley tours. For longer backcountry ski or hiking routes, carry a proper topographic mountain map (Fjällkartan BD6) and compass. Official park guidance: sverigesnationalparker.se & kirunalapland.se.",
+  },
+  {
+    id: "tip-early-dark",
+    title: "Deep Snow & Early Darkness (Nov – Feb)",
+    tag: "Winter Timing",
+    detail:
+      "From November to February darkness arrives early and trails can have deep snow. Carry a headlamp even on afternoon walks — or use the lit 3 km Navvy Trail footpath (with E10 tunnel) between STF National Park and Abisko village.",
   },
   {
     id: "tip-tapwater",

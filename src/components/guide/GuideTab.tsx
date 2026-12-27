@@ -30,6 +30,7 @@ import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import {
   GEAR_RENTALS,
   PACKING_ITEMS,
+  PARK_RULES,
   PRACTICAL_TIPS,
   TRANSPORT_OPTIONS,
   type TransportCategory,
@@ -1042,6 +1043,84 @@ export function GuideTab({
                   </div>
                 );
               })}
+            </div>
+          </section>
+
+          {/* Official Abisko National Park Regulations */}
+          <section className="surface-card overflow-hidden">
+            <div className="px-4 pt-4 pb-1">
+              <div className="flex items-center gap-2">
+                <AlertTriangle
+                  strokeWidth={1.9}
+                  className="h-4 w-4 text-[var(--accent-wait)]"
+                />
+                <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                  National Park Regulations
+                </h2>
+              </div>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Camping, fires, drones, dogs &amp; Abiskojåkka Delta rules
+              </p>
+            </div>
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {PARK_RULES.map((rule) => {
+                const isOpen = expandedId === `guide-rule-${rule.id}`;
+                return (
+                  <div key={rule.id} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(`guide-rule-${rule.id}`)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{
+                            background: rule.allowed
+                              ? "var(--accent-go)"
+                              : "var(--accent-stop)",
+                          }}
+                        />
+                        <p className="truncate font-semibold text-[var(--text-primary)]">
+                          {rule.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 pl-4 leading-relaxed text-[var(--text-secondary)]">
+                        {rule.detail}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-[11px]">
+              <a
+                href="https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
+              >
+                <span>sverigesnationalparker.se</span>
+                <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+              </a>
+              <a
+                href="https://kirunalapland.se/en/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
+              >
+                <span>kirunalapland.se</span>
+                <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+              </a>
             </div>
           </section>
 
