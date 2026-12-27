@@ -48,6 +48,7 @@ import { HIKES } from "@/data/hikes";
 import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import { TripPlannerCard } from "./TripPlannerCard";
+import { InstallAppCard } from "./InstallAppCard";
 
 function describeWeatherSymbol(
   symbolCode?: string,
@@ -2077,6 +2078,9 @@ export function TodayTab({
           </div>
         </section>
       )}
+
+      {/* One-Tap PWA Install Card (hidden automatically once installed on Home Screen) */}
+      <InstallAppCard />
     </div>
   );
 }
