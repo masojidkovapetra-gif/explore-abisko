@@ -983,7 +983,7 @@ export function ExploreValleyMap({
           isFullscreen
             ? "min-h-0 flex-1"
             : fullBleed
-              ? "h-[calc(100dvh-176px)] min-h-[480px]"
+              ? "h-[calc(100dvh-124px)] min-h-[540px]"
               : "h-[70dvh] min-h-[500px] sm:h-[620px]"
         }`}
       >

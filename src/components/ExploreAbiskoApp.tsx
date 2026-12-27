@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowLeft } from "lucide-react";
 import type {
   AuroraSnapshot,
   AuroraSubTabId,
@@ -481,12 +480,13 @@ export function ExploreAbiskoApp() {
     }, 60);
   };
 
-  const showBackButton = activeTab !== "today";
   const isMapTab = activeTab === "map";
 
   return (
     <div className={isMapTab ? "min-h-dvh pb-20" : "min-h-dvh pb-28"}>
       <TopBar
+        activeTab={activeTab}
+        onGoHome={handleGoHome}
         themePref={themePref}
         resolvedTheme={resolvedTheme}
         onCycleTheme={handleCycleTheme}
@@ -506,29 +506,6 @@ export function ExploreAbiskoApp() {
             : "mx-auto max-w-lg px-4 pt-2 pb-6"
         }
       >
-        {showBackButton && (
-          <div
-            className={
-              isMapTab
-                ? "flex items-center px-3 py-1.5"
-                : "mb-2.5 flex items-center"
-            }
-          >
-            <button
-              type="button"
-              id="in-app-back-btn"
-              onClick={handleGoHome}
-              className="surface-card inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-transform active:scale-95"
-              aria-label="Back to Today"
-            >
-              <ArrowLeft
-                strokeWidth={2}
-                className="h-3.5 w-3.5 text-[var(--season-primary)]"
-              />
-              <span>Back to Today</span>
-            </button>
-          </div>
-        )}
 
         {activeTab === "today" && (
           <TodayTab
