@@ -13,13 +13,17 @@ import {
   Home,
   Info,
   Landmark,
+  Layers,
   Loader2,
   LocateFixed,
   Maximize2,
+  Minus,
   Mountain,
   Navigation,
   Plane,
+  Plus,
   Route,
+  Search,
   ShoppingBasket,
   Snowflake,
   Sparkles,
@@ -60,16 +64,6 @@ const ABISKO_CENTER: [number, number] = [68.352, 18.798];
 
 const HIKE_PINS = EXPLORE_MAP_PINS.filter((p) => p.layer === "trails");
 
-const LAYER_COUNTS: Record<MapLayerId, number> = {
-  all: EXPLORE_MAP_PINS.length,
-  trails: HIKE_PINS.length,
-  sights: EXPLORE_MAP_PINS.filter((p) => p.layer === "sights").length,
-  aurora: EXPLORE_MAP_PINS.filter((p) => p.layer === "aurora").length,
-  stay: EXPLORE_MAP_PINS.filter((p) => p.layer === "stay").length,
-  eat: EXPLORE_MAP_PINS.filter((p) => p.layer === "eat").length,
-  transport: EXPLORE_MAP_PINS.filter((p) => p.layer === "transport").length,
-};
-
 const LAYERS: {
   id: MapLayerId;
   label: string;
@@ -91,7 +85,7 @@ const HUB_VIEWS: {
   zoom?: number;
   fitAllHikes?: boolean;
 }[] = [
-  { id: "all-hikes", label: "All", fitAllHikes: true },
+  { id: "all-hikes", label: "Valley", fitAllHikes: true },
   { id: "stf", label: "STF", center: [68.3585, 18.784], zoom: 15 },
   { id: "ostra", label: "Östra", center: [68.3492, 18.8315], zoom: 15 },
   { id: "bjorkliden", label: "Björkliden", center: [68.4048, 18.681], zoom: 14 },
@@ -100,25 +94,36 @@ const HUB_VIEWS: {
 
 const TILE_CONFIG: Record<
   BaseMapStyle,
-  { url: string; attribution: string; maxZoom: number; label: string }
+  {
+    url: string;
+    attribution: string;
+    maxZoom: number;
+    label: string;
+    desc: string;
+    subdomains?: string;
+  }
 > = {
+  street: {
+    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+    attribution: "© OpenStreetMap · CARTO",
+    maxZoom: 20,
+    subdomains: "abcd",
+    label: "Clean Map",
+    desc: "Crisp roads, lakes & trails",
+  },
   topo: {
     url: "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
     attribution: "© OpenStreetMap · OpenTopoMap",
     maxZoom: 17,
-    label: "Topo",
-  },
-  street: {
-    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: "© OpenStreetMap",
-    maxZoom: 19,
-    label: "Map",
+    label: "Mountain Topo",
+    desc: "Contour lines & elevation",
   },
   satellite: {
     url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
     attribution: "© Esri",
     maxZoom: 18,
-    label: "Sat",
+    label: "Satellite",
+    desc: "Real aerial photography",
   },
 };
 
@@ -245,25 +250,23 @@ function iconSvgPaths(iconType: MapPinIcon): string {
 function createPinIcon(pin: MapPin, isSelected: boolean): L.DivIcon {
   const iconType = resolvePinIconType(pin);
   const bg = pinHex(pin, isSelected);
-  const w = isSelected ? 40 : 30;
-  const h = isSelected ? 48 : 36;
+  const size = isSelected ? 38 : 28;
   const labelHtml = isSelected
-    ? `<div style="position:absolute;bottom:${h + 4}px;left:50%;transform:translateX(-50%);background:#1C1B18;color:#FFFFFF;padding:3px 9px;border-radius:9999px;font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.22);pointer-events:none;letter-spacing:-0.01em;">${escapeHtml(shortPinTitle(pin.label))}</div>`
+    ? `<div style="position:absolute;bottom:${size + 6}px;left:50%;transform:translateX(-50%);background:#1C1B18;color:#FFFFFF;padding:4px 10px;border-radius:9999px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,0.28);border:1px solid rgba(255,255,255,0.22);pointer-events:none;letter-spacing:-0.01em;">${escapeHtml(shortPinTitle(pin.label))}</div>`
     : "";
 
-  const svg = `<svg width="${w}" height="${h}" viewBox="0 0 36 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 ${isSelected ? 4 : 2}px ${isSelected ? 7 : 4}px rgba(18,18,16,${isSelected ? 0.42 : 0.28}));">
-    <path d="M18 2C9.716 2 3 8.716 3 17c0 10.2 13.1 23.1 14.35 24.3a.95.95 0 0 0 1.3 0C19.9 40.1 33 27.2 33 17 33 8.716 26.284 2 18 2z" fill="${bg}" stroke="#FFFFFF" stroke-width="${isSelected ? 2.6 : 2.2}" stroke-linejoin="round"/>
-    <circle cx="18" cy="17" r="11.2" fill="rgba(255,255,255,0.08)"/>
-    <g transform="translate(10.2, 9.2) scale(0.65)" stroke="#FFFFFF" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  const svg = `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;filter:drop-shadow(0 ${isSelected ? 4 : 2}px ${isSelected ? 8 : 4}px rgba(15,23,42,${isSelected ? 0.36 : 0.24}));">
+    <circle cx="16" cy="16" r="14" fill="${bg}" stroke="#FFFFFF" stroke-width="${isSelected ? 2.8 : 2.2}"/>
+    <g transform="translate(8.4, 8.4) scale(0.63)" stroke="#FFFFFF" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round" fill="none">
       ${iconSvgPaths(iconType)}
     </g>
   </svg>`;
 
   return L.divIcon({
     className: "explore-map-divicon",
-    iconSize: [w, h],
-    iconAnchor: [w / 2, h],
-    html: `<div style="position:relative;width:${w}px;height:${h}px;cursor:pointer;">${labelHtml}${svg}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="position:relative;width:${size}px;height:${size}px;cursor:pointer;">${labelHtml}${svg}</div>`,
   });
 }
 
@@ -371,6 +374,8 @@ export function ExploreValleyMap({
   const [focusNonce, setFocusNonce] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [showHikesSheet, setShowHikesSheet] = useState(false);
+  const [showStylePicker, setShowStylePicker] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [showPinCard, setShowPinCard] = useState<boolean>(() =>
     Boolean(controlledPinId && controlledPinId !== "map-kungsleden")
   );
@@ -400,6 +405,15 @@ export function ExploreValleyMap({
         : EXPLORE_MAP_PINS.filter((p) => p.layer === activeLayer),
     [activeLayer]
   );
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return EXPLORE_MAP_PINS.filter((p) => {
+      const hay = `${p.label} ${p.subtitle} ${p.hub} ${p.layer}`.toLowerCase();
+      return hay.includes(q);
+    }).slice(0, 7);
+  }, [searchQuery]);
 
   const selectedPin = useMemo(
     () =>
@@ -596,15 +610,15 @@ export function ExploreValleyMap({
       center: ABISKO_CENTER,
       zoom: 12,
       minZoom: 3,
-      maxZoom: 18,
-      zoomControl: true,
+      maxZoom: 19,
+      zoomControl: false,
       attributionControl: true,
     });
 
-    map.zoomControl.setPosition("bottomright");
     map.on("click", () => {
       setShowPinCard(false);
       setShowHikesSheet(false);
+      setShowStylePicker(false);
     });
 
     const trailsGroup = L.layerGroup().addTo(map);
@@ -655,7 +669,7 @@ export function ExploreValleyMap({
     }).addTo(userGroup);
   }, [userPos]);
 
-  // Swap base tile layer (Topo / Street / Satellite)
+  // Swap base tile layer (Clean Map / Mountain Topo / Satellite)
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -668,6 +682,7 @@ export function ExploreValleyMap({
     const nextLayer = L.tileLayer(cfg.url, {
       attribution: cfg.attribution,
       maxZoom: cfg.maxZoom,
+      subdomains: cfg.subdomains ?? "abc",
       crossOrigin: true,
     });
     nextLayer.addTo(map);
@@ -844,6 +859,18 @@ export function ExploreValleyMap({
     }
   };
 
+  const handleZoomIn = () => mapRef.current?.zoomIn();
+  const handleZoomOut = () => mapRef.current?.zoomOut();
+
+  const handleSelectSearchResult = (pin: MapPin) => {
+    setSearchQuery("");
+    setShowStylePicker(false);
+    if (activeLayer !== "all" && activeLayer !== pin.layer) {
+      setActiveLayer("all");
+    }
+    handlePick(pin.id);
+  };
+
   return (
     <section
       ref={mapSectionRef}
@@ -856,13 +883,13 @@ export function ExploreValleyMap({
             : "surface-card overflow-hidden"
       }
     >
-      {/* Full-Viewport Interactive Leaflet Canvas — Zero Grid Below */}
+      {/* Full-Viewport Interactive Map Canvas */}
       <div
         className={`relative w-full ${
           isFullscreen
             ? "min-h-0 flex-1"
             : fullBleed
-              ? "h-[calc(100dvh-136px)] min-h-[540px]"
+              ? "h-[calc(100dvh-134px)] min-h-[560px]"
               : "h-[70dvh] min-h-[500px] sm:h-[620px]"
         }`}
       >
@@ -872,107 +899,145 @@ export function ExploreValleyMap({
           style={{ zIndex: 1 }}
         />
 
-        {/* Top Floating Category Filter Strip */}
-        <div className="no-scrollbar pointer-events-auto absolute top-2.5 inset-x-2.5 z-[400] flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          {LAYERS.map((l) => {
-            const active = activeLayer === l.id;
-            const LayerIcon = l.Icon;
-            return (
-              <button
-                key={l.id}
-                type="button"
-                onClick={() => handleSelectLayer(l.id)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition-colors"
-                style={{
-                  background: active
-                    ? "var(--season-primary)"
-                    : "rgba(255, 255, 255, 0.94)",
-                  color: active ? "var(--season-ink)" : "#1C1B18",
-                  border: active
-                    ? "1px solid transparent"
-                    : "1px solid rgba(28, 27, 24, 0.1)",
+        {/* Top Floating Search Bar + Category Filter Pills */}
+        <div className="pointer-events-none absolute top-2.5 inset-x-2.5 z-[430] mx-auto max-w-lg space-y-2">
+          {/* Frosted Search Pill */}
+          <div className="pointer-events-auto relative">
+            <div className="flex items-center gap-2 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-lg ring-1 ring-black/8 backdrop-blur-xl">
+              <Search
+                strokeWidth={2.1}
+                className="h-4 w-4 shrink-0 text-[#57544C]"
+              />
+              <input
+                type="search"
+                id="map-search-input"
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setShowStylePicker(false);
                 }}
-              >
-                {LayerIcon && (
-                  <LayerIcon strokeWidth={1.9} className="h-3.5 w-3.5" />
-                )}
-                <span>{l.label}</span>
-                <span
-                  className="mono-num text-[10px]"
-                  style={{ opacity: active ? 0.88 : 0.62 }}
-                >
-                  {LAYER_COUNTS[l.id]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Top-Right Floating Controls: Map/Topo/Sat + Live GPS Locate + Fullscreen */}
-        <div className="pointer-events-auto absolute top-12 right-2.5 z-[400] flex items-center gap-1.5">
-          <div className="inline-flex items-center rounded-full bg-white/94 p-0.5 shadow-sm ring-1 ring-black/10 backdrop-blur-md">
-            {(["street", "topo", "satellite"] as const).map((styleId) => {
-              const active = baseStyle === styleId;
-              return (
+                placeholder="Search Abisko hikes, spots, stays, train…"
+                className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#1C1B18] placeholder-[#848076] focus:outline-none"
+              />
+              {searchQuery ? (
                 <button
-                  key={styleId}
                   type="button"
-                  onClick={() => setBaseStyle(styleId)}
-                  className="rounded-full px-2 py-1 text-[10px] font-bold transition-colors"
+                  aria-label="Clear search"
+                  onClick={() => setSearchQuery("")}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/8 text-[#1C1B18]"
+                >
+                  <X strokeWidth={2.2} className="h-3.5 w-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  id="map-open-hikes-sheet"
+                  onClick={() => {
+                    setShowPinCard(false);
+                    setShowStylePicker(false);
+                    setShowHikesSheet((v) => !v);
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-transform active:scale-95"
                   style={{
-                    background: active ? "#1C1B18" : "transparent",
-                    color: active ? "#FFFFFF" : "#57544C",
+                    background: "var(--season-primary)",
+                    color: "var(--season-ink)",
                   }}
                 >
-                  {TILE_CONFIG[styleId].label}
+                  <Route strokeWidth={2} className="h-3 w-3" />
+                  <span>{HIKE_PINS.length} Hikes</span>
                 </button>
-              );
-            })}
+              )}
+            </div>
+
+            {/* Instant Search Dropdown */}
+            {searchQuery.trim().length > 0 && (
+              <div
+                className="mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white/98 p-1.5 shadow-2xl ring-1 ring-black/10 backdrop-blur-xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {searchMatches.length === 0 ? (
+                  <p className="px-3 py-3 text-center text-xs text-[#848076]">
+                    No Abisko spots matching &ldquo;{searchQuery}&rdquo;
+                  </p>
+                ) : (
+                  <div className="divide-y divide-black/6">
+                    {searchMatches.map((pin) => {
+                      const dist = userPos
+                        ? formatDistanceAway(
+                            haversineKm(userPos.lat, userPos.lng, pin.lat, pin.lng)
+                          )
+                        : null;
+                      return (
+                        <button
+                          key={pin.id}
+                          type="button"
+                          onClick={() => handleSelectSearchResult(pin)}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-black/5"
+                        >
+                          <span
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
+                            style={{ background: pinHex(pin, false) }}
+                          >
+                            <PinGlyph
+                              iconType={resolvePinIconType(pin)}
+                              className="h-3.5 w-3.5"
+                            />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-bold text-[#1C1B18]">
+                              {shortPinTitle(pin.label)}
+                            </p>
+                            <p className="truncate text-[10.5px] text-[#57544C]">
+                              {pin.hub}
+                              {dist ? ` · ${dist}` : ` · ${pin.walkNote}`}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <button
-            type="button"
-            id="map-locate-me"
-            onClick={handleLocateMe}
-            aria-label="Show my live GPS position"
-            title="Show my position"
-            className="flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 backdrop-blur-md transition-transform active:scale-95"
-            style={{
-              background: userPos ? "#2563EB" : "rgba(255, 255, 255, 0.94)",
-              color: userPos ? "#FFFFFF" : "#1C1B18",
-              borderColor: userPos
-                ? "rgba(37, 99, 235, 0.4)"
-                : "rgba(0, 0, 0, 0.1)",
-            }}
-          >
-            {isLocating ? (
-              <Loader2 strokeWidth={2.2} className="h-4 w-4 animate-spin" />
-            ) : (
-              <LocateFixed strokeWidth={2.1} className="h-4 w-4" />
-            )}
-          </button>
-
-          <button
-            type="button"
-            id="map-fullscreen-toggle"
-            aria-label={isFullscreen ? "Close fullscreen map" : "Expand map"}
-            onClick={() => setIsFullscreen((v) => !v)}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/94 text-[#1C1B18] shadow-sm ring-1 ring-black/10 backdrop-blur-md transition-transform active:scale-95"
-          >
-            {isFullscreen ? (
-              <X strokeWidth={2.2} className="h-4 w-4" />
-            ) : (
-              <Maximize2 strokeWidth={2} className="h-3.5 w-3.5" />
-            )}
-          </button>
+          {/* Clean Horizontal Category Chips */}
+          {!searchQuery.trim() && (
+            <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              {LAYERS.map((l) => {
+                const active = activeLayer === l.id;
+                const LayerIcon = l.Icon;
+                return (
+                  <button
+                    key={l.id}
+                    type="button"
+                    onClick={() => handleSelectLayer(l.id)}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold shadow-sm backdrop-blur-md transition-all active:scale-95"
+                    style={{
+                      background: active ? "#1C1B18" : "rgba(255, 255, 255, 0.94)",
+                      color: active ? "#FFFFFF" : "#1C1B18",
+                      border: active
+                        ? "1px solid #1C1B18"
+                        : "1px solid rgba(28, 27, 24, 0.08)",
+                    }}
+                  >
+                    {LayerIcon && (
+                      <LayerIcon strokeWidth={2} className="h-3.5 w-3.5" />
+                    )}
+                    <span>{l.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Floating Live GPS Status / Distance-from-Abisko Pill */}
         {locationNotice && (
-          <div className="pointer-events-auto absolute top-[88px] left-2.5 right-2.5 z-[400] flex justify-start">
+          <div className="pointer-events-auto absolute top-[102px] left-2.5 right-14 z-[420] flex justify-start">
             <div
               role="status"
-              className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#1C1B18] shadow-md ring-1 ring-black/10 backdrop-blur-md"
+              className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/96 px-3 py-1.5 text-[11px] font-semibold text-[#1C1B18] shadow-md ring-1 ring-black/10 backdrop-blur-md"
             >
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
@@ -1002,28 +1067,134 @@ export function ExploreValleyMap({
           </div>
         )}
 
-        {/* Bottom-Left Floating Quick Area Pills + Hikes Sheet Button (hidden when card/sheet open) */}
-        {!showPinCard && !showHikesSheet && (
-          <div className="no-scrollbar pointer-events-auto absolute bottom-6 left-2.5 right-14 z-[400] flex items-center gap-1.5 overflow-x-auto">
+        {/* Right Floating Action Rail (Apple / Google Maps Ergonomic Controls) */}
+        <div className="pointer-events-auto absolute top-[102px] right-2.5 z-[420] flex flex-col items-end gap-2">
+          {/* Live GPS Locate Button */}
+          <button
+            type="button"
+            id="map-locate-me"
+            onClick={handleLocateMe}
+            aria-label="Show my live GPS position"
+            title="My location"
+            className="flex h-10 w-10 items-center justify-center rounded-full shadow-md ring-1 backdrop-blur-xl transition-transform active:scale-95"
+            style={{
+              background: userPos ? "#2563EB" : "rgba(255, 255, 255, 0.95)",
+              color: userPos ? "#FFFFFF" : "#1C1B18",
+              borderColor: userPos
+                ? "rgba(37, 99, 235, 0.35)"
+                : "rgba(0, 0, 0, 0.08)",
+            }}
+          >
+            {isLocating ? (
+              <Loader2 strokeWidth={2.2} className="h-4.5 w-4.5 animate-spin" />
+            ) : (
+              <LocateFixed strokeWidth={2.1} className="h-4.5 w-4.5" />
+            )}
+          </button>
+
+          {/* Map Style Popover Trigger */}
+          <div className="relative">
             <button
               type="button"
-              id="map-open-hikes-sheet"
-              onClick={() => setShowHikesSheet(true)}
-              className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold shadow-sm backdrop-blur-md transition-transform active:scale-95"
+              id="map-style-picker-btn"
+              onClick={() => setShowStylePicker((v) => !v)}
+              aria-label="Change map style"
+              title="Map style"
+              className="flex h-10 w-10 items-center justify-center rounded-full shadow-md ring-1 ring-black/8 backdrop-blur-xl transition-transform active:scale-95"
               style={{
-                background: "var(--season-primary)",
-                color: "var(--season-ink)",
+                background: showStylePicker
+                  ? "#1C1B18"
+                  : "rgba(255, 255, 255, 0.95)",
+                color: showStylePicker ? "#FFFFFF" : "#1C1B18",
               }}
             >
-              <Route strokeWidth={2} className="h-3 w-3" />
-              <span>{HIKE_PINS.length} Hikes</span>
+              <Layers strokeWidth={2} className="h-4.5 w-4.5" />
             </button>
+
+            {showStylePicker && (
+              <div
+                className="absolute top-0 right-12 w-48 space-y-1 rounded-2xl bg-white/98 p-2 shadow-2xl ring-1 ring-black/10 backdrop-blur-xl"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <p className="px-2 pt-0.5 pb-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[#848076]">
+                  Map Style
+                </p>
+                {(["street", "topo", "satellite"] as const).map((styleId) => {
+                  const active = baseStyle === styleId;
+                  return (
+                    <button
+                      key={styleId}
+                      type="button"
+                      onClick={() => {
+                        setBaseStyle(styleId);
+                        setShowStylePicker(false);
+                      }}
+                      className="flex w-full flex-col rounded-xl px-2.5 py-2 text-left transition-colors"
+                      style={{
+                        background: active
+                          ? "rgba(28, 27, 24, 0.08)"
+                          : "transparent",
+                      }}
+                    >
+                      <span className="text-xs font-bold text-[#1C1B18]">
+                        {TILE_CONFIG[styleId].label}
+                      </span>
+                      <span className="text-[10px] text-[#57544C]">
+                        {TILE_CONFIG[styleId].desc}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Sleek Custom + / - Zoom Pill (Replaces Legacy Leaflet Square Buttons) */}
+          <div className="flex flex-col overflow-hidden rounded-2xl bg-white/95 shadow-md ring-1 ring-black/8 backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={handleZoomIn}
+              aria-label="Zoom in"
+              className="flex h-9 w-10 items-center justify-center text-[#1C1B18] transition-colors active:bg-black/8"
+            >
+              <Plus strokeWidth={2.2} className="h-4 w-4" />
+            </button>
+            <div className="mx-2 h-px bg-black/10" />
+            <button
+              type="button"
+              onClick={handleZoomOut}
+              aria-label="Zoom out"
+              className="flex h-9 w-10 items-center justify-center text-[#1C1B18] transition-colors active:bg-black/8"
+            >
+              <Minus strokeWidth={2.2} className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* Fullscreen Toggle */}
+          <button
+            type="button"
+            id="map-fullscreen-toggle"
+            aria-label={isFullscreen ? "Close fullscreen map" : "Expand map"}
+            onClick={() => setIsFullscreen((v) => !v)}
+            className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#1C1B18] shadow-md ring-1 ring-black/8 backdrop-blur-xl transition-transform active:scale-95"
+          >
+            {isFullscreen ? (
+              <X strokeWidth={2.2} className="h-4.5 w-4.5" />
+            ) : (
+              <Maximize2 strokeWidth={2} className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+
+        {/* Bottom Floating Area Quick-Jump Bar (hidden when a sheet is open) */}
+        {!showPinCard && !showHikesSheet && (
+          <div className="no-scrollbar pointer-events-auto absolute bottom-5 inset-x-2.5 z-[400] mx-auto flex max-w-lg items-center gap-1.5 overflow-x-auto">
             {HUB_VIEWS.map((h) => (
               <button
                 key={h.id}
                 type="button"
                 onClick={() => handleHubJump(h)}
-                className="shrink-0 rounded-full bg-white/94 px-2.5 py-1.5 text-[10.5px] font-semibold text-[#1C1B18] shadow-sm ring-1 ring-black/10 backdrop-blur-md transition-transform active:scale-95"
+                className="shrink-0 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#1C1B18] shadow-md ring-1 ring-black/8 backdrop-blur-xl transition-transform active:scale-95"
               >
                 {h.label}
               </button>
@@ -1031,22 +1202,25 @@ export function ExploreValleyMap({
           </div>
         )}
 
-        {/* Floating Hikes & GPX Overlay Sheet (Replaces Below-Map Grid) */}
+        {/* Floating Hikes & GPX Overlay Sheet */}
         {showHikesSheet && (
           <div
             role="dialog"
-            aria-label="All 11 Abisko hikes and GPX tracks"
-            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[460] flex max-h-[58%] flex-col overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] shadow-2xl"
+            aria-label="All Abisko hikes and GPX tracks"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[460] mx-auto flex max-h-[60%] max-w-lg flex-col overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+            <div className="flex justify-center pt-2">
+              <span className="h-1 w-9 rounded-full bg-[var(--border-strong)]" />
+            </div>
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 pt-1.5 pb-2.5">
               <div className="flex items-center gap-2">
                 <Route
                   strokeWidth={2}
                   className="h-4 w-4 text-[var(--season-primary)]"
                 />
-                <span className="text-xs font-bold text-[var(--text-primary)]">
-                  All {HIKE_PINS.length} Hikes &amp; GPX
+                <span className="text-sm font-bold text-[var(--text-primary)]">
+                  All {HIKE_PINS.length} Trails &amp; GPX
                 </span>
               </div>
               <button
@@ -1059,7 +1233,7 @@ export function ExploreValleyMap({
               </button>
             </div>
 
-            <div className="divide-y divide-[var(--border-subtle)] overflow-y-auto px-2 py-1">
+            <div className="divide-y divide-[var(--border-subtle)] overflow-y-auto px-2.5 py-1">
               {HIKE_PINS.map((pin) => {
                 const route = pin.hikeId
                   ? getTrailRouteByHikeId(pin.hikeId)
@@ -1069,7 +1243,7 @@ export function ExploreValleyMap({
                 return (
                   <div
                     key={pin.id}
-                    className="flex items-center justify-between gap-2 py-2 px-1.5"
+                    className="flex items-center justify-between gap-2 px-1.5 py-2.5"
                   >
                     <button
                       type="button"
@@ -1079,7 +1253,7 @@ export function ExploreValleyMap({
                       className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                     >
                       <span
-                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white"
                         style={{ background: color }}
                       >
                         <PinGlyph
@@ -1088,10 +1262,10 @@ export function ExploreValleyMap({
                         />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                        <p className="truncate text-xs font-bold text-[var(--text-primary)]">
                           {shortPinTitle(pin.label)}
                         </p>
-                        <p className="mono-num truncate text-[10px] text-[var(--text-muted)]">
+                        <p className="mono-num truncate text-[10.5px] text-[var(--text-muted)]">
                           {route ? `${route.distanceKm} km` : pin.walkNote} ·{" "}
                           {pin.hub}
                         </p>
@@ -1103,7 +1277,7 @@ export function ExploreValleyMap({
                         type="button"
                         onClick={() => downloadTrailGpx(route)}
                         aria-label={`Download GPX for ${shortPinTitle(pin.label)}`}
-                        className="mono-num inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--season-primary)]"
+                        className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--season-primary)]"
                       >
                         <Download strokeWidth={1.8} className="h-3 w-3" />
                         <span>GPX</span>
@@ -1116,15 +1290,19 @@ export function ExploreValleyMap({
           </div>
         )}
 
-        {/* Floating Mini Info Window (Opens on Pin or Trail Click) */}
+        {/* Polished Bottom Info Sheet (Opens on Pin or Trail Click) */}
         {showPinCard && selectedPin && selectedDetail && (
           <div
             role="dialog"
             aria-label={selectedDetail.title}
-            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] p-3 shadow-2xl"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start gap-2.5">
+            <div className="mb-2 flex justify-center">
+              <span className="h-1 w-9 rounded-full bg-[var(--border-strong)]" />
+            </div>
+
+            <div className="flex items-start gap-3">
               {selectedDetail.image ? (
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
                   <img
@@ -1133,7 +1311,7 @@ export function ExploreValleyMap({
                     className="night-media-filter h-full w-full object-cover"
                   />
                   <span
-                    className="absolute right-1 bottom-1 inline-flex h-5 w-5 items-center justify-center rounded-lg text-white shadow-sm ring-1 ring-white/80"
+                    className="absolute right-1 bottom-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-white shadow-sm ring-1 ring-white/85"
                     style={{ background: pinHex(selectedPin, false) }}
                     aria-hidden="true"
                   >
@@ -1145,7 +1323,7 @@ export function ExploreValleyMap({
                 </div>
               ) : (
                 <span
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
                   style={{ background: pinHex(selectedPin, false) }}
                   aria-hidden="true"
                 >
@@ -1159,7 +1337,7 @@ export function ExploreValleyMap({
               <div className="min-w-0 flex-1">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <h3 className="truncate text-[14px] leading-snug font-bold text-[var(--text-primary)]">
+                    <h3 className="truncate text-[15px] leading-snug font-bold text-[var(--text-primary)]">
                       {selectedDetail.title}
                     </h3>
                     <p className="truncate text-[11px] text-[var(--text-muted)]">
@@ -1176,7 +1354,7 @@ export function ExploreValleyMap({
                   </button>
                 </div>
 
-                {/* Context-Aware Detail Pills (Duration, Level, Price, Live GPS Distance, etc.) */}
+                {/* Context-Aware Detail Pills + Live GPS Distance */}
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {distanceToSelectedPin && (
                     <span className="mono-num inline-flex items-center gap-1 rounded-full bg-blue-500/12 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
@@ -1201,7 +1379,7 @@ export function ExploreValleyMap({
             </div>
 
             {/* Short About Description */}
-            <p className="mt-2 line-clamp-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-2.5 line-clamp-3 text-[12px] leading-relaxed text-[var(--text-secondary)]">
               {selectedDetail.about}
             </p>
 
@@ -1211,19 +1389,19 @@ export function ExploreValleyMap({
               </p>
             )}
 
-            {/* Compact Actions */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2">
+            {/* Clean Action Row */}
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
               {selectedDetail.gpxRoute && (
                 <button
                   type="button"
                   onClick={() => downloadTrailGpx(selectedDetail.gpxRoute!)}
-                  className="mono-num inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                  className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
                   style={{
                     background: "var(--season-primary)",
                     color: "var(--season-ink)",
                   }}
                 >
-                  <Download strokeWidth={2} className="h-3 w-3" />
+                  <Download strokeWidth={2} className="h-3.5 w-3.5" />
                   <span>GPX ({selectedDetail.gpxRoute.distanceKm} km)</span>
                 </button>
               )}
@@ -1232,25 +1410,25 @@ export function ExploreValleyMap({
                   href={selectedDetail.actionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
                   style={{
                     background: "var(--season-primary)",
                     color: "var(--season-ink)",
                   }}
                 >
                   <span>{selectedDetail.actionLabel ?? "Website"}</span>
-                  <ExternalLink strokeWidth={1.9} className="h-3 w-3" />
+                  <ExternalLink strokeWidth={1.9} className="h-3.5 w-3.5" />
                 </a>
               )}
               <a
                 href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-primary)]"
+                className="mono-num inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3.5 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
               >
                 <Navigation
                   strokeWidth={1.85}
-                  className="h-3 w-3 text-[var(--season-primary)]"
+                  className="h-3.5 w-3.5 text-[var(--season-primary)]"
                 />
                 <span>Directions ↗</span>
               </a>

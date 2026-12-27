@@ -664,10 +664,9 @@ export function TodayTab({
         bar: "#0284C7",
       };
 
-  const daylightIsBright =
-    isPreviewingOtherSeason
-      ? activeSeason !== "winter"
-      : !astronomy.isDarkEnough;
+  const daylightIsBright = isPreviewingOtherSeason
+    ? activeSeason !== "winter"
+    : !astronomy.isDarkEnough && !astronomy.isPolarNight;
   const daylightTint = daylightIsBright
     ? {
         bg: "linear-gradient(155deg, rgba(245, 158, 11, 0.13) 0%, rgba(251, 191, 36, 0.04) 100%)",
@@ -999,7 +998,11 @@ export function TodayTab({
                 >
                   {isPreviewingOtherSeason
                     ? `${season.shortName} light`
-                    : "Daylight"}
+                    : astronomy.isPolarNight
+                      ? "Polar Night"
+                      : astronomy.isMidnightSun
+                        ? "Midnight Sun"
+                        : "Daylight"}
                 </span>
               </div>
               {activePanel === "daylight" ? (
@@ -1300,7 +1303,11 @@ export function TodayTab({
                   <p className="text-sm font-bold text-[var(--text-primary)]">
                     {isPreviewingOtherSeason
                       ? `${season.shortName} Daylight`
-                      : astronomy.daylightLeftShort}
+                      : astronomy.isPolarNight
+                        ? "Polar Night · No Sunrise Today"
+                        : astronomy.isMidnightSun
+                          ? "Midnight Sun · 24h Daylight"
+                          : astronomy.daylightLeftShort}
                   </p>
                   <p className="text-[11px] text-[var(--text-muted)]">
                     {isPreviewingOtherSeason
@@ -1321,43 +1328,43 @@ export function TodayTab({
 
             {!isPreviewingOtherSeason ? (
               <>
-                {/* Simple 3-Box Glance: Sunrise · Sunset · Dark Sky / Moon */}
+                {/* Simple 3-Box Glance: Light Left · Midday/Sunrise-Sunset · Dark Sky */}
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5 text-center">
+                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2.5 text-center">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       {astronomy.isPolarNight
-                        ? "Polar Night"
+                        ? "Light Left"
                         : astronomy.isMidnightSun
-                          ? "Sun Up"
+                          ? "Daylight"
                           : "Sunrise"}
                     </p>
                     <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
                       {astronomy.isPolarNight
-                        ? "No sun"
+                        ? (astronomy.daylightLeftValue ?? "Dark now")
                         : astronomy.isMidnightSun
                           ? "24 hours"
                           : (astronomy.sunriseStr ?? "—")}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5 text-center">
+                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2.5 text-center">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       {astronomy.isPolarNight
-                        ? "Blue Glow"
+                        ? "Midday Light"
                         : astronomy.isMidnightSun
                           ? "Sunset"
                           : "Sunset"}
                     </p>
-                    <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
+                    <p className="mono-num mt-1 text-xs font-bold leading-5 text-[var(--text-primary)]">
                       {astronomy.isPolarNight
-                        ? "Midday"
+                        ? (astronomy.blueHourWindowStr ?? "09:10–14:20")
                         : astronomy.isMidnightSun
                           ? "None"
                           : (astronomy.sunsetStr ?? "—")}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5 text-center">
+                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-2.5 py-2.5 text-center">
                     <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                       {astronomy.hasDarkNightTonight ? "Dark Sky" : "Night Sky"}
                     </p>
@@ -1376,7 +1383,7 @@ export function TodayTab({
                   {astronomy.isMidnightSun || !astronomy.hasDarkNightTonight
                     ? "The Arctic sky stays bright all night right now — great for late walks, and pack a sleep mask for bedtime."
                     : astronomy.isPolarNight
-                      ? "It gets dark early in Polar Night — enjoy the pastel midday glow and carry a headlamp for afternoon walks."
+                      ? "The sun stays below the horizon all day until mid-January. Enjoy pastel pink & blue midday light — carry a headlamp after dusk."
                       : `Moon is ${astronomy.moonIlluminationPct}% lit (${astronomy.moonPhaseName}). Pack a headlamp if your hike runs close to sunset.`}
                 </p>
               </>

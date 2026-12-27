@@ -375,9 +375,16 @@ input[type="range"].nordic-slider::-moz-range-thumb {
 }
 
 .leaflet-control-attribution {
-  font-size: 9px !important;
+  font-size: 8.5px !important;
   background: rgba(255, 255, 255, 0.72) !important;
-  color: #334155 !important;
+  backdrop-filter: blur(8px);
+  border-top-left-radius: 8px;
+  padding: 1px 6px !important;
+  color: #64748b !important;
+}
+
+.leaflet-control-attribution a {
+  color: #475569 !important;
 }
 
 [data-theme="red-night"] .leaflet-tile-pane {
