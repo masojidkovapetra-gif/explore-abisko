@@ -481,21 +481,21 @@ export function ExploreTab({
                 <button
                   type="button"
                   onClick={() => toggleExpand(hike.id)}
-                  className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
+                  className="flex w-full items-start justify-between gap-2.5 px-4 py-3 text-left"
                 >
-                  <div className="min-w-0 space-y-1">
-                    <p className="mono-num truncate text-xs text-[var(--text-secondary)]">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="mono-num text-xs leading-snug text-[var(--text-secondary)]">
                       <strong className="font-semibold text-[var(--text-primary)]">
                         {hike.distanceKm.split("·")[0].trim()}
                       </strong>{" "}
                       · {hike.duration} · {hike.difficulty}
                     </p>
-                    <p className="flex items-center gap-1.5 truncate text-[11px] font-medium text-[var(--season-primary)]">
-                      <Backpack strokeWidth={1.8} className="h-3.5 w-3.5 shrink-0" />
-                      <span className="truncate">{gearLine}</span>
+                    <p className="flex items-start gap-1.5 text-[11px] leading-snug font-medium text-[var(--season-primary)]">
+                      <Backpack strokeWidth={1.8} className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>{gearLine}</span>
                     </p>
                   </div>
-                  <span className="shrink-0 text-[var(--text-muted)]">
+                  <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
                     {isOpen ? (
                       <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
                     ) : (
@@ -727,11 +727,18 @@ export function ExploreTab({
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-                        <span className="truncate text-[var(--text-secondary)]">
-                          {ski.level}
-                        </span>
-                        <span className="shrink-0 text-[var(--text-muted)]">
+                      <div className="flex items-start justify-between gap-2.5 px-4 py-3 text-xs">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="leading-snug font-medium text-[var(--text-primary)]">
+                            {ski.level}
+                          </p>
+                          {!isOpen && (
+                            <p className="leading-relaxed text-[var(--text-secondary)]">
+                              {ski.summary}
+                            </p>
+                          )}
+                        </div>
+                        <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
                           {isOpen ? (
                             <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
                           ) : (
@@ -843,11 +850,18 @@ export function ExploreTab({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-                    <span className="mono-num truncate font-medium text-[var(--text-secondary)]">
-                      {act.priceGuide}
-                    </span>
-                    <span className="shrink-0 text-[var(--text-muted)]">
+                  <div className="flex items-start justify-between gap-2.5 px-4 py-3 text-xs">
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="mono-num leading-snug font-semibold text-[var(--text-primary)]">
+                        {act.priceGuide}
+                      </p>
+                      {!isOpen && (
+                        <p className="leading-relaxed text-[var(--text-secondary)]">
+                          {act.summary}
+                        </p>
+                      )}
+                    </div>
+                    <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
                       {isOpen ? (
                         <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
                       ) : (

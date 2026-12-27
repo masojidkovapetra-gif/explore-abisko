@@ -54,43 +54,6 @@ function isSameNav(a: NavView, b: NavView): boolean {
   return true;
 }
 
-function getNavLabel(v: NavView): string {
-  if (v.tab === "today") return "Today";
-  if (v.tab === "map") return "Map";
-  if (v.tab === "aurora") {
-    const map: Record<AuroraSubTabId, string> = {
-      now: "Aurora",
-      spots: "Aurora Spots",
-      camera: "Aurora Photo",
-      sky: "Night Sky",
-    };
-    return map[v.auroraSub];
-  }
-  if (v.tab === "explore") {
-    const map: Record<ExploreSubTabId, string> = {
-      hikes: "Trails",
-      ski: "Skiing",
-      activities: "Tours",
-      stay: "Stay",
-      eat: "Eat",
-      transport: "Travel",
-      seasons: "Practical",
-      stories: "About",
-    };
-    return map[v.exploreSub];
-  }
-  const natureMap: Record<NatureTopicId, string> = {
-    animals: "Wildlife",
-    flowers: "Flora",
-    mountains: "Geology",
-    water: "Waters",
-    aurora: "Aurora Science",
-    sami: "Sámi",
-    rules: "Park Rules",
-  };
-  return natureMap[v.natureTopic];
-}
-
 const THEME_STORAGE_KEY = "explore-abisko-theme-pref-v1";
 const LIVE_CACHE_KEY = "explore-abisko-live-cache-v1";
 
@@ -198,7 +161,6 @@ function resolveInitialNav(): NavView {
 
 export function ExploreAbiskoApp() {
   const [navView, setNavView] = useState<NavView>(() => resolveInitialNav());
-  const [navStack, setNavStack] = useState<NavView[]>([]);
   const navViewRef = useRef<NavView>(navView);
   const navStackRef = useRef<NavView[]>([]);
   const browserDepthRef = useRef<number>(0);
@@ -437,14 +399,12 @@ export function ExploreAbiskoApp() {
         navStackRef.current = nextStack;
         browserDepthRef.current = nextDepth;
         setNavView(nextView);
-        setNavStack(nextStack);
         window.scrollTo({ top: 0, behavior: "instant" });
       } else {
         navViewRef.current = INITIAL_NAV;
         navStackRef.current = [];
         browserDepthRef.current = 0;
         setNavView(INITIAL_NAV);
-        setNavStack([]);
       }
     };
 
@@ -463,7 +423,6 @@ export function ExploreAbiskoApp() {
         navStackRef.current = nextStack;
         browserDepthRef.current = nextDepth;
         setNavView(next);
-        setNavStack(nextStack);
         try {
           const payload: HistoryPayload = {
             exploreAbiskoNav: true,
@@ -483,30 +442,10 @@ export function ExploreAbiskoApp() {
     []
   );
 
-  const handleGoBack = useCallback(() => {
-    if (browserDepthRef.current > 0) {
-      window.history.back();
-      return;
-    }
-    const prevStack = navStackRef.current;
-    if (prevStack.length > 0) {
-      const target = prevStack[prevStack.length - 1];
-      const nextStack = prevStack.slice(0, -1);
-      navViewRef.current = target;
-      navStackRef.current = nextStack;
-      setNavView(target);
-      setNavStack(nextStack);
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-    if (navViewRef.current.tab !== "today") {
-      navViewRef.current = INITIAL_NAV;
-      navStackRef.current = [];
-      setNavView(INITIAL_NAV);
-      setNavStack([]);
-      window.scrollTo({ top: 0, behavior: "instant" });
-    }
-  }, []);
+  const handleGoHome = useCallback(() => {
+    setFocusExploreItemId(null);
+    navigateTo({ tab: "today" }, true);
+  }, [navigateTo]);
 
   const handleChangeTab = (tab: MainTabId) => {
     setFocusExploreItemId(null);
@@ -543,10 +482,6 @@ export function ExploreAbiskoApp() {
   };
 
   const showBackButton = activeTab !== "today";
-  const backTarget =
-    navStack.length > 0 ? navStack[navStack.length - 1] : INITIAL_NAV;
-  const backLabel = getNavLabel(backTarget);
-
   const isMapTab = activeTab === "map";
 
   return (
@@ -582,15 +517,15 @@ export function ExploreAbiskoApp() {
             <button
               type="button"
               id="in-app-back-btn"
-              onClick={handleGoBack}
+              onClick={handleGoHome}
               className="surface-card inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-transform active:scale-95"
-              aria-label={`Back to ${backLabel}`}
+              aria-label="Back to Today"
             >
               <ArrowLeft
                 strokeWidth={2}
                 className="h-3.5 w-3.5 text-[var(--season-primary)]"
               />
-              <span>Back to {backLabel}</span>
+              <span>Back to Today</span>
             </button>
           </div>
         )}

@@ -30,6 +30,7 @@ import {
   Trees,
   Umbrella,
   Utensils,
+  Video,
   Wind,
   X,
 } from "lucide-react";
@@ -705,58 +706,165 @@ export function TodayTab({
             accent: "#2E6B4E",
           };
 
+  const isDimTwilight =
+    isDaylightBeforeDark && astronomy.sunAltitudeDeg <= -6;
+
+  // Dynamic real Abisko hero photo & atmosphere matching live weather, day/twilight/night, and aurora
+  const heroScene = (() => {
+    if (isPreviewingOtherSeason) {
+      return {
+        image: season.heroImage,
+        alt: season.heroAlt,
+        badge: `${season.shortName} preview`,
+        overlay:
+          "linear-gradient(180deg, rgba(12,16,22,0.30) 0%, rgba(12,16,22,0.06) 36%, rgba(12,16,22,0.34) 64%, rgba(10,13,18,0.88) 100%)",
+      };
+    }
+
+    const sym = (weather.symbolCode ?? "").toLowerCase();
+    const isSnowing = sym.includes("snow") || sym.includes("sleet");
+    const isRainy = sym.includes("rain");
+    const isCloudy = weather.clouds.total >= 70;
+    const isClear = weather.clouds.total <= 35;
+
+    // 1. Dark sky + Active/Strong Aurora -> Real Northern Lights over Lapporten
+    if (isDarkForAurora && verdict.tone === "go") {
+      return {
+        image: "./images/aurora-lapporten.jpg",
+        alt: "Real Northern Lights glowing over Lapporten in Abisko",
+        badge: "Aurora active now",
+        overlay:
+          "linear-gradient(180deg, rgba(6,22,18,0.36) 0%, rgba(7,26,22,0.08) 38%, rgba(7,22,19,0.42) 68%, rgba(6,13,12,0.90) 100%)",
+      };
+    }
+
+    // 2. Full dark Arctic night -> Real starry night sky
+    if (astronomy.isDarkEnough && !isBrightAllNight) {
+      return {
+        image: "./images/arctic-night-sky.jpg",
+        alt: "Starry Arctic night sky over Abisko",
+        badge: isSnowing
+          ? "Snowy Arctic night"
+          : isClear
+            ? "Clear starry night"
+            : "Arctic night",
+        overlay:
+          "linear-gradient(180deg, rgba(8,12,24,0.40) 0%, rgba(10,15,28,0.12) 40%, rgba(8,12,22,0.48) 68%, rgba(6,9,16,0.92) 100%)",
+      };
+    }
+
+    // 3. Twilight / Blue Hour (Polar Night midday glow or evening/morning dusk)
+    if (astronomy.sunAltitudeDeg <= 0) {
+      return {
+        image:
+          activeSeason === "autumn"
+            ? "./images/nature-tornetrask.jpg"
+            : "./images/season-winter.jpg",
+        alt: "Arctic blue-hour twilight over Lapporten and Lake Torneträsk",
+        badge: isDimTwilight
+          ? "Evening twilight"
+          : astronomy.isPolarNight
+            ? "Polar blue light"
+            : "Arctic twilight",
+        overlay:
+          "linear-gradient(180deg, rgba(16,22,42,0.38) 0%, rgba(22,30,56,0.12) 38%, rgba(16,20,38,0.46) 66%, rgba(10,13,24,0.90) 100%)",
+      };
+    }
+
+    // 4. Daytime matched to live weather & season
+    if (activeSeason === "winter") {
+      if (isSnowing || isCloudy) {
+        return {
+          image: "./images/place-abisko-park.jpg",
+          alt: "Snow-covered birch forest and mountains in Abisko National Park",
+          badge: isSnowing ? "Snow showers" : "Winter clouds",
+          overlay:
+            "linear-gradient(180deg, rgba(14,20,30,0.32) 0%, rgba(14,20,30,0.06) 38%, rgba(12,16,24,0.36) 65%, rgba(10,13,18,0.88) 100%)",
+        };
+      }
+      return {
+        image: "./images/place-stornabben.jpg",
+        alt: "Crisp winter sky over Lake Torneträsk from Stornabben",
+        badge: "Crisp winter light",
+        overlay:
+          "linear-gradient(180deg, rgba(12,18,28,0.28) 0%, rgba(12,18,28,0.04) 38%, rgba(12,16,22,0.34) 65%, rgba(10,13,18,0.88) 100%)",
+      };
+    }
+
+    if (activeSeason === "spring") {
+      return {
+        image: isSnowing || isCloudy
+          ? "./images/place-bjorkliden.jpg"
+          : "./images/season-spring.jpg",
+        alt: "Sunlit spring snow peaks in Abisko",
+        badge: isSnowing ? "Spring snow" : isClear ? "Sunny spring snow" : "Spring mountains",
+        overlay:
+          "linear-gradient(180deg, rgba(12,18,24,0.28) 0%, rgba(12,18,24,0.04) 38%, rgba(12,16,22,0.34) 65%, rgba(10,13,18,0.86) 100%)",
+      };
+    }
+
+    if (activeSeason === "summer") {
+      return {
+        image: isRainy || isCloudy
+          ? "./images/nature-canyon.jpg"
+          : "./images/season-summer.jpg",
+        alt: "Abisko alpine valley in summer",
+        badge: astronomy.isMidnightSun
+          ? "Midnight Sun"
+          : isRainy
+            ? "Summer showers"
+            : "Arctic summer",
+        overlay:
+          "linear-gradient(180deg, rgba(12,18,16,0.28) 0%, rgba(12,18,16,0.04) 38%, rgba(10,16,14,0.34) 65%, rgba(10,13,12,0.86) 100%)",
+      };
+    }
+
+    // Autumn
+    return {
+      image: isRainy || isCloudy
+        ? "./images/nature-tornetrask.jpg"
+        : "./images/season-autumn.jpg",
+      alt: "Golden autumn tundra and mountains in Abisko",
+      badge: isRainy ? "Autumn rain" : isClear ? "Golden Ruska" : "Crisp autumn",
+      overlay:
+        "linear-gradient(180deg, rgba(20,14,10,0.30) 0%, rgba(20,14,10,0.05) 38%, rgba(18,12,10,0.36) 65%, rgba(12,10,8,0.88) 100%)",
+    };
+  })();
+
   return (
     <div className="space-y-6">
-      {/* 1. Cinematic Hero + Rich Color-Coded 2x2 Interactive Conditions Hub */}
+      {/* 1. Cinematic Live-Atmosphere Hero + Rich Color-Coded 2x2 Conditions Hub */}
       <section className="surface-card overflow-hidden">
-        <div className="relative h-[380px] w-full overflow-hidden sm:h-[420px]">
+        <div className="relative h-[410px] w-full overflow-hidden sm:h-[445px]">
           <img
-            key={season.id}
-            src={season.heroImage}
-            alt={season.heroAlt}
+            key={`${season.id}-${heroScene.image}`}
+            src={heroScene.image}
+            alt={heroScene.alt}
             className="night-media-filter animate-photo-reveal h-full w-full object-cover"
           />
           <div
             className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(12,16,22,0.34) 0%, rgba(12,16,22,0.06) 36%, rgba(12,16,22,0.34) 64%, rgba(10,13,18,0.88) 100%)",
-            }}
+            style={{ background: heroScene.overlay }}
           />
 
-          {/* Top Floating Atmospheric Bar: Date + Quick Weather & Honest Sky Pill */}
+          {/* Top Floating Atmospheric Bar: Date + Live Cam + Weather Pill */}
           <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/44 px-3 py-1.5 text-[11px] font-medium text-white ring-1 ring-white/18 backdrop-blur-md">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/46 px-3 py-1.5 text-[11px] font-medium text-white ring-1 ring-white/18 backdrop-blur-md">
               <ActiveSeasonIcon strokeWidth={1.85} className="h-3.5 w-3.5" />
               <span>{astronomy.localDateStr}</span>
             </span>
 
             <div className="flex items-center gap-1.5">
-              {!isBrightAllNight && (
-                <button
-                  type="button"
-                  onClick={() => onOpenTab("aurora")}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
-                  title="Open Aurora Forecast"
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{
-                      background: auroraDotColor,
-                      boxShadow: isDarkForAurora
-                        ? `0 0 8px ${auroraDotColor}`
-                        : "none",
-                    }}
-                  />
-                  <span>
-                    {isDarkForAurora
-                      ? "Aurora"
-                      : astronomy.darkStartsAt
-                        ? `Dark ${astronomy.darkStartsAt}`
-                        : "Too bright"}
-                  </span>
-                </button>
-              )}
+              <button
+                type="button"
+                id="today-live-cam-pill"
+                onClick={() => onOpenTab("aurora")}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
+                title="Watch Lights Over Lapland live Abisko webcam"
+              >
+                <Video strokeWidth={2} className="h-3.5 w-3.5 text-emerald-300" />
+                <span>Live Cam</span>
+              </button>
 
               <button
                 type="button"
@@ -777,12 +885,21 @@ export function TodayTab({
             </div>
           </div>
 
-          {/* Hero Editorial Greeting */}
+          {/* Hero Editorial Greeting + Live Sky Mood Badge */}
           <div className="absolute inset-x-5 bottom-5 text-white">
-            <p className="mono-num text-[10.5px] font-semibold uppercase tracking-[0.16em] text-white/75">
-              68.35° N · Abisko, Swedish Lapland
-            </p>
-            <h1 className="font-display mt-1 text-[32px] leading-[1.06] font-bold tracking-[-0.03em] text-white drop-shadow-sm">
+            <div className="mb-2 flex flex-wrap items-center gap-1.5">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 px-2.5 py-1 text-[10.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md">
+                <span
+                  className="h-1.5 w-1.5 rounded-full"
+                  style={{ background: auroraDotColor }}
+                />
+                <span>{heroScene.badge}</span>
+              </span>
+              <span className="mono-num text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/75">
+                68.35° N · Abisko
+              </span>
+            </div>
+            <h1 className="font-display text-[32px] leading-[1.06] font-bold tracking-[-0.03em] text-white drop-shadow-sm">
               {astronomy.timeGreeting}
             </h1>
             <p className="mt-1.5 text-[13px] font-medium text-white/90">
@@ -933,9 +1050,11 @@ export function TodayTab({
                   ? isSummerSeason
                     ? "24h Arctic daylight"
                     : "Too bright all night"
-                  : isDaylightBeforeDark
-                    ? "Too bright now"
-                    : verdict.statusLabel}
+                  : isDimTwilight
+                    ? "Almost dark"
+                    : isDaylightBeforeDark
+                      ? "Daylight now"
+                      : verdict.statusLabel}
               </p>
             </div>
 
@@ -949,7 +1068,7 @@ export function TodayTab({
                   {isBrightAllNight
                     ? "Returns late Aug"
                     : isDaylightBeforeDark
-                      ? `${astronomy.darkStartsAt ? `Dark ${astronomy.darkStartsAt}` : "After dark"} · ${tonightShortOutlook}`
+                      ? `${astronomy.darkStartsAt ? `Full dark ${astronomy.darkStartsAt}` : "After dark"} · ${tonightShortOutlook}`
                       : `Clouds ${weather.clouds.total}% · Live sky`}
                 </span>
               </span>

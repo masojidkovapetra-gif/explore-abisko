@@ -15,6 +15,7 @@ import { CloudLayers } from "./CloudLayers";
 import { MoonCard } from "./MoonCard";
 import { TechDrawer } from "./TechDrawer";
 import { AuroraAlertCard } from "./AuroraAlertCard";
+import { LiveWebcamCard } from "./LiveWebcamCard";
 
 interface NowTabProps {
   verdict: VerdictResult;
@@ -217,6 +218,7 @@ export function NowTab({
             </div>
           </section>
 
+          <LiveWebcamCard />
           <AuroraAlertCard />
           <CloudLayers weather={weather} />
           <MoonCard astronomy={astronomy} />
@@ -271,11 +273,14 @@ export function NowTab({
 
               <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                 {tonightVerdict.tone === "go"
-                  ? `It is too bright right now (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°), but current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT, Kp ${aurora.kp.toFixed(1)}) and projected clouds look favorable once darkness arrives.`
-                  : `It is too bright right now (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°). Based on current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT) and evening cloud forecast: ${tonightVerdict.subline}`}
+                  ? `It is not fully dark yet (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°), but current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT, Kp ${aurora.kp.toFixed(1)}) and projected clouds look favorable once full darkness arrives.`
+                  : `It is not fully dark yet (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°). Based on current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT) and evening cloud forecast: ${tonightVerdict.subline}`}
               </p>
             </section>
           )}
+
+          {/* Live Lights Over Lapland Abisko Webcam */}
+          <LiveWebcamCard />
 
           {/* Strong Aurora Lock-Screen Push Alerts */}
           <AuroraAlertCard />

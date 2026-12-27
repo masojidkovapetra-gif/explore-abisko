@@ -400,16 +400,23 @@ export function GuideTab({
                 <button
                   type="button"
                   onClick={() => toggleExpand(stay.id)}
-                  className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs"
+                  className="flex w-full items-start justify-between gap-2.5 px-4 py-3 text-left text-xs"
                 >
-                  <span className="inline-flex min-w-0 items-center gap-1.5 truncate text-[var(--text-secondary)]">
-                    <TrainFront
-                      strokeWidth={1.8}
-                      className="h-3.5 w-3.5 shrink-0 text-[var(--season-primary)]"
-                    />
-                    <span className="truncate">{stay.walkToTrain}</span>
-                  </span>
-                  <span className="shrink-0 text-[var(--text-muted)]">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <span className="inline-flex items-start gap-1.5 leading-snug font-medium text-[var(--text-primary)]">
+                      <TrainFront
+                        strokeWidth={1.8}
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--season-primary)]"
+                      />
+                      <span>{stay.walkToTrain}</span>
+                    </span>
+                    {!isOpen && (
+                      <p className="leading-relaxed text-[var(--text-secondary)]">
+                        {stay.summary}
+                      </p>
+                    )}
+                  </div>
+                  <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
                     {isOpen ? (
                       <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
                     ) : (
@@ -478,7 +485,7 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 2. EAT — Photo-First, Tap to Expand */}
+      {/* 2. EAT — Photo-First, Full Hours & Description Always Visible */}
       {subTab === "eat" && (
         <section className="space-y-3" aria-label="Dining and groceries">
           <div className="surface-card overflow-hidden text-xs">
@@ -575,12 +582,19 @@ export function GuideTab({
                 <button
                   type="button"
                   onClick={() => toggleExpand(place.id)}
-                  className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs"
+                  className="flex w-full items-start justify-between gap-2.5 px-4 py-3 text-left text-xs"
                 >
-                  <span className="mono-num truncate text-[var(--text-secondary)]">
-                    {place.hoursNote}
-                  </span>
-                  <span className="shrink-0 text-[var(--text-muted)]">
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <p className="mono-num leading-snug font-medium text-[var(--text-primary)]">
+                      {place.hoursNote}
+                    </p>
+                    {!isOpen && (
+                      <p className="leading-relaxed text-[var(--text-secondary)]">
+                        {place.summary}
+                      </p>
+                    )}
+                  </div>
+                  <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
                     {isOpen ? (
                       <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
                     ) : (

@@ -255,6 +255,16 @@ function createPinIcon(pin: MapPin, isSelected: boolean): L.DivIcon {
   });
 }
 
+function createClusterIcon(count: number): L.DivIcon {
+  const size = count >= 10 ? 38 : 34;
+  return L.divIcon({
+    className: "explore-map-divicon",
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:#1C1B18;color:#FFFFFF;font-size:12px;font-weight:700;letter-spacing:-0.02em;border:2.5px solid #FFFFFF;box-shadow:0 4px 12px rgba(15,23,42,0.34);cursor:pointer;">${count}</div>`,
+  });
+}
+
 function PinGlyph({
   iconType,
   className = "h-3.5 w-3.5",
@@ -355,6 +365,7 @@ export function ExploreValleyMap({
 }: ExploreValleyMapProps) {
   const [activeLayer, setActiveLayer] = useState<MapLayerId>(defaultLayer);
   const [baseStyle, setBaseStyle] = useState<BaseMapStyle>("street");
+  const [mapZoom, setMapZoom] = useState<number>(12);
   const [internalPinId, setInternalPinId] = useState<string>("map-kungsleden");
   const [focusNonce, setFocusNonce] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -606,6 +617,10 @@ export function ExploreValleyMap({
       setShowStylePicker(false);
     });
 
+    map.on("zoomend", () => {
+      setMapZoom(map.getZoom());
+    });
+
     const trailsGroup = L.layerGroup().addTo(map);
     const markersGroup = L.layerGroup().addTo(map);
     const userGroup = L.layerGroup().addTo(map);
@@ -682,15 +697,21 @@ export function ExploreValleyMap({
     tileLayerRef.current = nextLayer;
   }, [baseStyle]);
 
-  // Update interactive SVG teardrop pins & double-stroke OSM trail polylines
+  // Update clustered markers & easy-to-tap trail tracks
   useEffect(() => {
     const markersGroup = markersLayerRef.current;
-    if (!markersGroup) return;
+    const map = mapRef.current;
+    if (!markersGroup || !map) return;
 
     markersGroup.clearLayers();
 
-    visiblePins.forEach((pin) => {
-      const isSelected = showPinCard && selectedPin?.id === pin.id;
+    const activeSelectedId = showPinCard ? selectedPin?.id : undefined;
+    const shouldCluster = mapZoom <= 15;
+    const clusterRadiusPx =
+      mapZoom <= 11 ? 42 : mapZoom <= 12 ? 36 : mapZoom === 13 ? 30 : 24;
+
+    const addSinglePin = (pin: MapPin) => {
+      const isSelected = activeSelectedId === pin.id;
       const marker = L.marker([pin.lat, pin.lng], {
         icon: createPinIcon(pin, isSelected),
         zIndexOffset: isSelected
@@ -713,11 +734,91 @@ export function ExploreValleyMap({
       });
 
       marker.addTo(markersGroup);
-    });
+    };
+
+    if (!shouldCluster) {
+      visiblePins.forEach(addSinglePin);
+    } else {
+      const clusters: {
+        pins: MapPin[];
+        cx: number;
+        cy: number;
+      }[] = [];
+
+      visiblePins.forEach((pin) => {
+        // Always keep the selected pin unclustered and clearly visible
+        if (pin.id === activeSelectedId) {
+          addSinglePin(pin);
+          return;
+        }
+        const pt = map.project([pin.lat, pin.lng], mapZoom);
+        let targetCluster: (typeof clusters)[number] | null = null;
+        for (const c of clusters) {
+          const dx = pt.x - c.cx;
+          const dy = pt.y - c.cy;
+          if (dx * dx + dy * dy <= clusterRadiusPx * clusterRadiusPx) {
+            targetCluster = c;
+            break;
+          }
+        }
+        if (targetCluster) {
+          const n = targetCluster.pins.length;
+          targetCluster.cx = (targetCluster.cx * n + pt.x) / (n + 1);
+          targetCluster.cy = (targetCluster.cy * n + pt.y) / (n + 1);
+          targetCluster.pins.push(pin);
+        } else {
+          clusters.push({ pins: [pin], cx: pt.x, cy: pt.y });
+        }
+      });
+
+      clusters.forEach((cluster) => {
+        if (cluster.pins.length === 1) {
+          addSinglePin(cluster.pins[0]);
+          return;
+        }
+
+        const avgLat =
+          cluster.pins.reduce((sum, p) => sum + p.lat, 0) / cluster.pins.length;
+        const avgLng =
+          cluster.pins.reduce((sum, p) => sum + p.lng, 0) / cluster.pins.length;
+
+        const clusterMarker = L.marker([avgLat, avgLng], {
+          icon: createClusterIcon(cluster.pins.length),
+          zIndexOffset: 240,
+          title: `${cluster.pins.length} places — tap to zoom in`,
+        });
+
+        clusterMarker.on("click", (e) => {
+          L.DomEvent.stopPropagation(e);
+          setShowPinCard(false);
+          setShowHikesSheet(false);
+          const bounds = L.latLngBounds(
+            cluster.pins.map((p) => [p.lat, p.lng] as [number, number])
+          );
+          const nextZoom = Math.min(17, Math.max(map.getZoom() + 2, 14));
+          if (
+            bounds.getNorthEast().distanceTo(bounds.getSouthWest()) < 120
+          ) {
+            map.setView([avgLat, avgLng], Math.min(17, map.getZoom() + 2), {
+              animate: true,
+              duration: 0.45,
+            });
+          } else {
+            map.fitBounds(bounds, {
+              padding: [64, 64],
+              maxZoom: nextZoom,
+              animate: true,
+              duration: 0.5,
+            });
+          }
+        });
+
+        clusterMarker.addTo(markersGroup);
+      });
+    }
 
     const trailsGroup = trailsLayerRef.current;
-    const map = mapRef.current;
-    if (trailsGroup && map) {
+    if (trailsGroup) {
       trailsGroup.clearLayers();
       const showTrails = activeLayer === "all" || activeLayer === "trails";
       if (showTrails) {
@@ -731,8 +832,8 @@ export function ExploreValleyMap({
 
           const casing = L.polyline(route.points, {
             color: "#ffffff",
-            weight: isHighlighted ? 8.5 : 5,
-            opacity: activeHikeId ? (isHighlighted ? 0.94 : 0.62) : 0.82,
+            weight: isHighlighted ? 9 : 5.5,
+            opacity: activeHikeId ? (isHighlighted ? 0.96 : 0.45) : 0.85,
             lineCap: "round",
             lineJoin: "round",
             interactive: false,
@@ -741,16 +842,28 @@ export function ExploreValleyMap({
 
           const line = L.polyline(route.points, {
             color: route.color,
-            weight: isHighlighted ? 4.5 : 2.8,
-            opacity: activeHikeId ? (isHighlighted ? 1 : 0.6) : 0.92,
+            weight: isHighlighted ? 5 : 3.2,
+            opacity: activeHikeId ? (isHighlighted ? 1 : 0.45) : 0.92,
             dashArray: route.dashed && !isHighlighted ? "6 6" : undefined,
             lineCap: "round",
             lineJoin: "round",
+            interactive: false,
           });
-          line.bindTooltip(`${route.name} · ${route.distanceKm} km`, {
+          line.addTo(trailsGroup);
+
+          // Generous 24px invisible tap target so every track is effortless to click on mobile
+          const hitTarget = L.polyline(route.points, {
+            color: route.color,
+            weight: 24,
+            opacity: 0.001,
+            lineCap: "round",
+            lineJoin: "round",
+            interactive: true,
+          });
+          hitTarget.bindTooltip(`${route.name} · ${route.distanceKm} km`, {
             sticky: true,
           });
-          line.on("click", (e) => {
+          hitTarget.on("click", (e) => {
             L.DomEvent.stopPropagation(e);
             const pin = EXPLORE_MAP_PINS.find((p) => p.hikeId === route.hikeId);
             if (pin) {
@@ -761,10 +874,10 @@ export function ExploreValleyMap({
               onSelectPin?.(pin.id);
             }
           });
-          line.addTo(trailsGroup);
+          hitTarget.addTo(trailsGroup);
 
           if (isHighlighted) {
-            highlightedLayers.push(casing, line);
+            highlightedLayers.push(casing, line, hitTarget);
           }
         });
 
@@ -777,7 +890,7 @@ export function ExploreValleyMap({
         map.removeLayer(trailsGroup);
       }
     }
-  }, [visiblePins, selectedPin, showPinCard, activeLayer, onSelectPin]);
+  }, [visiblePins, selectedPin, showPinCard, activeLayer, mapZoom, onSelectPin]);
 
   // Frame the full trail route (for hikes) or pan smoothly (for non-hike pins)
   useEffect(() => {
