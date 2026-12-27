@@ -49,11 +49,39 @@ export function NowTab({
   const auroraLive = aurora.source === "live";
   const hasFallback = isLive && (!weatherLive || !auroraLive);
 
-  const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
-  const isDarkNow = !isLive || astronomy.isDarkEnough;
-  const isDaylightPreview = isLive && !isDarkNow && !isSummerSeason;
+  const isSummerMode = activeSeason === "summer" || astronomy.isMidnightSun;
+  const isBrightAllNight = isLive && (isSummerMode || !astronomy.hasDarkNightTonight);
+  const isDarkNow = !isLive || (astronomy.isDarkEnough && !isSummerMode);
+  const isDaylightBeforeDark =
+    isLive && !isDarkNow && !isBrightAllNight && astronomy.hasDarkNightTonight;
 
-  const displayedVerdict = isDaylightPreview ? tonightVerdict : verdict;
+  // Never override the main live VerdictCard with a fake "Go Outside Now" while it is bright!
+  const displayedVerdict = verdict;
+
+  const outlookLabel = (() => {
+    if (tonightVerdict.skyVisual === "storm") return "Strong activity possible";
+    if (tonightVerdict.tone === "go") return "Promising after dark";
+    if (tonightVerdict.tone === "wait") {
+      return tonightVerdict.skyVisual === "aurora"
+        ? "Possible in cloud gaps"
+        : "Quiet solar wind so far";
+    }
+    return "Cloudy after dark";
+  })();
+
+  const outlookAccent =
+    tonightVerdict.tone === "go"
+      ? "var(--accent-go)"
+      : tonightVerdict.tone === "wait"
+        ? "var(--accent-wait)"
+        : "var(--accent-stop)";
+
+  const outlookSoft =
+    tonightVerdict.tone === "go"
+      ? "var(--accent-go-soft)"
+      : tonightVerdict.tone === "wait"
+        ? "var(--accent-wait-soft)"
+        : "var(--accent-stop-soft)";
 
   const syncedLabel = (() => {
     if (!lastSyncedAt) return "Syncing live feeds…";
@@ -66,11 +94,13 @@ export function NowTab({
     if (!isLive) {
       return `Night Preview · ${DEMO_SCENARIO_LIST.find((s) => s.id === dataMode)?.name ?? "Demo"}`;
     }
-    if (isSummerSeason) {
-      return "Midnight Sun · Too bright for aurora";
+    if (isBrightAllNight) {
+      return isSummerMode
+        ? "Midnight Sun · Too bright for aurora"
+        : `Bright polar nights (min ${astronomy.minSunAltitudeDeg}°) · No darkness tonight`;
     }
-    if (isDaylightPreview) {
-      return `Too bright now · Tonight's outlook · ${syncedLabel}`;
+    if (isDaylightBeforeDark) {
+      return `Too bright now · Dark ${astronomy.darkStartsAt ? `from ${astronomy.darkStartsAt} CET` : "later"} · ${syncedLabel}`;
     }
     if (weatherLive && auroraLive) {
       return `Live · MET & NOAA · ${syncedLabel}`;
@@ -94,9 +124,9 @@ export function NowTab({
             style={{
               background: !isLive
                 ? "var(--accent-sky)"
-                : isSummerSeason
+                : isBrightAllNight
                   ? "var(--text-muted)"
-                  : isDaylightPreview
+                  : isDaylightBeforeDark
                     ? "var(--accent-wait)"
                     : hasFallback
                       ? "var(--accent-wait)"
@@ -133,97 +163,125 @@ export function NowTab({
         )}
       </div>
 
-      {/* Summer Midnight Sun: honestly explain no dark sky tonight */}
-      {isLive && isSummerSeason ? (
-        <section
-          id="aurora-daylight-notice"
-          className="surface-card space-y-5 p-6 text-center"
-        >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]">
-            <Sun strokeWidth={1.6} className="h-6 w-6" />
-          </div>
-
-          <div className="space-y-1.5">
-            <p className="mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-              Midnight Sun · 68.35° N
-            </p>
-            <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
-              Aurora Returns in Autumn
-            </h1>
-            <p className="mx-auto max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
-              Abisko has continuous daylight from late May to mid-August, so the
-              sky stays too bright for Northern Lights. Dark aurora nights
-              return in late August and September.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onOpenSpots}
-              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
-            >
-              Browse 8 Viewpoints
-            </button>
-            <button
-              type="button"
-              id="preview-night-forecast-btn"
-              onClick={() => onSelectDataMode("blue-hole")}
-              className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
-              style={{
-                background: "var(--accent-go-soft)",
-                color: "var(--accent-go)",
-              }}
-            >
-              <Sparkles strokeWidth={1.75} className="h-3.5 w-3.5" />
-              <span>Preview Night Forecast</span>
-            </button>
-          </div>
-        </section>
-      ) : (
+      {/* Midnight Sun OR Bright Spring/Summer Polar Nights (sun never drops below -10°) */}
+      {isBrightAllNight ? (
         <>
-          {/* Daylight Upcoming-Night Forecast Banner */}
-          {isDaylightPreview && (
-            <section
-              id="aurora-daylight-preview-banner"
-              className="surface-card flex items-start gap-3 p-4"
-            >
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+          <section
+            id="aurora-daylight-notice"
+            className="surface-card space-y-5 p-6 text-center"
+          >
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--accent-wait-soft)] text-[var(--accent-wait)]">
+              <Sun strokeWidth={1.7} className="h-6 w-6" />
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="mono-num text-[11px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+                {isSummerMode
+                  ? "Midnight Sun · 68.35° N"
+                  : `Bright Polar Nights · Min Sun ${astronomy.minSunAltitudeDeg}°`}
+              </p>
+              <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                {isSummerMode
+                  ? "Too Bright — Aurora Returns in Late August"
+                  : "Too Bright All Night for Aurora"}
+              </h1>
+              <p className="mx-auto max-w-xs text-xs leading-relaxed text-[var(--text-secondary)]">
+                {isSummerMode
+                  ? "Abisko has continuous daylight from late May to mid-August, so the sky stays too bright for Northern Lights. Dark aurora nights return in late August."
+                  : `At 68.35° N the sun only dips to ${astronomy.minSunAltitudeDeg}° tonight — never reaching the −10° darkness needed to see Northern Lights. Dark aurora skies return in late August.`}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+              <button
+                type="button"
+                onClick={onOpenSpots}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
+              >
+                Browse 8 Viewpoints
+              </button>
+              <button
+                type="button"
+                id="preview-night-forecast-btn"
+                onClick={() => onSelectDataMode("blue-hole")}
+                className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-90"
                 style={{
-                  background: "var(--accent-wait-soft)",
-                  color: "var(--accent-wait)",
+                  background: "var(--accent-go-soft)",
+                  color: "var(--accent-go)",
                 }}
               >
-                <Clock strokeWidth={1.75} className="h-4 w-4" />
-              </div>
-              <div className="min-w-0 text-xs leading-relaxed">
-                <p className="font-semibold text-[var(--text-primary)]">
-                  Too bright right now — dark{" "}
-                  {astronomy.shortWaitForDark ?? "tonight"}
-                  {astronomy.darkStartsAt
-                    ? ` (from ${astronomy.darkStartsAt} CET)`
-                    : ""}
-                </p>
-                <p className="mt-0.5 text-[var(--text-secondary)]">
-                  The sun is currently at {astronomy.sunAltitudeDeg}° (
-                  {astronomy.skyState}). Here&apos;s how tonight&apos;s forecast
-                  looks once darkness arrives:
-                </p>
-              </div>
-            </section>
-          )}
+                <Sparkles strokeWidth={1.75} className="h-3.5 w-3.5" />
+                <span>Preview Winter Night</span>
+              </button>
+            </div>
+          </section>
 
+          <CloudLayers weather={weather} />
+          <MoonCard astronomy={astronomy} />
+          <TechDrawer aurora={aurora} />
+        </>
+      ) : (
+        <>
+          {/* Honest Main Verdict Card (Shows "Too Bright Now" during daylight; live verdict at night) */}
           <VerdictCard
             verdict={displayedVerdict}
             weather={weather}
             onOpenSpots={onOpenSpots}
           />
 
-          <CompassDial
-            compass={displayedVerdict.compass}
-            tone={displayedVerdict.tone}
-          />
+          {/* Dedicated After-Dark Outlook Card (ONLY shown during daylight when darkness WILL arrive tonight) */}
+          {isDaylightBeforeDark && (
+            <section
+              id="aurora-daylight-preview-banner"
+              aria-label="Tonight after dark outlook"
+              className="surface-card space-y-3 p-4"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex items-start gap-3">
+                  <div
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                    style={{
+                      background: outlookSoft,
+                      color: outlookAccent,
+                    }}
+                  >
+                    <Clock strokeWidth={1.85} className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
+                      After Dark Outlook ·{" "}
+                      {astronomy.darkStartsAt
+                        ? `From ${astronomy.darkStartsAt} CET`
+                        : "Tonight"}
+                    </p>
+                    <p
+                      className="mt-0.5 text-sm font-bold"
+                      style={{ color: outlookAccent }}
+                    >
+                      {outlookLabel}
+                    </p>
+                  </div>
+                </div>
+                <span className="mono-num shrink-0 rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--text-secondary)]">
+                  {astronomy.shortWaitForDark ?? "Tonight"}
+                </span>
+              </div>
+
+              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                {tonightVerdict.tone === "go"
+                  ? `It is too bright right now (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°), but current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT, Kp ${aurora.kp.toFixed(1)}) and projected clouds look favorable once darkness arrives.`
+                  : `It is too bright right now (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°). Based on current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT) and evening cloud forecast: ${tonightVerdict.subline}`}
+              </p>
+            </section>
+          )}
+
+          {/* Only show live compass when sky is dark (or in night preview demo) */}
+          {isDarkNow && (
+            <CompassDial
+              compass={displayedVerdict.compass}
+              tone={displayedVerdict.tone}
+            />
+          )}
 
           <CloudLayers weather={weather} />
 

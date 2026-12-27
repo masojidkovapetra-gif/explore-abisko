@@ -85,6 +85,8 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
 
   const isPolarNight = solarNoonPos.altitude < -0.5;
   const isMidnightSun = nadirPos.altitude > -0.5;
+  const minSunAltitudeDeg = Number(nadirPos.altitude.toFixed(1));
+  const isBrightPolarTwilight = !isMidnightSun && minSunAltitudeDeg > -10;
 
   const moonIllum = SunCalc.getMoonIllumination(now);
   const moonPos = SunCalc.getMoonPosition(now, lat, lon);
@@ -120,8 +122,28 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     twilightSchedule.push({
       label: "Midnight Sun",
       time: "All Night",
-      detail: "Sky stays too bright for aurora until late August",
+      detail: "Sky stays bright 24h — aurora returns in late August",
     });
+  } else if (isBrightPolarTwilight) {
+    if (isValidDate(times.sunset)) {
+      twilightSchedule.push({
+        label: "Sunset",
+        time: formatAbiskoTime(times.sunset),
+        detail: "Sun dips briefly below the horizon",
+      });
+    }
+    twilightSchedule.push({
+      label: "Bright Polar Nights",
+      time: `Min ${minSunAltitudeDeg}°`,
+      detail: "Sun stays above −10° all night — too bright for aurora",
+    });
+    if (isValidDate(times.sunrise)) {
+      twilightSchedule.push({
+        label: "Sunrise",
+        time: formatAbiskoTime(times.sunrise),
+        detail: "Early Arctic morning light returns",
+      });
+    }
   } else {
     if (isValidDate(times.sunset)) {
       twilightSchedule.push({
@@ -272,6 +294,8 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
         ? `Dark evening — sunrise at ${formatAbiskoTime(times.sunrise)}`
         : "Evening dusk settling over the valley";
     }
+  } else if (isBrightPolarTwilight) {
+    daylightSummary = `Bright polar twilight — sky stays too light for aurora (min ${minSunAltitudeDeg}°)`;
   } else if (isValidDate(times.sunrise) && isValidDate(times.sunset)) {
     const dayHrs = Math.max(
       1,
@@ -282,6 +306,8 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     daylightSummary = `${skyState} at 68.35° N`;
   }
 
+  const hasDarkNightTonight = isDarkEnough || darkStartsAt !== null;
+
   return {
     localTimeStr: formatAbiskoTime(now),
     localDateStr: formatAbiskoDate(now),
@@ -290,6 +316,8 @@ export function computeAbiskoAstronomy(now: Date = new Date()): AstronomyData {
     isDarkEnough,
     isPolarNight,
     isMidnightSun,
+    hasDarkNightTonight,
+    minSunAltitudeDeg,
     moonFraction: moonIllum.fraction,
     moonIlluminationPct,
     moonPhaseName: getMoonPhaseName(moonIllum.phase),

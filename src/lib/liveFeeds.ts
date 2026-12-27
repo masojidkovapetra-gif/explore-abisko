@@ -218,9 +218,20 @@ function classifyActivity(
 
 function unwrapFirstObject(payload: unknown): Record<string, unknown> | null {
   if (Array.isArray(payload) && payload.length > 0) {
-    const item = payload[payload.length - 1];
-    return typeof item === "object" && item !== null
-      ? (item as Record<string, unknown>)
+    const first = payload[0];
+    const last = payload[payload.length - 1];
+    // Handle NOAA 2D table format: [["time_tag", "Kp", ...], ["2026-...", "3.33", ...]]
+    if (Array.isArray(first) && Array.isArray(last) && payload.length >= 2) {
+      const obj: Record<string, unknown> = {};
+      first.forEach((header, idx) => {
+        if (typeof header === "string") {
+          obj[header] = last[idx];
+        }
+      });
+      return obj;
+    }
+    return typeof last === "object" && last !== null && !Array.isArray(last)
+      ? (last as Record<string, unknown>)
       : null;
   }
   if (typeof payload === "object" && payload !== null) {

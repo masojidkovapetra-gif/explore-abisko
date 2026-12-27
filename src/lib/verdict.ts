@@ -103,11 +103,15 @@ export function evaluateVerdict(
     };
   }
 
-  // Gate 1: Daylight / Bright Twilight / Midnight Sun
+  // Gate 1: Daylight / Bright Twilight / White Nights / Midnight Sun
   if (!isDark) {
     const seasonalNote = astronomy.isMidnightSun
-      ? "At 68.35° N the sky stays bright all night in late spring and summer (aurora season is September–March)."
-      : "The sun is still too high to see Northern Lights. Wait until the sky reaches deep darkness (sun below −10°).";
+      ? "At 68.35° N the Midnight Sun keeps the sky bright all night (aurora season is late August–mid April)."
+      : !astronomy.hasDarkNightTonight
+        ? `Bright Arctic spring/summer nights: tonight the sun only dips to ${astronomy.minSunAltitudeDeg}° (aurora needs below −10°). Dark aurora skies return in late August.`
+        : astronomy.darkStartsAt
+          ? `The sky is still too bright right now. Darkness for aurora starts ${astronomy.shortWaitForDark ?? "tonight"} around ${astronomy.darkStartsAt} CET.`
+          : "The sun is still too high to see Northern Lights. Wait until the sky reaches deep darkness (sun below −10°).";
 
     return {
       tone: "poor",
@@ -116,10 +120,13 @@ export function evaluateVerdict(
       headline: "No aurora visible — sky is too bright",
       subline: seasonalNote,
       checks,
-      where:
-        "Stay warm indoors or scout an easy viewpoint in the Spots tab for after dark.",
-      how: "Check the Sky → Tonight tab to see when darkness begins, and set up your phone in the Photo tab.",
-      why: `Current sky is ${astronomy.skyState} (sun at ${astronomy.sunAltitudeDeg}°). Even active aurora cannot be seen in bright sky.`,
+      where: astronomy.hasDarkNightTonight
+        ? "Enjoy daytime hikes or scout an easy viewpoint in the Spots tab before darkness arrives."
+        : "Enjoy bright Arctic evenings! You can still browse the 8 best viewpoints in Spots for autumn/winter.",
+      how: astronomy.hasDarkNightTonight && astronomy.darkStartsAt
+        ? `Check back around ${astronomy.darkStartsAt} CET once the sky darkens below −10°, and check Tonight's Outlook below.`
+        : "Use the Preview switcher below to explore how the live night forecast works during aurora season.",
+      why: `Current sky is ${astronomy.skyState} (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°). Even strong solar wind cannot show aurora against a bright sky.`,
       compass: {
         headingDeg: 0,
         primaryLabel: "North",

@@ -109,6 +109,8 @@ export interface AstronomyData {
   isDarkEnough: boolean;
   isPolarNight: boolean;
   isMidnightSun: boolean;
+  hasDarkNightTonight: boolean;
+  minSunAltitudeDeg: number;
   moonFraction: number;
   moonIlluminationPct: number;
   moonPhaseName: string;

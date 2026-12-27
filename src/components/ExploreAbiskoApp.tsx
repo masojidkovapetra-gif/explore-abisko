@@ -352,9 +352,15 @@ export function ExploreAbiskoApp() {
     [activeWeather, activeAurora, astronomy, ignoreDaylight]
   );
 
-  // Projected upcoming dark-sky verdict for daylight hours ("in 2-3 hours it looks like this")
+  // Projected upcoming dark-sky verdict ONLY when darkness will actually arrive tonight
   const tonightVerdict = useMemo(() => {
-    if (astronomy.isDarkEnough || ignoreDaylight) return verdict;
+    if (
+      astronomy.isDarkEnough ||
+      ignoreDaylight ||
+      !astronomy.hasDarkNightTonight
+    ) {
+      return verdict;
+    }
 
     let projectedWeather = activeWeather;
     if (
@@ -384,6 +390,7 @@ export function ExploreAbiskoApp() {
 
   const isDarkForAurora =
     astronomy.isDarkEnough &&
+    astronomy.hasDarkNightTonight &&
     activeSeason !== "summer" &&
     !astronomy.isMidnightSun;
 
