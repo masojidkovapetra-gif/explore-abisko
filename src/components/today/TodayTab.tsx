@@ -706,12 +706,6 @@ export function TodayTab({
             accent: "#2E6B4E",
           };
 
-  // Visual sun progress bar (0% at -18° deep dark, 36% at 0° horizon, 100% at +32°)
-  const sunBarPct = Math.max(
-    6,
-    Math.min(100, Math.round(((astronomy.sunAltitudeDeg + 18) / 50) * 100))
-  );
-
   return (
     <div className="space-y-6">
       {/* 1. Cinematic Hero + Rich Color-Coded 2x2 Interactive Conditions Hub */}
@@ -1022,30 +1016,23 @@ export function TodayTab({
               )}
             </div>
 
-            <p className="mt-2.5 line-clamp-2 text-[12.5px] leading-snug font-bold text-[var(--text-primary)]">
+            <p className="mt-3 truncate text-[18px] leading-tight font-bold tracking-tight text-[var(--text-primary)]">
               {isPreviewingOtherSeason
-                ? season.daylight
-                : astronomy.daylightSummary}
+                ? activeSeason === "summer"
+                  ? "24h light"
+                  : activeSeason === "winter"
+                    ? "Short & blue"
+                    : activeSeason === "spring"
+                      ? "Long sunny days"
+                      : "Crisp & starry"
+                : astronomy.daylightLeftShort}
             </p>
 
-            <div className="mt-2 space-y-1.5">
-              {!isPreviewingOtherSeason && (
-                <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
-                  <div
-                    className="h-full rounded-full transition-all duration-500"
-                    style={{
-                      width: `${sunBarPct}%`,
-                      background: daylightTint.bar,
-                    }}
-                  />
-                </div>
-              )}
-              <p className="mono-num truncate text-[10px] font-medium text-[var(--text-secondary)]">
-                {isPreviewingOtherSeason
-                  ? season.months
-                  : `${astronomy.skyState} · Sun ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°`}
-              </p>
-            </div>
+            <p className="mono-num mt-2 truncate text-[11px] font-medium text-[var(--text-secondary)]">
+              {isPreviewingOtherSeason
+                ? season.months
+                : astronomy.daylightSubShort}
+            </p>
           </button>
 
           {/* 4. What to Wear Tile — Condition-Tinted Palette + Gear Chips */}
@@ -1286,7 +1273,7 @@ export function TodayTab({
           </div>
         )}
 
-        {/* Drawer 2: Daylight, Twilight & Moon Schedule */}
+        {/* Drawer 2: Simple Daylight, Sunrise & Sunset Guide */}
         {activePanel === "daylight" && (
           <div
             id="today-daylight-panel"
@@ -1297,8 +1284,8 @@ export function TodayTab({
                 <div
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
                   style={{
-                    background: "var(--season-primary-soft)",
-                    color: "var(--season-primary)",
+                    background: daylightTint.badgeBg,
+                    color: daylightTint.accent,
                   }}
                 >
                   <DaylightConditionIcon
@@ -1313,12 +1300,12 @@ export function TodayTab({
                   <p className="text-sm font-bold text-[var(--text-primary)]">
                     {isPreviewingOtherSeason
                       ? `${season.shortName} Daylight`
-                      : astronomy.skyState}
+                      : astronomy.daylightLeftShort}
                   </p>
-                  <p className="mono-num text-[11px] text-[var(--text-muted)]">
+                  <p className="text-[11px] text-[var(--text-muted)]">
                     {isPreviewingOtherSeason
                       ? season.daylight
-                      : `Sun ${astronomy.sunAltitudeDeg.toFixed(1)}° · Moon ${astronomy.moonPhaseName} (${astronomy.moonIlluminationPct}%)`}
+                      : astronomy.daylightSummary}
                   </p>
                 </div>
               </div>
@@ -1332,36 +1319,70 @@ export function TodayTab({
               </button>
             </div>
 
-            {!isPreviewingOtherSeason && astronomy.twilightSchedule.length > 0 ? (
-              <div className="divide-y divide-[var(--border-subtle)] rounded-2xl bg-[var(--bg-surface-solid)] px-3">
-                {astronomy.twilightSchedule.map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex items-center justify-between gap-2 py-2 text-xs"
-                  >
-                    <div className="min-w-0">
-                      <p className="font-semibold text-[var(--text-primary)]">
-                        {row.label}
-                      </p>
-                      <p className="truncate text-[10.5px] text-[var(--text-muted)]">
-                        {row.detail}
-                      </p>
-                    </div>
-                    <span className="mono-num shrink-0 font-bold text-[var(--season-primary)]">
-                      {row.time}
-                    </span>
+            {!isPreviewingOtherSeason ? (
+              <>
+                {/* Simple 3-Box Glance: Sunrise · Sunset · Dark Sky / Moon */}
+                <div className="grid grid-cols-3 gap-2">
+                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5 text-center">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {astronomy.isPolarNight
+                        ? "Polar Night"
+                        : astronomy.isMidnightSun
+                          ? "Sun Up"
+                          : "Sunrise"}
+                    </p>
+                    <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
+                      {astronomy.isPolarNight
+                        ? "No sun"
+                        : astronomy.isMidnightSun
+                          ? "24 hours"
+                          : (astronomy.sunriseStr ?? "—")}
+                    </p>
                   </div>
-                ))}
-              </div>
+
+                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5 text-center">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {astronomy.isPolarNight
+                        ? "Blue Glow"
+                        : astronomy.isMidnightSun
+                          ? "Sunset"
+                          : "Sunset"}
+                    </p>
+                    <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
+                      {astronomy.isPolarNight
+                        ? "Midday"
+                        : astronomy.isMidnightSun
+                          ? "None"
+                          : (astronomy.sunsetStr ?? "—")}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-[var(--bg-surface-solid)] px-3 py-2.5 text-center">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {astronomy.hasDarkNightTonight ? "Dark Sky" : "Night Sky"}
+                    </p>
+                    <p className="mono-num mt-1 text-sm font-bold text-[var(--text-primary)]">
+                      {astronomy.isDarkEnough
+                        ? "Dark now"
+                        : astronomy.darkStartsAt
+                          ? astronomy.darkStartsAt
+                          : "Bright"}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Friendly Visitor Tip */}
+                <p className="rounded-2xl bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {astronomy.isMidnightSun || !astronomy.hasDarkNightTonight
+                    ? "The Arctic sky stays bright all night right now — great for late walks, and pack a sleep mask for bedtime."
+                    : astronomy.isPolarNight
+                      ? "It gets dark early in Polar Night — enjoy the pastel midday glow and carry a headlamp for afternoon walks."
+                      : `Moon is ${astronomy.moonIlluminationPct}% lit (${astronomy.moonPhaseName}). Pack a headlamp if your hike runs close to sunset.`}
+                </p>
+              </>
             ) : (
               <p className="rounded-2xl bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {season.daylight} — {season.tagline}
-              </p>
-            )}
-
-            {!isPreviewingOtherSeason && (
-              <p className="text-[11px] text-[var(--text-secondary)]">
-                {astronomy.moonPhotoNote}
               </p>
             )}
           </div>
