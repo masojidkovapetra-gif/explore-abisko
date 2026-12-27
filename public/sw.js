@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v22";
-const API_CACHE = "explore-abisko-api-v22";
+const STATIC_CACHE = "explore-abisko-pwa-v23";
+const API_CACHE = "explore-abisko-api-v23";
 
 const PRECACHE_URLS = [
   "./",
@@ -135,5 +135,61 @@ self.addEventListener("fetch", (event) => {
               res || (request.mode === "navigate" ? caches.match("./") : undefined)
           )
       )
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let data = {
+    title: "Strong Aurora Over Abisko!",
+    body: "Clear dark sky and strong aurora activity right now. Step outside and look up!",
+    tag: "explore-abisko-strong-aurora",
+    url: "./?tab=aurora",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === "object") {
+        data = { ...data, ...parsed };
+      }
+    } catch {
+      const text = event.data.text();
+      if (text) data.body = text;
+    }
+  }
+
+  const options = {
+    body: data.body,
+    icon: "./icons/icon-192.png",
+    badge: "./icons/icon-192.png",
+    tag: data.tag || "explore-abisko-strong-aurora",
+    renotify: true,
+    vibrate: [200, 100, 200],
+    data: { url: data.url || "./?tab=aurora" },
+  };
+
+  event.waitUntil(self.registration.showNotification(data.title, options));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetRelUrl =
+    (event.notification.data && event.notification.data.url) || "./?tab=aurora";
+  const targetUrl = new URL(targetRelUrl, self.registration.scope).href;
+
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        for (const client of clientList) {
+          if (client.url.startsWith(self.registration.scope) && "focus" in client) {
+            if ("navigate" in client) {
+              return client.navigate(targetUrl).then(() => client.focus());
+            }
+            return client.focus();
+          }
+        }
+        return self.clients.openWindow(targetUrl);
+      })
   );
 });

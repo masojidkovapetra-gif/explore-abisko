@@ -1,0 +1,14 @@
+{
+  "name": "explore-abisko-aurora-push",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@google-cloud/firestore": "^7.11.0",
+    "suncalc": "^2.1.4",
+    "web-push": "^3.6.7"
+  }
+}

@@ -14,6 +14,7 @@ import { CompassDial } from "./CompassDial";
 import { CloudLayers } from "./CloudLayers";
 import { MoonCard } from "./MoonCard";
 import { TechDrawer } from "./TechDrawer";
+import { AuroraAlertCard } from "./AuroraAlertCard";
 
 interface NowTabProps {
   verdict: VerdictResult;
@@ -216,6 +217,7 @@ export function NowTab({
             </div>
           </section>
 
+          <AuroraAlertCard />
           <CloudLayers weather={weather} />
           <MoonCard astronomy={astronomy} />
           <TechDrawer aurora={aurora} />
@@ -274,6 +276,9 @@ export function NowTab({
               </p>
             </section>
           )}
+
+          {/* Strong Aurora Lock-Screen Push Alerts */}
+          <AuroraAlertCard />
 
           {/* Only show live compass when sky is dark (or in night preview demo) */}
           {isDarkNow && (

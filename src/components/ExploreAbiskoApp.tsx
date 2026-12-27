@@ -176,10 +176,30 @@ function loadThemePref(): ThemePreference {
   return "auto";
 }
 
+function resolveInitialNav(): NavView {
+  if (typeof window !== "undefined") {
+    try {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (
+        tabParam === "today" ||
+        tabParam === "aurora" ||
+        tabParam === "explore" ||
+        tabParam === "map" ||
+        tabParam === "nature"
+      ) {
+        return { ...INITIAL_NAV, tab: tabParam };
+      }
+    } catch {
+      // Ignore URL parse errors
+    }
+  }
+  return INITIAL_NAV;
+}
+
 export function ExploreAbiskoApp() {
-  const [navView, setNavView] = useState<NavView>(INITIAL_NAV);
+  const [navView, setNavView] = useState<NavView>(() => resolveInitialNav());
   const [navStack, setNavStack] = useState<NavView[]>([]);
-  const navViewRef = useRef<NavView>(INITIAL_NAV);
+  const navViewRef = useRef<NavView>(navView);
   const navStackRef = useRef<NavView[]>([]);
   const browserDepthRef = useRef<number>(0);
 

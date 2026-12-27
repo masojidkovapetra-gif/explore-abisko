@@ -1,0 +1,555 @@
+import http from "node:http";
+import crypto from "node:crypto";
+import { Firestore, Timestamp } from "@google-cloud/firestore";
+import webpush from "web-push";
+import * as SunCalc from "suncalc";
+
+const PORT = Number(process.env.PORT || 8080);
+const DATABASE_ID = process.env.FIRESTORE_DATABASE_ID || "explore-abisko-db";
+const VAPID_SUBJECT =
+  process.env.VAPID_SUBJECT || "mailto:masojidkovapetra@gmail.com";
+
+const ABISKO_LAT = 68.355;
+const ABISKO_LON = 18.784;
+const ALERT_COOLDOWN_MS = 2.5 * 60 * 60 * 1000; // 2.5 hours anti-spam cooldown
+const CHECK_MIN_INTERVAL_MS = 4 * 60 * 1000; // Rate-limit live upstream polls to once per 4 min
+const MAX_BODY_BYTES = 16 * 1024;
+
+const ALLOWED_ORIGINS = new Set([
+  "https://masojidkovapetra-gif.github.io",
+  "http://localhost:5173",
+  "http://localhost:4173",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:4173",
+]);
+
+const db = new Firestore({ databaseId: DATABASE_ID });
+
+let cachedVapid = null;
+
+async function getOrCreateVapidKeys() {
+  if (cachedVapid) return cachedVapid;
+
+  const ref = db.collection("_config").doc("vapid");
+  const snap = await ref.get();
+  if (snap.exists) {
+    const data = snap.data();
+    if (data?.publicKey && data?.privateKey) {
+      cachedVapid = {
+        publicKey: data.publicKey,
+        privateKey: data.privateKey,
+        subject: data.subject || VAPID_SUBJECT,
+      };
+      webpush.setVapidDetails(
+        cachedVapid.subject,
+        cachedVapid.publicKey,
+        cachedVapid.privateKey
+      );
+      return cachedVapid;
+    }
+  }
+
+  const generated = webpush.generateVAPIDKeys();
+  const record = {
+    publicKey: generated.publicKey,
+    privateKey: generated.privateKey,
+    subject: VAPID_SUBJECT,
+    createdAt: Timestamp.now(),
+  };
+
+  try {
+    await ref.create(record);
+    cachedVapid = {
+      publicKey: record.publicKey,
+      privateKey: record.privateKey,
+      subject: record.subject,
+    };
+  } catch {
+    // Another cold start may have created the doc simultaneously; re-read it.
+    const existing = await ref.get();
+    const data = existing.data();
+    cachedVapid = {
+      publicKey: data.publicKey,
+      privateKey: data.privateKey,
+      subject: data.subject || VAPID_SUBJECT,
+    };
+  }
+
+  webpush.setVapidDetails(
+    cachedVapid.subject,
+    cachedVapid.publicKey,
+    cachedVapid.privateKey
+  );
+  return cachedVapid;
+}
+
+function setCorsHeaders(req, res) {
+  const origin = req.headers.origin;
+  if (origin && (ALLOWED_ORIGINS.has(origin) || origin.endsWith(".run.app") || origin.endsWith(".cloud.run"))) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+}
+
+function sendJson(req, res, statusCode, payload) {
+  setCorsHeaders(req, res);
+  res.writeHead(statusCode, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  res.end(JSON.stringify(payload));
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let bytes = 0;
+    const chunks = [];
+    req.on("data", (chunk) => {
+      bytes += chunk.length;
+      if (bytes > MAX_BODY_BYTES) {
+        reject(new Error("BODY_TOO_LARGE"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try {
+        const raw = Buffer.concat(chunks).toString("utf8").trim();
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        reject(new Error("INVALID_JSON"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function hashEndpoint(endpoint) {
+  return crypto.createHash("sha256").update(endpoint).digest("hex").slice(0, 40);
+}
+
+function validateSubscription(sub) {
+  if (!sub || typeof sub !== "object") return null;
+  const endpoint = typeof sub.endpoint === "string" ? sub.endpoint.trim() : "";
+  const p256dh =
+    sub.keys && typeof sub.keys.p256dh === "string" ? sub.keys.p256dh.trim() : "";
+  const auth =
+    sub.keys && typeof sub.keys.auth === "string" ? sub.keys.auth.trim() : "";
+
+  if (
+    !endpoint.startsWith("https://") ||
+    endpoint.length > 2048 ||
+    p256dh.length < 20 ||
+    p256dh.length > 256 ||
+    auth.length < 10 ||
+    auth.length > 128
+  ) {
+    return null;
+  }
+
+  return {
+    endpoint,
+    keys: { p256dh, auth },
+  };
+}
+
+async function fetchJsonWithTimeout(url, headers = {}, timeoutMs = 9000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { headers, signal: controller.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function parseNoaaRows(raw) {
+  if (!Array.isArray(raw) || raw.length === 0) return [];
+  if (Array.isArray(raw[0])) {
+    const headers = raw[0].map((h) => String(h).trim().toLowerCase());
+    return raw.slice(1).map((row) => {
+      const obj = {};
+      if (Array.isArray(row)) {
+        headers.forEach((h, i) => {
+          obj[h] = row[i];
+        });
+      }
+      return obj;
+    });
+  }
+  return raw;
+}
+
+function numOrNull(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+async function fetchAbiskoConditions() {
+  const now = new Date();
+  // suncalc v2 returns altitude directly in degrees (-90 to +90)
+  const sunPos = SunCalc.getPosition(now, ABISKO_LAT, ABISKO_LON);
+  const sunAltitudeDeg = Number(sunPos.altitude.toFixed(1));
+  const isDark = sunAltitudeDeg <= -10;
+
+  let low = 100;
+  let mid = 100;
+  let high = 0;
+  let total = 100;
+
+  try {
+    const metData = await fetchJsonWithTimeout(
+      `https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${ABISKO_LAT}&lon=${ABISKO_LON}`,
+      {
+        "User-Agent":
+          "ExploreAbiskoPush/1.0 github.com/masojidkovapetra-gif/explore-abisko",
+      }
+    );
+    const series = metData?.properties?.timeseries ?? [];
+    const nowMs = Date.now();
+    let best = series[0];
+    let bestDiff = Infinity;
+    for (let i = 0; i < Math.min(series.length, 12); i++) {
+      const t = Date.parse(series[i].time);
+      if (!Number.isNaN(t) && Math.abs(t - nowMs) < bestDiff) {
+        bestDiff = Math.abs(t - nowMs);
+        best = series[i];
+      }
+    }
+    const instant = best?.data?.instant?.details;
+    low = Math.round(numOrNull(instant?.cloud_area_fraction_low) ?? 100);
+    mid = Math.round(numOrNull(instant?.cloud_area_fraction_medium) ?? 100);
+    high = Math.round(numOrNull(instant?.cloud_area_fraction_high) ?? 0);
+    total = Math.round(numOrNull(instant?.cloud_area_fraction) ?? 100);
+  } catch {
+    const om = await fetchJsonWithTimeout(
+      `https://api.open-meteo.com/v1/forecast?latitude=${ABISKO_LAT}&longitude=${ABISKO_LON}&models=metno_seamless&current=cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high`
+    );
+    low = Math.round(numOrNull(om?.current?.cloud_cover_low) ?? 100);
+    mid = Math.round(numOrNull(om?.current?.cloud_cover_mid) ?? 100);
+    high = Math.round(numOrNull(om?.current?.cloud_cover_high) ?? 0);
+    total = Math.round(numOrNull(om?.current?.cloud_cover) ?? 100);
+  }
+
+  const blockingCloud = Math.min(100, low + Math.round(mid * 0.65));
+  const openSkyPct = Math.max(0, 100 - blockingCloud);
+
+  const [magSummary, speedSummary, kp1mRaw, kp3hRaw] = await Promise.all([
+    fetchJsonWithTimeout(
+      "https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json"
+    ).catch(() => null),
+    fetchJsonWithTimeout(
+      "https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json"
+    ).catch(() => null),
+    fetchJsonWithTimeout(
+      "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json"
+    ).catch(() => null),
+    fetchJsonWithTimeout(
+      "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+    ).catch(() => null),
+  ]);
+
+  const magRows = parseNoaaRows(Array.isArray(magSummary) ? magSummary : magSummary ? [magSummary] : []);
+  const magObj = magRows[magRows.length - 1] ?? null;
+
+  const speedRows = parseNoaaRows(Array.isArray(speedSummary) ? speedSummary : speedSummary ? [speedSummary] : []);
+  const speedObj = speedRows[speedRows.length - 1] ?? null;
+
+  const rawBz = numOrNull(magObj?.bz_gsm ?? magObj?.Bz ?? magObj?.bz);
+  const rawBt = numOrNull(magObj?.bt ?? magObj?.Bt);
+  const rawSpeed = numOrNull(
+    speedObj?.proton_speed ?? speedObj?.WindSpeed ?? speedObj?.speed
+  );
+
+  const bz = rawBz !== null ? Number(rawBz.toFixed(1)) : null;
+  const bt = rawBt !== null ? Number(rawBt.toFixed(1)) : null;
+  const speed = rawSpeed !== null && rawSpeed > 100 ? Math.round(rawSpeed) : null;
+
+  let kp = null;
+  const kp1mRows = parseNoaaRows(kp1mRaw);
+  for (let i = kp1mRows.length - 1; i >= 0; i--) {
+    const candidateKp = numOrNull(kp1mRows[i].estimated_kp ?? kp1mRows[i].kp_index);
+    if (candidateKp !== null) {
+      kp = Number(candidateKp.toFixed(1));
+      break;
+    }
+  }
+  if (kp === null) {
+    const kp3hRows = parseNoaaRows(kp3hRaw);
+    for (let i = kp3hRows.length - 1; i >= 0; i--) {
+      const candidateKp = numOrNull(kp3hRows[i].kp ?? kp3hRows[i].Kp);
+      if (candidateKp !== null) {
+        kp = Number(candidateKp.toFixed(1));
+        break;
+      }
+    }
+  }
+
+  // STRONG AURORA ONLY (never faint horizon glow, never daytime, never overcast):
+  // 1. Sky truly dark (sun <= -10 deg)
+  // 2. Sky clear or mostly clear (blocking low+mid clouds <= 45%)
+  // 3. Strong solar wind / geomagnetic storm activity:
+  //    - Strong southward Bz <= -7.0 nT, OR
+  //    - Southward Bz <= -5.0 nT with fast wind >= 480 km/s, OR
+  //    - Strong Kp >= 4.0 with actively southward Bz <= -3.5 nT
+  const skiesClearEnough = blockingCloud <= 45;
+  const strongSolar =
+    bz !== null &&
+    (bz <= -7.0 ||
+      (bz <= -5.0 && (speed ?? 0) >= 480) ||
+      ((kp ?? 0) >= 4.0 && bz <= -3.5));
+
+  const isStrongAuroraNow = isDark && skiesClearEnough && strongSolar;
+
+  let reason = "Conditions checked";
+  if (!isDark) {
+    reason = `Sky too bright (sun at ${sunAltitudeDeg}°)`;
+  } else if (!skiesClearEnough) {
+    reason = `Too cloudy (${blockingCloud}% blocking low/mid clouds)`;
+  } else if (!strongSolar) {
+    reason = `Activity too faint/quiet (Bz ${bz ?? "?"} nT, Kp ${kp ?? "?"}, wind ${speed ?? "?"} km/s)`;
+  } else {
+    reason = `STRONG AURORA ACTIVE! (${openSkyPct}% clear sky, Bz ${bz} nT, Kp ${kp ?? "?"}, ${speed ?? "?"} km/s)`;
+  }
+
+  return {
+    checkedAt: now.toISOString(),
+    isDark,
+    sunAltitudeDeg,
+    clouds: { low, mid, high, total, blockingCloud, openSkyPct },
+    aurora: { bz, bt, speed, kp },
+    skiesClearEnough,
+    strongSolar,
+    isStrongAuroraNow,
+    reason,
+  };
+}
+
+async function sendNotificationToSub(sub, payloadObj) {
+  await getOrCreateVapidKeys();
+  return webpush.sendNotification(sub, JSON.stringify(payloadObj), {
+    TTL: 3600,
+    urgency: "high",
+  });
+}
+
+async function runAuroraCheck() {
+  const stateRef = db.collection("_state").doc("aurora_check");
+  const stateSnap = await stateRef.get();
+  const stateData = stateSnap.exists ? stateSnap.data() : {};
+  const nowMs = Date.now();
+
+  const lastCheckedMs = stateData?.lastCheckedAt?.toMillis?.() ?? 0;
+  const lastAlertMs = stateData?.lastAlertSentAt?.toMillis?.() ?? 0;
+
+  if (nowMs - lastCheckedMs < CHECK_MIN_INTERVAL_MS && stateData?.lastStatus) {
+    return {
+      throttled: true,
+      sentCount: 0,
+      status: stateData.lastStatus,
+      cooldownRemainingMin: Math.max(
+        0,
+        Math.round((ALERT_COOLDOWN_MS - (nowMs - lastAlertMs)) / 60000)
+      ),
+    };
+  }
+
+  const conditions = await fetchAbiskoConditions();
+  const cooldownActive = nowMs - lastAlertMs < ALERT_COOLDOWN_MS;
+
+  let sentCount = 0;
+  let removedCount = 0;
+  let alertTriggered = false;
+
+  if (conditions.isStrongAuroraNow && !cooldownActive) {
+    // Mark cooldown immediately before fanning out pushes so parallel checks never double-send
+    await stateRef.set(
+      {
+        lastCheckedAt: Timestamp.now(),
+        lastAlertSentAt: Timestamp.now(),
+        lastStatus: conditions,
+      },
+      { merge: true }
+    );
+    alertTriggered = true;
+
+    const subsSnap = await db.collection("push_subscriptions").get();
+    const bzText =
+      conditions.aurora.bz !== null ? `${conditions.aurora.bz} nT` : "";
+    const kpText =
+      conditions.aurora.kp !== null ? `Kp ${conditions.aurora.kp}` : "";
+    const metricBits = [kpText, bzText ? `Bz ${bzText}` : ""]
+      .filter(Boolean)
+      .join(" · ");
+
+    const payload = {
+      title: "Strong Aurora Over Abisko!",
+      body: `Clear dark sky (${conditions.clouds.openSkyPct}% open) & strong activity${metricBits ? ` (${metricBits})` : ""}. Step outside and look up!`,
+      tag: "explore-abisko-strong-aurora",
+      url: "./?tab=aurora",
+    };
+
+    const deletions = [];
+    for (const doc of subsSnap.docs) {
+      const subData = doc.data();
+      const sub = validateSubscription(subData);
+      if (!sub) {
+        deletions.push(doc.ref.delete());
+        removedCount++;
+        continue;
+      }
+      try {
+        await sendNotificationToSub(sub, payload);
+        sentCount++;
+      } catch (err) {
+        const statusCode = err?.statusCode;
+        if (statusCode === 404 || statusCode === 410) {
+          deletions.push(doc.ref.delete());
+          removedCount++;
+        }
+      }
+    }
+    if (deletions.length > 0) {
+      await Promise.allSettled(deletions);
+    }
+  } else {
+    await stateRef.set(
+      {
+        lastCheckedAt: Timestamp.now(),
+        lastStatus: conditions,
+      },
+      { merge: true }
+    );
+  }
+
+  return {
+    throttled: false,
+    alertTriggered,
+    cooldownActive,
+    sentCount,
+    removedCount,
+    status: conditions,
+  };
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    setCorsHeaders(req, res);
+    if (req.method === "OPTIONS") {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+
+    const url = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+    const path = url.pathname;
+
+    if (path === "/" || path === "/health") {
+      return sendJson(req, res, 200, {
+        ok: true,
+        service: "explore-abisko-aurora-push",
+        database: DATABASE_ID,
+      });
+    }
+
+    if (path === "/api/push/vapid-public-key" && req.method === "GET") {
+      const vapid = await getOrCreateVapidKeys();
+      return sendJson(req, res, 200, { publicKey: vapid.publicKey });
+    }
+
+    if (path === "/api/push/subscribe" && req.method === "POST") {
+      const body = await readJsonBody(req);
+      const sub = validateSubscription(body.subscription ?? body);
+      if (!sub) {
+        return sendJson(req, res, 400, { error: "Invalid push subscription" });
+      }
+
+      const subId = hashEndpoint(sub.endpoint);
+      await db
+        .collection("push_subscriptions")
+        .doc(subId)
+        .set(
+          {
+            endpoint: sub.endpoint,
+            keys: sub.keys,
+            mode: "strong",
+            updatedAt: Timestamp.now(),
+            createdAt: Timestamp.now(),
+          },
+          { merge: true }
+        );
+
+      return sendJson(req, res, 200, { ok: true, id: subId, mode: "strong" });
+    }
+
+    if (path === "/api/push/unsubscribe" && req.method === "POST") {
+      const body = await readJsonBody(req);
+      const endpoint =
+        typeof body.endpoint === "string" ? body.endpoint.trim() : "";
+      if (!endpoint.startsWith("https://")) {
+        return sendJson(req, res, 400, { error: "Invalid endpoint" });
+      }
+      const subId = hashEndpoint(endpoint);
+      await db.collection("push_subscriptions").doc(subId).delete();
+      return sendJson(req, res, 200, { ok: true });
+    }
+
+    if (path === "/api/push/test" && req.method === "POST") {
+      const body = await readJsonBody(req);
+      const sub = validateSubscription(body.subscription ?? body);
+      if (!sub) {
+        return sendJson(req, res, 400, { error: "Invalid push subscription" });
+      }
+      await sendNotificationToSub(sub, {
+        title: "Strong Aurora Alerts Active",
+        body: "Test successful! We'll only buzz you when strong, bright aurora appears over a clear dark sky in Abisko.",
+        tag: "explore-abisko-test",
+        url: "./?tab=aurora",
+      });
+      return sendJson(req, res, 200, { ok: true });
+    }
+
+    if (path === "/api/push/status" && req.method === "GET") {
+      const [stateSnap, subsCountSnap] = await Promise.all([
+        db.collection("_state").doc("aurora_check").get(),
+        db.collection("push_subscriptions").count().get(),
+      ]);
+      const stateData = stateSnap.exists ? stateSnap.data() : {};
+      return sendJson(req, res, 200, {
+        ok: true,
+        subscribers: subsCountSnap.data().count,
+        lastCheckedAt: stateData?.lastCheckedAt?.toDate?.()?.toISOString?.() ?? null,
+        lastAlertSentAt:
+          stateData?.lastAlertSentAt?.toDate?.()?.toISOString?.() ?? null,
+        lastStatus: stateData?.lastStatus ?? null,
+      });
+    }
+
+    if (
+      path === "/api/push/check" &&
+      (req.method === "POST" || req.method === "GET")
+    ) {
+      const result = await runAuroraCheck();
+      return sendJson(req, res, 200, { ok: true, ...result });
+    }
+
+    return sendJson(req, res, 404, { error: "Not found" });
+  } catch (err) {
+    console.error("[aurora-push] error:", err);
+    return sendJson(req, res, 500, {
+      error: "Internal error",
+      message: err?.message || "Unexpected failure",
+    });
+  }
+});
+
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(
+    `[explore-abisko-aurora-push] listening on :${PORT} (db=${DATABASE_ID})`
+  );
+});

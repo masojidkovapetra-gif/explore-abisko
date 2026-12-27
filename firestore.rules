@@ -1,0 +1,31 @@
+rules_version = '2';
+
+// Assumed Data Model (Server-Only Backend via Cloud Run Admin SDK):
+// - Collection `_config` (doc `vapid`): { publicKey: string, privateKey: string, subject: string, createdAt: timestamp }
+// - Collection `_state` (doc `aurora_check`): { lastCheckedAt: timestamp, lastAlertSentAt: timestamp, lastStatus: map }
+// - Collection `push_subscriptions` (ID: sha256(endpoint)): { endpoint: string, keys: map, mode: string, createdAt: timestamp, updatedAt: timestamp }
+//
+// Access Matrix:
+// - All collections (`_config`, `_state`, `push_subscriptions`, and any other path):
+//   - Direct browser/client SDK get, list, create, update, delete: DENIED (`if false`).
+//   - All reads and writes are performed exclusively by the Explore Abisko Cloud Run push backend using Google Cloud server credentials (Admin SDK), which bypasses client rules.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /_config/{docId} {
+      allow read, write: if false;
+    }
+
+    match /_state/{docId} {
+      allow read, write: if false;
+    }
+
+    match /push_subscriptions/{subId} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
