@@ -1,4 +1,5 @@
-import { Clock, RefreshCw, Sparkles, Sun } from "lucide-react";
+import { useMemo } from "react";
+import { RefreshCw, Sparkles, Sun } from "lucide-react";
 import type {
   AstronomyData,
   AuroraSnapshot,
@@ -9,6 +10,8 @@ import type {
 } from "@/lib/types";
 import { DEMO_SCENARIO_LIST } from "@/data/demoScenarios";
 import { formatAbiskoTime } from "@/lib/astronomy";
+import { buildAuroraTonightPlan } from "@/lib/auroraTimeline";
+import { AuroraTimelineCard } from "./AuroraTimelineCard";
 import { VerdictCard } from "./VerdictCard";
 import { CompassDial } from "./CompassDial";
 import { CloudLayers } from "./CloudLayers";
@@ -34,7 +37,6 @@ interface NowTabProps {
 
 export function NowTab({
   verdict,
-  tonightVerdict,
   weather,
   aurora,
   astronomy,
@@ -60,30 +62,10 @@ export function NowTab({
   // Never override the main live VerdictCard with a fake "Go Outside Now" while it is bright!
   const displayedVerdict = verdict;
 
-  const outlookLabel = (() => {
-    if (tonightVerdict.skyVisual === "storm") return "Strong activity possible";
-    if (tonightVerdict.tone === "go") return "Promising after dark";
-    if (tonightVerdict.tone === "wait") {
-      return tonightVerdict.skyVisual === "aurora"
-        ? "Possible in cloud gaps"
-        : "Quiet solar wind so far";
-    }
-    return "Cloudy after dark";
-  })();
-
-  const outlookAccent =
-    tonightVerdict.tone === "go"
-      ? "var(--accent-go)"
-      : tonightVerdict.tone === "wait"
-        ? "var(--accent-wait)"
-        : "var(--accent-stop)";
-
-  const outlookSoft =
-    tonightVerdict.tone === "go"
-      ? "var(--accent-go-soft)"
-      : tonightVerdict.tone === "wait"
-        ? "var(--accent-wait-soft)"
-        : "var(--accent-stop-soft)";
+  const tonightPlan = useMemo(
+    () => buildAuroraTonightPlan(weather, aurora, astronomy, verdict, isLive),
+    [weather, aurora, astronomy, verdict, isLive]
+  );
 
   const syncedLabel = (() => {
     if (!lastSyncedAt) return "Syncing live feeds…";
@@ -102,7 +84,7 @@ export function NowTab({
         : `Bright polar nights (min ${astronomy.minSunAltitudeDeg}°) · No darkness tonight`;
     }
     if (isDaylightBeforeDark) {
-      return `Too bright now · Dark ${astronomy.darkStartsAt ? `from ${astronomy.darkStartsAt} CET` : "later"} · ${syncedLabel}`;
+      return `Dark ${astronomy.darkStartsAt ? `from ${astronomy.darkStartsAt} CET` : "later"} · ${syncedLabel}`;
     }
     if (weatherLive && auroraLive) {
       return `Live · MET & NOAA · ${syncedLabel}`;
@@ -226,63 +208,20 @@ export function NowTab({
         </>
       ) : (
         <>
-          {/* Honest Main Verdict Card (Shows "Too Bright Now" during daylight; live verdict at night) */}
+          {/* 1. Instant "When Will I See Aurora Tonight?" 12-Hour Visual Timeline */}
+          <AuroraTimelineCard plan={tonightPlan} />
+
+          {/* 2. Right Now Live Verdict Card */}
           <VerdictCard
             verdict={displayedVerdict}
             weather={weather}
             onOpenSpots={onOpenSpots}
           />
 
-          {/* Dedicated After-Dark Outlook Card (ONLY shown during daylight when darkness WILL arrive tonight) */}
-          {isDaylightBeforeDark && (
-            <section
-              id="aurora-daylight-preview-banner"
-              aria-label="Tonight after dark outlook"
-              className="surface-card space-y-3 p-4"
-            >
-              <div className="flex items-start justify-between gap-2.5">
-                <div className="flex items-start gap-3">
-                  <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                    style={{
-                      background: outlookSoft,
-                      color: outlookAccent,
-                    }}
-                  >
-                    <Clock strokeWidth={1.85} className="h-4 w-4" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[10.5px] font-semibold uppercase tracking-[0.11em] text-[var(--text-muted)]">
-                      After Dark Outlook ·{" "}
-                      {astronomy.darkStartsAt
-                        ? `From ${astronomy.darkStartsAt} CET`
-                        : "Tonight"}
-                    </p>
-                    <p
-                      className="mt-0.5 text-sm font-bold"
-                      style={{ color: outlookAccent }}
-                    >
-                      {outlookLabel}
-                    </p>
-                  </div>
-                </div>
-                <span className="mono-num shrink-0 rounded-full bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--text-secondary)]">
-                  {astronomy.shortWaitForDark ?? "Tonight"}
-                </span>
-              </div>
-
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                {tonightVerdict.tone === "go"
-                  ? `It is not fully dark yet (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°), but current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT, Kp ${aurora.kp.toFixed(1)}) and projected clouds look favorable once full darkness arrives.`
-                  : `It is not fully dark yet (sun at ${astronomy.sunAltitudeDeg > 0 ? `+${astronomy.sunAltitudeDeg}` : astronomy.sunAltitudeDeg}°). Based on current solar wind (Bz ${aurora.bz > 0 ? `+${aurora.bz.toFixed(1)}` : aurora.bz.toFixed(1)} nT) and evening cloud forecast: ${tonightVerdict.subline}`}
-              </p>
-            </section>
-          )}
-
-          {/* Live Lights Over Lapland Abisko Webcam */}
+          {/* 3. Live Sky Webcams (IRF All-Sky + Björkliden + Lights Over Lapland) */}
           <LiveWebcamCard />
 
-          {/* Strong Aurora Lock-Screen Push Alerts */}
+          {/* 4. Strong Aurora Lock-Screen Push Alerts */}
           <AuroraAlertCard />
 
           {/* Only show live compass when sky is dark (or in night preview demo) */}

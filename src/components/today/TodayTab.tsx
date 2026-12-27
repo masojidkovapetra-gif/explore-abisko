@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   BedDouble,
@@ -36,6 +36,7 @@ import {
 } from "lucide-react";
 import type {
   AstronomyData,
+  AuroraSnapshot,
   ExploreSubTabId,
   MainTabId,
   SeasonId,
@@ -43,6 +44,7 @@ import type {
   WeatherSnapshot,
 } from "@/lib/types";
 import { computeFeelsLikeC, windCompassLabel } from "@/lib/liveFeeds";
+import { buildAuroraTonightPlan } from "@/lib/auroraTimeline";
 import { getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES } from "@/data/skiAndActivities";
@@ -179,6 +181,7 @@ function formatTemp(t: number): string {
 
 interface TodayTabProps {
   weather: WeatherSnapshot;
+  aurora: AuroraSnapshot;
   astronomy: AstronomyData;
   verdict: VerdictResult;
   tonightVerdict: VerdictResult;
@@ -495,9 +498,9 @@ function getSmartTodayPlan(
 
 export function TodayTab({
   weather,
+  aurora,
   astronomy,
   verdict,
-  tonightVerdict,
   isDarkForAurora,
   activeSeason,
   detectedSeason,
@@ -516,6 +519,11 @@ export function TodayTab({
 
   const togglePanel = (panel: "weather" | "daylight" | "wear") =>
     setActivePanel((prev) => (prev === panel ? null : panel));
+
+  const tonightPlan = useMemo(
+    () => buildAuroraTonightPlan(weather, aurora, astronomy, verdict, true),
+    [weather, aurora, astronomy, verdict]
+  );
 
   const isPreviewingOtherSeason = activeSeason !== detectedSeason;
   const season = getSeasonProfile(activeSeason);
@@ -557,15 +565,6 @@ export function TodayTab({
         : verdict.tone === "wait"
           ? CloudMoon
           : Moon;
-
-  const tonightShortOutlook = (() => {
-    if (tonightVerdict.skyVisual === "storm") return "Strong later";
-    if (tonightVerdict.tone === "go") return "Promising later";
-    if (tonightVerdict.tone === "wait") {
-      return tonightVerdict.skyVisual === "aurora" ? "In cloud gaps" : "Quiet solar";
-    }
-    return "Cloudy later";
-  })();
 
   const { conditionTag, ideas: todayIdeas } = getSmartTodayPlan(
     activeSeason,
@@ -1068,9 +1067,7 @@ export function TodayTab({
                 <span className="truncate">
                   {isBrightAllNight
                     ? "Returns late Aug"
-                    : isDaylightBeforeDark
-                      ? `${astronomy.darkStartsAt ? `Full dark ${astronomy.darkStartsAt}` : "After dark"} · ${tonightShortOutlook}`
-                      : `Clouds ${weather.clouds.total}% · Live sky`}
+                    : tonightPlan.bestWindowBadge}
                 </span>
               </span>
             </div>

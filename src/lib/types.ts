@@ -25,10 +25,16 @@ export interface CloudLayerData {
 
 export interface HourlyCloudPoint {
   timeLabel: string; // e.g. "21:00"
+  isoTime?: string; // ISO timestamp for exact hourly sun altitude & Kp matching
   low: number;
   mid: number;
   high: number;
   tempC: number;
+}
+
+export interface KpForecastPoint {
+  timeMs: number;
+  kp: number;
 }
 
 export interface DailyForecastPoint {
@@ -62,6 +68,7 @@ export interface AuroraSnapshot {
   speed: number; // km/s solar wind speed
   density: number | null;
   kp: number; // 0-9 planetary K-index
+  kpForecast?: KpForecastPoint[];
   activityLabel: "Quiet" | "Unsettled" | "Active" | "Minor Storm" | "Strong Storm";
   updatedAt: string;
   source: "demo" | "live" | "fallback";

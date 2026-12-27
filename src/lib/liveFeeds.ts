@@ -8,7 +8,7 @@ import type {
 const MET_DIRECT_URL =
   "https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=68.355&lon=18.784";
 const OPEN_METEO_METNO_URL =
-  "https://api.open-meteo.com/v1/forecast?latitude=68.355&longitude=18.784&models=metno_seamless&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high&daily=temperature_2m_min,temperature_2m_max,wind_speed_10m_max,precipitation_sum,cloud_cover_mean&forecast_days=3&forecast_hours=8&wind_speed_unit=ms&timezone=Europe%2FStockholm";
+  "https://api.open-meteo.com/v1/forecast?latitude=68.355&longitude=18.784&models=metno_seamless&current=temperature_2m,wind_speed_10m,wind_direction_10m,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high&daily=temperature_2m_min,temperature_2m_max,wind_speed_10m_max,precipitation_sum,cloud_cover_mean&forecast_days=3&forecast_hours=12&wind_speed_unit=ms&timezone=Europe%2FStockholm";
 
 const NOAA_MAG_SUMMARY_URL =
   "https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json";
@@ -18,6 +18,8 @@ const NOAA_KP_URL =
   "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json";
 const NOAA_KP_1M_URL =
   "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json";
+const NOAA_KP_FORECAST_URL =
+  "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json";
 
 function isStaticGithubPagesHost(): boolean {
   if (typeof window === "undefined") return false;
@@ -266,11 +268,12 @@ async function fetchMetNorwayDirect(): Promise<WeatherSnapshot | null> {
     if (!details) return null;
 
     const hourlyForecast: HourlyCloudPoint[] = series
-      .slice(currentIdx, currentIdx + 6)
+      .slice(currentIdx, currentIdx + 12)
       .map((entry) => {
         const d = entry.data?.instant?.details;
         return {
           timeLabel: formatCetHour(entry.time),
+          isoTime: entry.time,
           low: clampPct(d?.cloud_area_fraction_low, 0),
           mid: clampPct(d?.cloud_area_fraction_medium, 0),
           high: clampPct(d?.cloud_area_fraction_high, 0),
@@ -311,7 +314,7 @@ async function fetchMetNorwayDirect(): Promise<WeatherSnapshot | null> {
           0
         ).toFixed(1)
       ),
-      nextHoursCloudSummary: summarizeHourlyPoints(hourlyForecast),
+      nextHoursCloudSummary: summarizeHourlyPoints(hourlyForecast.slice(0, 6)),
       hourlyForecast,
       dailyForecast: buildDailyForecast(series, currentIdx),
       updatedAt: payload.properties?.meta?.updated_at ?? new Date().toISOString(),
@@ -357,8 +360,9 @@ async function fetchOpenMeteoMetno(): Promise<WeatherSnapshot | null> {
     if (!cur) return null;
 
     const times = payload.hourly?.time ?? [];
-    const hourlyForecast: HourlyCloudPoint[] = times.slice(0, 6).map((t, i) => ({
+    const hourlyForecast: HourlyCloudPoint[] = times.slice(0, 12).map((t, i) => ({
       timeLabel: t.slice(11, 16) || formatCetHour(t),
+      isoTime: t,
       low: clampPct(payload.hourly?.cloud_cover_low?.[i], 0),
       mid: clampPct(payload.hourly?.cloud_cover_mid?.[i], 0),
       high: clampPct(payload.hourly?.cloud_cover_high?.[i], 0),
@@ -462,11 +466,12 @@ export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
   }
 
   try {
-    const [magRes, speedRes, kpRes, kp1mRes] = await Promise.allSettled([
+    const [magRes, speedRes, kpRes, kp1mRes, kpFcRes] = await Promise.allSettled([
       fetchJson(NOAA_MAG_SUMMARY_URL),
       fetchJson(NOAA_SPEED_SUMMARY_URL),
       fetchJson(NOAA_KP_URL),
       fetchJson(NOAA_KP_1M_URL),
+      fetchJson(NOAA_KP_FORECAST_URL),
     ]);
 
     const magObj =
@@ -477,6 +482,40 @@ export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
       kpRes.status === "fulfilled" ? unwrapFirstObject(kpRes.value) : null;
     const kp1mObj =
       kp1mRes.status === "fulfilled" ? unwrapFirstObject(kp1mRes.value) : null;
+
+    const kpForecast: { timeMs: number; kp: number }[] = [];
+    if (kpFcRes.status === "fulfilled" && Array.isArray(kpFcRes.value)) {
+      const rawArr = kpFcRes.value;
+      const nowMinus3h = Date.now() - 3 * 3600_000;
+      const nowPlus36h = Date.now() + 36 * 3600_000;
+
+      if (Array.isArray(rawArr[0])) {
+        const headers = (rawArr[0] as unknown[]).map((h) =>
+          String(h).trim().toLowerCase()
+        );
+        const tIdx = headers.indexOf("time_tag");
+        const kIdx = headers.indexOf("kp");
+        for (let i = 1; i < rawArr.length; i++) {
+          const row = rawArr[i];
+          if (!Array.isArray(row)) continue;
+          const timeMs = parseSwpcTimeMs(row[tIdx]);
+          const val = parseNumeric(row[kIdx]);
+          if (timeMs >= nowMinus3h && timeMs <= nowPlus36h && val !== null) {
+            kpForecast.push({ timeMs, kp: Number(val.toFixed(1)) });
+          }
+        }
+      } else {
+        for (const item of rawArr) {
+          if (!item || typeof item !== "object") continue;
+          const rec = item as Record<string, unknown>;
+          const timeMs = parseSwpcTimeMs(rec.time_tag);
+          const val = parseNumeric(rec.kp ?? rec.Kp);
+          if (timeMs >= nowMinus3h && timeMs <= nowPlus36h && val !== null) {
+            kpForecast.push({ timeMs, kp: Number(val.toFixed(1)) });
+          }
+        }
+      }
+    }
 
     const bz = parseNumeric(magObj?.bz_gsm ?? magObj?.Bz ?? magObj?.bz);
     const bt = parseNumeric(magObj?.bt ?? magObj?.Bt);
@@ -508,6 +547,7 @@ export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
       speed: finalSpeed,
       density: null,
       kp: finalKp,
+      kpForecast: kpForecast.length > 0 ? kpForecast : undefined,
       activityLabel: classifyActivity(finalKp, finalBz, finalSpeed),
       updatedAt:
         newestMs > 0 ? new Date(newestMs).toISOString() : new Date().toISOString(),

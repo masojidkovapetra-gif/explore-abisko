@@ -510,6 +510,7 @@ export function ExploreAbiskoApp() {
         {activeTab === "today" && (
           <TodayTab
             weather={liveWeather}
+            aurora={liveAurora}
             astronomy={astronomy}
             verdict={verdict}
             tonightVerdict={tonightVerdict}
