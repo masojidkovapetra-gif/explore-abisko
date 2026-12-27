@@ -8,20 +8,26 @@ import {
   ChevronUp,
   Clock,
   Cloud,
+  CloudFog,
+  CloudMoon,
   CloudRain,
   CloudSnow,
   CloudSun,
   Droplets,
   Leaf,
   Map,
+  Moon,
+  MoonStar,
   RefreshCw,
   Shirt,
   Snowflake,
   Sparkles,
   Sun,
+  Sunrise,
   Thermometer,
   TrainFront,
   Trees,
+  Umbrella,
   Wind,
   X,
 } from "lucide-react";
@@ -40,27 +46,127 @@ import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import { TripPlannerCard } from "./TripPlannerCard";
 
-function describeWeatherSymbol(symbolCode?: string): {
+function describeWeatherSymbol(
+  symbolCode?: string,
+  options?: { isDark?: boolean; windSpeedMs?: number }
+): {
   label: string;
   Icon: typeof Sun;
 } {
   const code = (symbolCode ?? "").toLowerCase();
+  const isDark = Boolean(options?.isDark);
+  const windy = (options?.windSpeedMs ?? 0) >= 10;
+
   if (code.includes("snow") || code.includes("sleet")) {
     return { label: "Snow showers", Icon: CloudSnow };
   }
   if (code.includes("rain")) {
     return { label: "Rain", Icon: CloudRain };
   }
+  if (code.includes("fog")) {
+    return { label: "Misty / fog", Icon: CloudFog };
+  }
+  if (windy) {
+    return { label: "Windy sky", Icon: Wind };
+  }
   if (code.includes("clearsky") || code.includes("fair")) {
-    return { label: "Clear & bright", Icon: Sun };
+    return {
+      label: isDark ? "Clear night" : "Clear & bright",
+      Icon: isDark ? MoonStar : Sun,
+    };
   }
   if (code.includes("partlycloudy")) {
-    return { label: "Partly cloudy", Icon: CloudSun };
+    return {
+      label: "Partly cloudy",
+      Icon: isDark ? CloudMoon : CloudSun,
+    };
   }
-  if (code.includes("cloudy") || code.includes("fog")) {
+  if (code.includes("cloudy")) {
     return { label: "Cloudy sky", Icon: Cloud };
   }
-  return { label: "Partly cloudy", Icon: CloudSun };
+  return {
+    label: "Partly cloudy",
+    Icon: isDark ? CloudMoon : CloudSun,
+  };
+}
+
+function DaylightConditionIcon({
+  astronomy,
+  activeSeason,
+  isPreviewingOtherSeason,
+  className,
+  strokeWidth = 2,
+}: {
+  astronomy: AstronomyData;
+  activeSeason: SeasonId;
+  isPreviewingOtherSeason: boolean;
+  className?: string;
+  strokeWidth?: number;
+}) {
+  if (isPreviewingOtherSeason) {
+    if (activeSeason === "summer") {
+      return <Sun strokeWidth={strokeWidth} className={className} />;
+    }
+    if (activeSeason === "winter") {
+      return <MoonStar strokeWidth={strokeWidth} className={className} />;
+    }
+    return <Sunrise strokeWidth={strokeWidth} className={className} />;
+  }
+  if (astronomy.isMidnightSun) {
+    return <Sun strokeWidth={strokeWidth} className={className} />;
+  }
+  if (astronomy.isPolarNight || astronomy.skyState === "Dark Sky") {
+    return <MoonStar strokeWidth={strokeWidth} className={className} />;
+  }
+  if (astronomy.skyState !== "Daylight") {
+    return <Sunrise strokeWidth={strokeWidth} className={className} />;
+  }
+  return <Sun strokeWidth={strokeWidth} className={className} />;
+}
+
+function getWearDisplay(
+  feelsLikeC: number,
+  symbolCode: string | undefined,
+  windSpeedMs: number,
+  activeSeason: SeasonId,
+  isPreviewingOtherSeason: boolean
+): { Icon: typeof Shirt; chips: string[] } {
+  const sym = (symbolCode ?? "").toLowerCase();
+  const isRainy = !isPreviewingOtherSeason && sym.includes("rain");
+  const isSnowy = !isPreviewingOtherSeason && (sym.includes("snow") || sym.includes("sleet"));
+  const isWindy = !isPreviewingOtherSeason && windSpeedMs >= 8;
+
+  if (isRainy) {
+    return {
+      Icon: Umbrella,
+      chips: ["Waterproof shell", "Warm fleece", "Hiking boots"],
+    };
+  }
+  if (feelsLikeC <= -10 || activeSeason === "winter" || isSnowy) {
+    return {
+      Icon: Snowflake,
+      chips: ["Merino base", "Down parka", "Microspikes", "Headlamp"],
+    };
+  }
+  if (isWindy) {
+    return {
+      Icon: Wind,
+      chips: ["Windproof shell", "Warm mid-layer", "Beanie & gloves"],
+    };
+  }
+  if (feelsLikeC >= 12 && activeSeason === "summer") {
+    return {
+      Icon: Sun,
+      chips: ["Light layers", "Rain shell in pack", "Sunglasses"],
+    };
+  }
+  return {
+    Icon: Shirt,
+    chips:
+      activeSeason === "spring"
+        ? ["Snow layers", "Sunglasses", "Wind shell"]
+        : ["Merino layer", "Waterproof shell", "Headlamp"],
+  };
 }
 
 function formatTemp(t: number): string {
@@ -400,8 +506,12 @@ export function TodayTab({
   savedIds,
   onToggleSave,
 }: TodayTabProps) {
-  const [showWearDetail, setShowWearDetail] = useState(false);
-  const [showWeatherDetail, setShowWeatherDetail] = useState(false);
+  const [activePanel, setActivePanel] = useState<
+    "weather" | "daylight" | "wear" | null
+  >(null);
+
+  const togglePanel = (panel: "weather" | "daylight" | "wear") =>
+    setActivePanel((prev) => (prev === panel ? null : panel));
 
   const isPreviewingOtherSeason = activeSeason !== detectedSeason;
   const season = getSeasonProfile(activeSeason);
@@ -415,12 +525,30 @@ export function TodayTab({
     ? PREVIEW_TYPICAL_TEMP_C[activeSeason]
     : liveFeelsLike;
   const layering = getLayeringAdvice(effectiveFeelsLike, activeSeason);
-  const currentWeatherInfo = describeWeatherSymbol(weather.symbolCode);
+  const currentWeatherInfo = describeWeatherSymbol(weather.symbolCode, {
+    isDark: astronomy.isDarkEnough,
+    windSpeedMs: weather.windSpeedMs,
+  });
   const CurrentWeatherIcon = currentWeatherInfo.Icon;
+  const wearDisplay = getWearDisplay(
+    effectiveFeelsLike,
+    weather.symbolCode,
+    weather.windSpeedMs,
+    activeSeason,
+    isPreviewingOtherSeason
+  );
+  const WearIcon = wearDisplay.Icon;
   const windDir = windCompassLabel(weather.windDirectionDeg);
 
   const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
   const activeAuroraVerdict = isDarkForAurora ? verdict : tonightVerdict;
+  const AuroraIcon = !isDarkForAurora
+    ? Clock
+    : verdict.tone === "go"
+      ? Sparkles
+      : verdict.tone === "wait"
+        ? CloudMoon
+        : Moon;
 
   const { conditionTag, ideas: todayIdeas } = getSmartTodayPlan(
     activeSeason,
@@ -541,14 +669,14 @@ export function TodayTab({
               <button
                 type="button"
                 id="today-weather-toggle"
-                aria-expanded={showWeatherDetail}
-                onClick={() => setShowWeatherDetail((v) => !v)}
+                aria-expanded={activePanel === "weather"}
+                onClick={() => togglePanel("weather")}
                 className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-black/52 px-3 py-1.5 text-[11.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
                 title="Tap for Abisko live weather & forecast"
               >
                 <CurrentWeatherIcon strokeWidth={1.9} className="h-3.5 w-3.5" />
                 <span>{formatTemp(weather.temperatureC)}C</span>
-                {showWeatherDetail ? (
+                {activePanel === "weather" ? (
                   <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
                 ) : (
                   <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
@@ -568,30 +696,38 @@ export function TodayTab({
           </div>
         </div>
 
-        {/* Live Weather + Northern Lights Bento Pair — Right Below the Hero */}
+        {/* Organized 2x2 Interactive Conditions Hub (Weather · Aurora · Daylight · Clothes) */}
         <div className="grid grid-cols-2 gap-2.5 p-3">
-          {/* Weather Bento Tile (Clickable for Forecast) */}
+          {/* 1. Weather Tile */}
           <button
             type="button"
-            onClick={() => setShowWeatherDetail((v) => !v)}
-            aria-expanded={showWeatherDetail}
-            className="flex flex-col justify-between rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3.5 text-left transition-all active:scale-[0.98]"
+            onClick={() => togglePanel("weather")}
+            aria-expanded={activePanel === "weather"}
+            className="flex flex-col justify-between rounded-[18px] border p-3.5 text-left transition-all active:scale-[0.98]"
+            style={{
+              background:
+                activePanel === "weather"
+                  ? "var(--season-primary-soft)"
+                  : "var(--bg-surface-subtle)",
+              borderColor:
+                activePanel === "weather"
+                  ? "var(--season-primary)"
+                  : "var(--border-subtle)",
+            }}
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
                 <CurrentWeatherIcon
                   strokeWidth={2}
                   className="h-3.5 w-3.5 text-[var(--season-primary)]"
                 />
                 <span>Weather</span>
               </span>
-              <span className="text-[var(--text-muted)]">
-                {showWeatherDetail ? (
-                  <ChevronUp strokeWidth={2} className="h-3.5 w-3.5" />
-                ) : (
-                  <ChevronDown strokeWidth={2} className="h-3.5 w-3.5" />
-                )}
-              </span>
+              {activePanel === "weather" ? (
+                <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 text-[var(--season-primary)]" />
+              ) : (
+                <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              )}
             </div>
 
             <div className="mt-2.5 flex items-baseline gap-1.5">
@@ -608,7 +744,7 @@ export function TodayTab({
             </p>
           </button>
 
-          {/* Northern Lights Bento Tile (or Midnight Sun in Summer) */}
+          {/* 2. Northern Lights Tile (or Midnight Sun in Summer) */}
           {!isSummerSeason ? (
             <button
               type="button"
@@ -617,7 +753,6 @@ export function TodayTab({
               className="relative flex flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left text-white shadow-sm transition-transform active:scale-[0.98]"
               style={{ background: auroraTileGlow }}
             >
-              {/* Subtle Nordic Aurora Ribbon Glow */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full blur-2xl"
@@ -633,19 +768,11 @@ export function TodayTab({
 
               <div className="relative flex items-center justify-between gap-1">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/75">
-                  {isDarkForAurora ? (
-                    <Sparkles
-                      strokeWidth={2}
-                      className="h-3.5 w-3.5"
-                      style={{ color: auroraDotColor }}
-                    />
-                  ) : (
-                    <Clock
-                      strokeWidth={2}
-                      className="h-3.5 w-3.5"
-                      style={{ color: auroraDotColor }}
-                    />
-                  )}
+                  <AuroraIcon
+                    strokeWidth={2}
+                    className="h-3.5 w-3.5"
+                    style={{ color: auroraDotColor }}
+                  />
                   <span>Aurora</span>
                 </span>
                 <ArrowUpRight
@@ -696,10 +823,107 @@ export function TodayTab({
               </p>
             </button>
           )}
+
+          {/* 3. Daylight Tile (Clickable — same pattern as Weather & Clothes!) */}
+          <button
+            type="button"
+            id="today-daylight-toggle"
+            onClick={() => togglePanel("daylight")}
+            aria-expanded={activePanel === "daylight"}
+            className="flex flex-col justify-between rounded-[18px] border p-3.5 text-left transition-all active:scale-[0.98]"
+            style={{
+              background:
+                activePanel === "daylight"
+                  ? "var(--season-primary-soft)"
+                  : "var(--bg-surface-subtle)",
+              borderColor:
+                activePanel === "daylight"
+                  ? "var(--season-primary)"
+                  : "var(--border-subtle)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                <DaylightConditionIcon
+                  astronomy={astronomy}
+                  activeSeason={activeSeason}
+                  isPreviewingOtherSeason={isPreviewingOtherSeason}
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 text-[var(--season-primary)]"
+                />
+                <span>
+                  {isPreviewingOtherSeason
+                    ? `${season.shortName} light`
+                    : "Daylight"}
+                </span>
+              </span>
+              {activePanel === "daylight" ? (
+                <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 text-[var(--season-primary)]" />
+              ) : (
+                <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              )}
+            </div>
+
+            <p className="mt-2 line-clamp-2 text-[12.5px] leading-snug font-bold text-[var(--text-primary)]">
+              {isPreviewingOtherSeason
+                ? season.daylight
+                : astronomy.daylightSummary}
+            </p>
+
+            <p className="mono-num mt-1.5 truncate text-[10.5px] text-[var(--text-muted)]">
+              {isPreviewingOtherSeason
+                ? season.months
+                : `${astronomy.skyState} · Moon ${astronomy.moonIlluminationPct}%`}
+            </p>
+          </button>
+
+          {/* 4. What to Wear Tile (Clickable — Dynamic Condition Icon!) */}
+          <button
+            type="button"
+            id="today-wear-toggle"
+            onClick={() => togglePanel("wear")}
+            aria-expanded={activePanel === "wear"}
+            className="flex flex-col justify-between rounded-[18px] border p-3.5 text-left transition-all active:scale-[0.98]"
+            style={{
+              background:
+                activePanel === "wear"
+                  ? "var(--season-primary-soft)"
+                  : "var(--bg-surface-subtle)",
+              borderColor:
+                activePanel === "wear"
+                  ? "var(--season-primary)"
+                  : "var(--border-subtle)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                <WearIcon
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 text-[var(--season-primary)]"
+                />
+                <span>Clothes</span>
+              </span>
+              {activePanel === "wear" ? (
+                <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 text-[var(--season-primary)]" />
+              ) : (
+                <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+              )}
+            </div>
+
+            <p className="mt-2 line-clamp-2 text-[12.5px] leading-snug font-bold text-[var(--text-primary)]">
+              {layering.headline}
+            </p>
+
+            <p className="mono-num mt-1.5 truncate text-[10.5px] text-[var(--text-muted)]">
+              {isPreviewingOtherSeason
+                ? `Typical ${season.typicalTempC}`
+                : `Feels ${formatTemp(effectiveFeelsLike)}C`}
+            </p>
+          </button>
         </div>
 
-        {/* Clickable Live Weather Drawer (MET Norway) */}
-        {showWeatherDetail && (
+        {/* Drawer 1: Live Weather Forecast (MET Norway) */}
+        {activePanel === "weather" && (
           <div
             id="today-weather-panel"
             className="space-y-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
@@ -743,7 +967,7 @@ export function TodayTab({
                 <button
                   type="button"
                   aria-label="Close weather details"
-                  onClick={() => setShowWeatherDetail(false)}
+                  onClick={() => setActivePanel(null)}
                   className="rounded-full p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
                   <X strokeWidth={1.8} className="h-4 w-4" />
@@ -831,7 +1055,9 @@ export function TodayTab({
             {weather.dailyForecast && weather.dailyForecast.length > 0 && (
               <div className="divide-y divide-[var(--border-subtle)] rounded-2xl bg-[var(--bg-surface-solid)] px-3">
                 {weather.dailyForecast.map((day) => {
-                  const dayInfo = describeWeatherSymbol(day.symbolCode);
+                  const dayInfo = describeWeatherSymbol(day.symbolCode, {
+                    windSpeedMs: day.maxWindMs,
+                  });
                   const DayIcon = dayInfo.Icon;
                   return (
                     <div
@@ -868,92 +1094,164 @@ export function TodayTab({
           </div>
         )}
 
-        {/* Compact Daylight & What to Wear Bar */}
-        <div className="border-t border-[var(--border-subtle)] px-3.5 py-2.5">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <div
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                style={{
-                  background: "var(--season-primary-soft)",
-                  color: "var(--season-primary)",
-                }}
-              >
-                <Sun strokeWidth={1.9} className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-[10px] font-medium text-[var(--text-muted)]">
-                  {isPreviewingOtherSeason
-                    ? `${season.shortName} light`
-                    : "Daylight"}
-                </p>
-                <p className="truncate text-[11.5px] font-semibold text-[var(--text-primary)]">
-                  {isPreviewingOtherSeason
-                    ? season.daylight
-                    : astronomy.daylightSummary}
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowWearDetail((v) => !v)}
-              className="flex min-w-0 items-center justify-between gap-1.5 text-left"
-            >
-              <div className="flex min-w-0 items-center gap-2.5">
+        {/* Drawer 2: Daylight, Twilight & Moon Schedule */}
+        {activePanel === "daylight" && (
+          <div
+            id="today-daylight-panel"
+            className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
                 <div
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
                   style={{
                     background: "var(--season-primary-soft)",
                     color: "var(--season-primary)",
                   }}
                 >
-                  <Shirt strokeWidth={1.9} className="h-4 w-4" />
+                  <DaylightConditionIcon
+                    astronomy={astronomy}
+                    activeSeason={activeSeason}
+                    isPreviewingOtherSeason={isPreviewingOtherSeason}
+                    strokeWidth={1.85}
+                    className="h-5 w-5"
+                  />
                 </div>
-                <div className="min-w-0">
-                  <p className="text-[10px] font-medium text-[var(--text-muted)]">
-                    What to wear
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    {isPreviewingOtherSeason
+                      ? `${season.shortName} Daylight`
+                      : astronomy.skyState}
                   </p>
-                  <p className="truncate text-[11.5px] font-semibold text-[var(--text-primary)]">
-                    {layering.headline}
+                  <p className="mono-num text-[11px] text-[var(--text-muted)]">
+                    {isPreviewingOtherSeason
+                      ? season.daylight
+                      : `Sun ${astronomy.sunAltitudeDeg.toFixed(1)}° · Moon ${astronomy.moonPhaseName} (${astronomy.moonIlluminationPct}%)`}
                   </p>
                 </div>
               </div>
-              {showWearDetail ? (
-                <ChevronUp
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                />
-              ) : (
-                <ChevronDown
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
-                />
-              )}
-            </button>
-          </div>
-
-          {showWearDetail && (
-            <p className="mt-2.5 rounded-xl bg-[var(--bg-surface-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-              {layering.layers}
-            </p>
-          )}
-
-          {isPreviewingOtherSeason && (
-            <div className="mt-2 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-xs">
-              <span className="text-[var(--text-muted)]">
-                Previewing {season.shortName}
-              </span>
               <button
                 type="button"
-                onClick={() => onSelectSeason(detectedSeason)}
-                className="font-semibold text-[var(--season-primary)]"
+                aria-label="Close daylight details"
+                onClick={() => setActivePanel(null)}
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
-                Back to {detectedProfile.shortName}
+                <X strokeWidth={1.8} className="h-4 w-4" />
               </button>
             </div>
-          )}
-        </div>
+
+            {!isPreviewingOtherSeason && astronomy.twilightSchedule.length > 0 ? (
+              <div className="divide-y divide-[var(--border-subtle)] rounded-2xl bg-[var(--bg-surface-solid)] px-3">
+                {astronomy.twilightSchedule.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-2 py-2 text-xs"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {row.label}
+                      </p>
+                      <p className="truncate text-[10.5px] text-[var(--text-muted)]">
+                        {row.detail}
+                      </p>
+                    </div>
+                    <span className="mono-num shrink-0 font-bold text-[var(--season-primary)]">
+                      {row.time}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-2xl bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {season.daylight} — {season.tagline}
+              </p>
+            )}
+
+            {!isPreviewingOtherSeason && (
+              <p className="text-[11px] text-[var(--text-secondary)]">
+                {astronomy.moonPhotoNote}
+              </p>
+            )}
+          </div>
+        )}
+
+        {/* Drawer 3: What to Wear & Condition-Matched Gear */}
+        {activePanel === "wear" && (
+          <div
+            id="today-wear-panel"
+            className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                  style={{
+                    background: "var(--season-primary-soft)",
+                    color: "var(--season-primary)",
+                  }}
+                >
+                  <WearIcon strokeWidth={1.85} className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    {layering.headline}
+                  </p>
+                  <p className="mono-num text-[11px] text-[var(--text-muted)]">
+                    {isPreviewingOtherSeason
+                      ? `${season.shortName} · ${season.typicalTempC}`
+                      : `Feels like ${formatTemp(effectiveFeelsLike)}C · Wind ${weather.windSpeedMs} m/s`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Close clothing details"
+                onClick={() => setActivePanel(null)}
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X strokeWidth={1.8} className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {wearDisplay.chips.map((chip) => (
+                <span
+                  key={chip}
+                  className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)]"
+                >
+                  {chip}
+                </span>
+              ))}
+            </div>
+
+            <p className="rounded-2xl bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {layering.layers}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => onOpenExplore("seasons")}
+              className="text-xs font-semibold text-[var(--season-primary)]"
+            >
+              Where to rent winter &amp; mountain gear in Abisko →
+            </button>
+          </div>
+        )}
+
+        {isPreviewingOtherSeason && (
+          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs">
+            <span className="text-[var(--text-muted)]">
+              Previewing {season.shortName}
+            </span>
+            <button
+              type="button"
+              onClick={() => onSelectSeason(detectedSeason)}
+              className="font-semibold text-[var(--season-primary)]"
+            >
+              Back to {detectedProfile.shortName}
+            </button>
+          </div>
+        )}
       </section>
 
       {/* 2. Interactive Trip Planner & Activity Search */}

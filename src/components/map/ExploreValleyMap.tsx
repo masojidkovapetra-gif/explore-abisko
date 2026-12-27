@@ -5,8 +5,6 @@ import {
   Backpack,
   BedDouble,
   Camera,
-  ChevronDown,
-  ChevronUp,
   Coffee,
   Download,
   Droplets,
@@ -15,6 +13,8 @@ import {
   Home,
   Info,
   Landmark,
+  Loader2,
+  LocateFixed,
   Maximize2,
   Mountain,
   Navigation,
@@ -45,9 +45,18 @@ interface ExploreValleyMapProps {
   selectedPinId?: string;
   onSelectPin?: (pinId: string) => void;
   defaultLayer?: MapLayerId;
+  fullBleed?: boolean;
 }
 
-type BaseMapStyle = "topo" | "street" | "satellite";
+type BaseMapStyle = "street" | "topo" | "satellite";
+
+interface UserLocation {
+  lat: number;
+  lng: number;
+  accuracy: number;
+}
+
+const ABISKO_CENTER: [number, number] = [68.352, 18.798];
 
 const HIKE_PINS = EXPLORE_MAP_PINS.filter((p) => p.layer === "trails");
 
@@ -316,20 +325,62 @@ function computeAllHikesBounds(): L.LatLngBounds {
   return L.latLngBounds(pts);
 }
 
+function haversineKm(
+  lat1: number,
+  lng1: number,
+  lat2: number,
+  lng2: number
+): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function formatDistanceAway(km: number): string {
+  if (km < 1) return `${Math.max(10, Math.round((km * 1000) / 10) * 10)} m away`;
+  if (km < 10) return `${km.toFixed(1)} km away`;
+  return `${Math.round(km)} km away`;
+}
+
+function createUserLocationIcon(): L.DivIcon {
+  return L.divIcon({
+    className: "explore-map-divicon",
+    iconSize: [28, 28],
+    iconAnchor: [14, 14],
+    html: `<div style="position:relative;width:28px;height:28px;">
+      <span class="user-loc-pulse" style="position:absolute;top:50%;left:50%;width:24px;height:24px;border-radius:9999px;background:rgba(37,99,235,0.42);"></span>
+      <span style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:9999px;background:#2563EB;border:3px solid #FFFFFF;box-shadow:0 2px 8px rgba(37,99,235,0.55);"></span>
+    </div>`,
+  });
+}
+
 export function ExploreValleyMap({
   selectedPinId: controlledPinId,
   onSelectPin,
   defaultLayer = "all",
+  fullBleed = false,
 }: ExploreValleyMapProps) {
   const [activeLayer, setActiveLayer] = useState<MapLayerId>(defaultLayer);
-  const [baseStyle, setBaseStyle] = useState<BaseMapStyle>("topo");
+  const [baseStyle, setBaseStyle] = useState<BaseMapStyle>("street");
   const [internalPinId, setInternalPinId] = useState<string>("map-kungsleden");
   const [focusNonce, setFocusNonce] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [showHikesList, setShowHikesList] = useState(false);
+  const [showHikesSheet, setShowHikesSheet] = useState(false);
   const [showPinCard, setShowPinCard] = useState<boolean>(() =>
     Boolean(controlledPinId && controlledPinId !== "map-kungsleden")
   );
+  const [userPos, setUserPos] = useState<UserLocation | null>(null);
+  const [isLocating, setIsLocating] = useState(false);
+  const [locationNotice, setLocationNotice] = useState<{
+    text: string;
+    isError?: boolean;
+    farFromAbisko?: boolean;
+  } | null>(null);
 
   const mapSectionRef = useRef<HTMLElement | null>(null);
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
@@ -337,6 +388,8 @@ export function ExploreValleyMap({
   const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const trailsLayerRef = useRef<L.LayerGroup | null>(null);
+  const userLayerRef = useRef<L.LayerGroup | null>(null);
+  const watchIdRef = useRef<number | null>(null);
 
   const activePinId = controlledPinId ?? internalPinId;
 
@@ -359,6 +412,17 @@ export function ExploreValleyMap({
     [selectedPin]
   );
 
+  const distanceToSelectedPin = useMemo(() => {
+    if (!userPos || !selectedPin) return null;
+    const km = haversineKm(
+      userPos.lat,
+      userPos.lng,
+      selectedPin.lat,
+      selectedPin.lng
+    );
+    return formatDistanceAway(km);
+  }, [userPos, selectedPin]);
+
   const fitAllHikes = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -368,6 +432,117 @@ export function ExploreValleyMap({
       animate: true,
       duration: 0.6,
     });
+  }, []);
+
+  const handleLocateMe = useCallback(() => {
+    if (!("geolocation" in navigator)) {
+      setLocationNotice({
+        text: "GPS is not available on this device.",
+        isError: true,
+      });
+      return;
+    }
+
+    // If we already have a live fix, smoothly re-center on user
+    if (userPos && watchIdRef.current !== null) {
+      const distKm = haversineKm(
+        userPos.lat,
+        userPos.lng,
+        ABISKO_CENTER[0],
+        ABISKO_CENTER[1]
+      );
+      mapRef.current?.flyTo([userPos.lat, userPos.lng], distKm > 30 ? 13 : 15, {
+        duration: 0.65,
+      });
+      if (distKm > 30) {
+        setLocationNotice({
+          text: `You · ${Math.round(distKm)} km from Abisko`,
+          farFromAbisko: true,
+        });
+      }
+      return;
+    }
+
+    setIsLocating(true);
+    setLocationNotice(null);
+
+    const handlePosition = (pos: GeolocationPosition, shouldFly: boolean) => {
+      const next: UserLocation = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+      };
+      setUserPos(next);
+      setIsLocating(false);
+
+      const distKm = haversineKm(
+        next.lat,
+        next.lng,
+        ABISKO_CENTER[0],
+        ABISKO_CENTER[1]
+      );
+
+      if (shouldFly) {
+        setShowPinCard(false);
+        setShowHikesSheet(false);
+        mapRef.current?.flyTo([next.lat, next.lng], distKm > 30 ? 13 : 15, {
+          duration: 0.75,
+        });
+        if (distKm > 30) {
+          setLocationNotice({
+            text: `You · ${Math.round(distKm)} km from Abisko`,
+            farFromAbisko: true,
+          });
+        } else {
+          setLocationNotice({
+            text: `Live GPS · ±${Math.round(next.accuracy)} m`,
+          });
+        }
+      }
+    };
+
+    const handleError = (err: GeolocationPositionError) => {
+      setIsLocating(false);
+      if (err.code === err.PERMISSION_DENIED) {
+        setLocationNotice({
+          text: "Location permission blocked — allow GPS in browser settings.",
+          isError: true,
+        });
+      } else if (err.code === err.TIMEOUT) {
+        setLocationNotice({
+          text: "GPS timed out — step outside or tap Locate again.",
+          isError: true,
+        });
+      } else {
+        setLocationNotice({
+          text: "Could not detect your position right now.",
+          isError: true,
+        });
+      }
+    };
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        handlePosition(pos, true);
+        if (watchIdRef.current !== null) {
+          navigator.geolocation.clearWatch(watchIdRef.current);
+        }
+        watchIdRef.current = navigator.geolocation.watchPosition(
+          (livePos) => handlePosition(livePos, false),
+          () => {
+            // Keep last good fix if a background watch tick fails
+          },
+          { enableHighAccuracy: true, maximumAge: 10_000, timeout: 15_000 }
+        );
+      },
+      handleError,
+      { enableHighAccuracy: true, timeout: 12_000, maximumAge: 15_000 }
+    );
+  }, [userPos]);
+
+  const handleBackToAbisko = useCallback(() => {
+    setLocationNotice(null);
+    mapRef.current?.flyTo(ABISKO_CENTER, 12, { duration: 0.7 });
   }, []);
 
   const handlePick = useCallback(
@@ -381,6 +556,7 @@ export function ExploreValleyMap({
         );
       }
       setInternalPinId(id);
+      setShowHikesSheet(false);
       setShowPinCard(true);
       setFocusNonce((n) => n + 1);
       onSelectPin?.(id);
@@ -397,6 +573,7 @@ export function ExploreValleyMap({
   const handleSelectLayer = (layer: MapLayerId) => {
     setActiveLayer(layer);
     setShowPinCard(false);
+    setShowHikesSheet(false);
     if (layer === "trails") {
       fitAllHikes();
     } else if (layer !== "all") {
@@ -416,9 +593,9 @@ export function ExploreValleyMap({
     if (!el || mapRef.current) return;
 
     const map = L.map(el, {
-      center: [68.352, 18.798],
+      center: ABISKO_CENTER,
       zoom: 12,
-      minZoom: 9,
+      minZoom: 3,
       maxZoom: 18,
       zoomControl: true,
       attributionControl: true,
@@ -427,23 +604,56 @@ export function ExploreValleyMap({
     map.zoomControl.setPosition("bottomright");
     map.on("click", () => {
       setShowPinCard(false);
+      setShowHikesSheet(false);
     });
 
     const trailsGroup = L.layerGroup().addTo(map);
     const markersGroup = L.layerGroup().addTo(map);
+    const userGroup = L.layerGroup().addTo(map);
 
     mapRef.current = map;
     trailsLayerRef.current = trailsGroup;
     markersLayerRef.current = markersGroup;
+    userLayerRef.current = userGroup;
 
     return () => {
+      if (watchIdRef.current !== null && "geolocation" in navigator) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
       tileLayerRef.current = null;
       markersLayerRef.current = null;
       trailsLayerRef.current = null;
+      userLayerRef.current = null;
     };
   }, []);
+
+  // Render live blue GPS dot & accuracy circle when user position updates
+  useEffect(() => {
+    const userGroup = userLayerRef.current;
+    if (!userGroup) return;
+    userGroup.clearLayers();
+    if (!userPos) return;
+
+    const clampedAccuracy = Math.min(Math.max(userPos.accuracy, 12), 1500);
+    L.circle([userPos.lat, userPos.lng], {
+      radius: clampedAccuracy,
+      color: "#2563EB",
+      weight: 1.2,
+      opacity: 0.35,
+      fillColor: "#3B82F6",
+      fillOpacity: 0.14,
+      interactive: false,
+    }).addTo(userGroup);
+
+    L.marker([userPos.lat, userPos.lng], {
+      icon: createUserLocationIcon(),
+      zIndexOffset: 1200,
+      interactive: false,
+    }).addTo(userGroup);
+  }, [userPos]);
 
   // Swap base tile layer (Topo / Street / Satellite)
   useEffect(() => {
@@ -488,6 +698,7 @@ export function ExploreValleyMap({
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
         setInternalPinId(pin.id);
+        setShowHikesSheet(false);
         setShowPinCard(true);
         setFocusNonce((n) => n + 1);
         onSelectPin?.(pin.id);
@@ -536,6 +747,7 @@ export function ExploreValleyMap({
             const pin = EXPLORE_MAP_PINS.find((p) => p.hikeId === route.hikeId);
             if (pin) {
               setInternalPinId(pin.id);
+              setShowHikesSheet(false);
               setShowPinCard(true);
               setFocusNonce((n) => n + 1);
               onSelectPin?.(pin.id);
@@ -591,16 +803,17 @@ export function ExploreValleyMap({
     });
   }, [selectedPin, focusNonce, showPinCard]);
 
-  // Recalculate tile viewport when toggling fullscreen
+  // Recalculate tile viewport when toggling fullscreen or layout mode
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     const t = setTimeout(() => map.invalidateSize(), 80);
     return () => clearTimeout(t);
-  }, [isFullscreen]);
+  }, [isFullscreen, fullBleed]);
 
   const handleHubJump = (hub: (typeof HUB_VIEWS)[number]) => {
     setShowPinCard(false);
+    setShowHikesSheet(false);
     if (hub.fitAllHikes) {
       fitAllHikes();
       return;
@@ -632,22 +845,35 @@ export function ExploreValleyMap({
   };
 
   return (
-    <div className="space-y-3">
-      <section
-        ref={mapSectionRef}
-        aria-label="Interactive Abisko map"
-        className={
-          isFullscreen
-            ? "fixed inset-0 z-[70] flex flex-col bg-[var(--bg-canvas)]"
+    <section
+      ref={mapSectionRef}
+      aria-label="Interactive Abisko map"
+      className={
+        isFullscreen
+          ? "fixed inset-0 z-[70] flex flex-col bg-[var(--bg-canvas)]"
+          : fullBleed
+            ? "relative w-full overflow-hidden border-y border-[var(--border-subtle)]"
             : "surface-card overflow-hidden"
-        }
+      }
+    >
+      {/* Full-Viewport Interactive Leaflet Canvas — Zero Grid Below */}
+      <div
+        className={`relative w-full ${
+          isFullscreen
+            ? "min-h-0 flex-1"
+            : fullBleed
+              ? "h-[calc(100dvh-136px)] min-h-[540px]"
+              : "h-[70dvh] min-h-[500px] sm:h-[620px]"
+        }`}
       >
-        {/* Single Compact Category Filter Strip */}
         <div
-          className={`no-scrollbar flex items-center gap-1.5 overflow-x-auto px-3 py-2.5 ${
-            isFullscreen ? "border-b border-[var(--border-subtle)]" : ""
-          }`}
-        >
+          ref={mapContainerRef}
+          className="h-full w-full"
+          style={{ zIndex: 1 }}
+        />
+
+        {/* Top Floating Category Filter Strip */}
+        <div className="no-scrollbar pointer-events-auto absolute top-2.5 inset-x-2.5 z-[400] flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {LAYERS.map((l) => {
             const active = activeLayer === l.id;
             const LayerIcon = l.Icon;
@@ -656,12 +882,15 @@ export function ExploreValleyMap({
                 key={l.id}
                 type="button"
                 onClick={() => handleSelectLayer(l.id)}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 text-[11px] font-semibold shadow-sm backdrop-blur-md transition-colors"
                 style={{
                   background: active
                     ? "var(--season-primary)"
-                    : "var(--bg-surface-elevated)",
-                  color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                    : "rgba(255, 255, 255, 0.94)",
+                  color: active ? "var(--season-ink)" : "#1C1B18",
+                  border: active
+                    ? "1px solid transparent"
+                    : "1px solid rgba(28, 27, 24, 0.1)",
                 }}
               >
                 {LayerIcon && (
@@ -670,7 +899,7 @@ export function ExploreValleyMap({
                 <span>{l.label}</span>
                 <span
                   className="mono-num text-[10px]"
-                  style={{ opacity: active ? 0.85 : 0.65 }}
+                  style={{ opacity: active ? 0.88 : 0.62 }}
                 >
                   {LAYER_COUNTS[l.id]}
                 </span>
@@ -679,273 +908,173 @@ export function ExploreValleyMap({
           })}
         </div>
 
-        {/* Large Interactive Leaflet Canvas with Floating Controls & Info Window */}
-        <div
-          className={`relative w-full ${
-            isFullscreen
-              ? "min-h-0 flex-1"
-              : "h-[68dvh] min-h-[500px] sm:h-[620px]"
-          }`}
-        >
-          <div
-            ref={mapContainerRef}
-            className="h-full w-full"
-            style={{ zIndex: 1 }}
-          />
-
-          {/* Bottom-Left Floating Quick Area Pills (hidden while info window is open) */}
-          {!showPinCard && (
-            <div className="no-scrollbar pointer-events-auto absolute bottom-6 left-2.5 right-14 z-[400] flex items-center gap-1 overflow-x-auto">
-              {HUB_VIEWS.map((h) => (
+        {/* Top-Right Floating Controls: Map/Topo/Sat + Live GPS Locate + Fullscreen */}
+        <div className="pointer-events-auto absolute top-12 right-2.5 z-[400] flex items-center gap-1.5">
+          <div className="inline-flex items-center rounded-full bg-white/94 p-0.5 shadow-sm ring-1 ring-black/10 backdrop-blur-md">
+            {(["street", "topo", "satellite"] as const).map((styleId) => {
+              const active = baseStyle === styleId;
+              return (
                 <button
-                  key={h.id}
+                  key={styleId}
                   type="button"
-                  onClick={() => handleHubJump(h)}
-                  className="shrink-0 rounded-full bg-white/92 px-2.5 py-1 text-[10.5px] font-semibold text-[#1C1B18] shadow-sm ring-1 ring-black/10 backdrop-blur-md transition-transform active:scale-95"
+                  onClick={() => setBaseStyle(styleId)}
+                  className="rounded-full px-2 py-1 text-[10px] font-bold transition-colors"
+                  style={{
+                    background: active ? "#1C1B18" : "transparent",
+                    color: active ? "#FFFFFF" : "#57544C",
+                  }}
                 >
-                  {h.label}
+                  {TILE_CONFIG[styleId].label}
                 </button>
-              ))}
-            </div>
-          )}
-
-          {/* Top-Right Floating Style Switcher + Fullscreen Button */}
-          <div className="pointer-events-auto absolute top-2.5 right-2.5 z-[400] flex items-center gap-1.5">
-            <div className="inline-flex items-center rounded-full bg-white/92 p-0.5 shadow-sm ring-1 ring-black/10 backdrop-blur-md">
-              {(["topo", "street", "satellite"] as const).map((styleId) => {
-                const active = baseStyle === styleId;
-                return (
-                  <button
-                    key={styleId}
-                    type="button"
-                    onClick={() => setBaseStyle(styleId)}
-                    className="rounded-full px-2 py-1 text-[10px] font-bold transition-colors"
-                    style={{
-                      background: active ? "#1C1B18" : "transparent",
-                      color: active ? "#FFFFFF" : "#57544C",
-                    }}
-                  >
-                    {TILE_CONFIG[styleId].label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <button
-              type="button"
-              id="map-fullscreen-toggle"
-              aria-label={isFullscreen ? "Close fullscreen map" : "Expand map"}
-              onClick={() => setIsFullscreen((v) => !v)}
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-white/92 text-[#1C1B18] shadow-sm ring-1 ring-black/10 backdrop-blur-md"
-            >
-              {isFullscreen ? (
-                <X strokeWidth={2.2} className="h-3.5 w-3.5" />
-              ) : (
-                <Maximize2 strokeWidth={2} className="h-3.5 w-3.5" />
-              )}
-            </button>
+              );
+            })}
           </div>
 
-          {/* Floating Mini Info Window (Opens on Pin or Trail Click) */}
-          {showPinCard && selectedPin && selectedDetail && (
-            <div
-              role="dialog"
-              aria-label={selectedDetail.title}
-              className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] p-3 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex items-start gap-2.5">
-                {selectedDetail.image ? (
-                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
-                    <img
-                      src={selectedDetail.image}
-                      alt={selectedDetail.title}
-                      className="night-media-filter h-full w-full object-cover"
-                    />
-                    <span
-                      className="absolute right-1 bottom-1 inline-flex h-5 w-5 items-center justify-center rounded-lg text-white shadow-sm ring-1 ring-white/80"
-                      style={{ background: pinHex(selectedPin, false) }}
-                      aria-hidden="true"
-                    >
-                      <PinGlyph
-                        iconType={resolvePinIconType(selectedPin)}
-                        className="h-3 w-3"
-                      />
-                    </span>
-                  </div>
-                ) : (
-                  <span
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
-                    style={{ background: pinHex(selectedPin, false) }}
-                    aria-hidden="true"
-                  >
-                    <PinGlyph
-                      iconType={resolvePinIconType(selectedPin)}
-                      className="h-5 w-5"
-                    />
-                  </span>
-                )}
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <h3 className="truncate text-[14px] leading-snug font-bold text-[var(--text-primary)]">
-                        {selectedDetail.title}
-                      </h3>
-                      <p className="truncate text-[11px] text-[var(--text-muted)]">
-                        {selectedDetail.hub}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Close spot details"
-                      onClick={() => setShowPinCard(false)}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    >
-                      <X strokeWidth={2.2} className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Context-Aware Detail Pills (Duration, Level, Price, Hours, etc.) */}
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    {selectedDetail.badges.slice(0, 4).map((b) => {
-                      const style = badgeToneStyle(b.tone);
-                      return (
-                        <span
-                          key={b.label}
-                          className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
-                          style={{ background: style.bg, color: style.fg }}
-                        >
-                          {b.label}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Short About Description */}
-              <p className="mt-2 line-clamp-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                {selectedDetail.about}
-              </p>
-
-              {selectedDetail.note && (
-                <p className="mt-1 line-clamp-1 text-[10.5px] text-[var(--text-muted)]">
-                  {selectedDetail.note}
-                </p>
-              )}
-
-              {/* Compact Actions */}
-              <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2">
-                {selectedDetail.gpxRoute && (
-                  <button
-                    type="button"
-                    onClick={() => downloadTrailGpx(selectedDetail.gpxRoute!)}
-                    className="mono-num inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
-                    style={{
-                      background: "var(--season-primary)",
-                      color: "var(--season-ink)",
-                    }}
-                  >
-                    <Download strokeWidth={2} className="h-3 w-3" />
-                    <span>GPX ({selectedDetail.gpxRoute.distanceKm} km)</span>
-                  </button>
-                )}
-                {selectedDetail.actionUrl && (
-                  <a
-                    href={selectedDetail.actionUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
-                    style={{
-                      background: "var(--season-primary)",
-                      color: "var(--season-ink)",
-                    }}
-                  >
-                    <span>{selectedDetail.actionLabel ?? "Website"}</span>
-                    <ExternalLink strokeWidth={1.9} className="h-3 w-3" />
-                  </a>
-                )}
-                <a
-                  href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-primary)]"
-                >
-                  <Navigation
-                    strokeWidth={1.85}
-                    className="h-3 w-3 text-[var(--season-primary)]"
-                  />
-                  <span>Directions ↗</span>
-                </a>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Collapsible Compact Directory of All 11 Mapped Hikes */}
-      {!isFullscreen && (
-        <section
-          aria-label="All 11 mapped Abisko hikes"
-          className="surface-card overflow-hidden"
-        >
           <button
             type="button"
-            onClick={() => setShowHikesList((v) => !v)}
-            className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
+            id="map-locate-me"
+            onClick={handleLocateMe}
+            aria-label="Show my live GPS position"
+            title="Show my position"
+            className="flex h-8 w-8 items-center justify-center rounded-full shadow-sm ring-1 backdrop-blur-md transition-transform active:scale-95"
+            style={{
+              background: userPos ? "#2563EB" : "rgba(255, 255, 255, 0.94)",
+              color: userPos ? "#FFFFFF" : "#1C1B18",
+              borderColor: userPos
+                ? "rgba(37, 99, 235, 0.4)"
+                : "rgba(0, 0, 0, 0.1)",
+            }}
           >
-            <div className="flex items-center gap-2">
-              <Route
-                strokeWidth={1.9}
-                className="h-4 w-4 text-[var(--season-primary)]"
-              />
-              <span className="text-xs font-bold text-[var(--text-primary)]">
-                All {HIKE_PINS.length} Hikes &amp; GPX
-              </span>
-            </div>
-            {showHikesList ? (
-              <ChevronUp
-                strokeWidth={1.8}
-                className="h-4 w-4 text-[var(--text-muted)]"
-              />
+            {isLocating ? (
+              <Loader2 strokeWidth={2.2} className="h-4 w-4 animate-spin" />
             ) : (
-              <ChevronDown
-                strokeWidth={1.8}
-                className="h-4 w-4 text-[var(--text-muted)]"
-              />
+              <LocateFixed strokeWidth={2.1} className="h-4 w-4" />
             )}
           </button>
 
-          {showHikesList && (
-            <div className="grid grid-cols-1 gap-2 border-t border-[var(--border-subtle)] p-3 sm:grid-cols-2">
+          <button
+            type="button"
+            id="map-fullscreen-toggle"
+            aria-label={isFullscreen ? "Close fullscreen map" : "Expand map"}
+            onClick={() => setIsFullscreen((v) => !v)}
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-white/94 text-[#1C1B18] shadow-sm ring-1 ring-black/10 backdrop-blur-md transition-transform active:scale-95"
+          >
+            {isFullscreen ? (
+              <X strokeWidth={2.2} className="h-4 w-4" />
+            ) : (
+              <Maximize2 strokeWidth={2} className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
+
+        {/* Floating Live GPS Status / Distance-from-Abisko Pill */}
+        {locationNotice && (
+          <div className="pointer-events-auto absolute top-[88px] left-2.5 right-2.5 z-[400] flex justify-start">
+            <div
+              role="status"
+              className="inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-[#1C1B18] shadow-md ring-1 ring-black/10 backdrop-blur-md"
+            >
+              <span
+                className="h-2 w-2 shrink-0 rounded-full"
+                style={{
+                  background: locationNotice.isError ? "#DC2626" : "#2563EB",
+                }}
+              />
+              <span className="truncate">{locationNotice.text}</span>
+              {locationNotice.farFromAbisko && (
+                <button
+                  type="button"
+                  onClick={handleBackToAbisko}
+                  className="rounded-full bg-[#1C1B18] px-2.5 py-0.5 text-[10px] font-bold text-white"
+                >
+                  Back to Abisko
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Dismiss location notice"
+                onClick={() => setLocationNotice(null)}
+                className="ml-0.5 text-[#57544C] hover:text-[#1C1B18]"
+              >
+                <X strokeWidth={2.2} className="h-3 w-3" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Bottom-Left Floating Quick Area Pills + Hikes Sheet Button (hidden when card/sheet open) */}
+        {!showPinCard && !showHikesSheet && (
+          <div className="no-scrollbar pointer-events-auto absolute bottom-6 left-2.5 right-14 z-[400] flex items-center gap-1.5 overflow-x-auto">
+            <button
+              type="button"
+              id="map-open-hikes-sheet"
+              onClick={() => setShowHikesSheet(true)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-[10.5px] font-bold shadow-sm backdrop-blur-md transition-transform active:scale-95"
+              style={{
+                background: "var(--season-primary)",
+                color: "var(--season-ink)",
+              }}
+            >
+              <Route strokeWidth={2} className="h-3 w-3" />
+              <span>{HIKE_PINS.length} Hikes</span>
+            </button>
+            {HUB_VIEWS.map((h) => (
+              <button
+                key={h.id}
+                type="button"
+                onClick={() => handleHubJump(h)}
+                className="shrink-0 rounded-full bg-white/94 px-2.5 py-1.5 text-[10.5px] font-semibold text-[#1C1B18] shadow-sm ring-1 ring-black/10 backdrop-blur-md transition-transform active:scale-95"
+              >
+                {h.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Floating Hikes & GPX Overlay Sheet (Replaces Below-Map Grid) */}
+        {showHikesSheet && (
+          <div
+            role="dialog"
+            aria-label="All 11 Abisko hikes and GPX tracks"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[460] flex max-h-[58%] flex-col overflow-hidden rounded-[22px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+              <div className="flex items-center gap-2">
+                <Route
+                  strokeWidth={2}
+                  className="h-4 w-4 text-[var(--season-primary)]"
+                />
+                <span className="text-xs font-bold text-[var(--text-primary)]">
+                  All {HIKE_PINS.length} Hikes &amp; GPX
+                </span>
+              </div>
+              <button
+                type="button"
+                aria-label="Close hikes list"
+                onClick={() => setShowHikesSheet(false)}
+                className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)]"
+              >
+                <X strokeWidth={2.2} className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] overflow-y-auto px-2 py-1">
               {HIKE_PINS.map((pin) => {
                 const route = pin.hikeId
                   ? getTrailRouteByHikeId(pin.hikeId)
                   : undefined;
-                const isSelected = selectedPin?.id === pin.id;
                 const color = pinHex(pin, false);
 
                 return (
                   <div
                     key={pin.id}
-                    className="flex items-center justify-between gap-2 rounded-2xl border p-2 transition-colors"
-                    style={{
-                      background: isSelected
-                        ? "var(--season-primary-soft)"
-                        : "var(--bg-surface-subtle)",
-                      borderColor: isSelected
-                        ? "var(--season-primary)"
-                        : "var(--border-subtle)",
-                    }}
+                    className="flex items-center justify-between gap-2 py-2 px-1.5"
                   >
                     <button
                       type="button"
                       onClick={() =>
-                        handlePick(pin.id, {
-                          ensureTrailsVisible: true,
-                          scrollToMap: true,
-                        })
+                        handlePick(pin.id, { ensureTrailsVisible: true })
                       }
                       className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                     >
@@ -974,7 +1103,7 @@ export function ExploreValleyMap({
                         type="button"
                         onClick={() => downloadTrailGpx(route)}
                         aria-label={`Download GPX for ${shortPinTitle(pin.label)}`}
-                        className="mono-num inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--season-primary)]"
+                        className="mono-num inline-flex shrink-0 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--season-primary)]"
                       >
                         <Download strokeWidth={1.8} className="h-3 w-3" />
                         <span>GPX</span>
@@ -984,9 +1113,151 @@ export function ExploreValleyMap({
                 );
               })}
             </div>
-          )}
-        </section>
-      )}
-    </div>
+          </div>
+        )}
+
+        {/* Floating Mini Info Window (Opens on Pin or Trail Click) */}
+        {showPinCard && selectedPin && selectedDetail && (
+          <div
+            role="dialog"
+            aria-label={selectedDetail.title}
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] rounded-[20px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] p-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start gap-2.5">
+              {selectedDetail.image ? (
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
+                  <img
+                    src={selectedDetail.image}
+                    alt={selectedDetail.title}
+                    className="night-media-filter h-full w-full object-cover"
+                  />
+                  <span
+                    className="absolute right-1 bottom-1 inline-flex h-5 w-5 items-center justify-center rounded-lg text-white shadow-sm ring-1 ring-white/80"
+                    style={{ background: pinHex(selectedPin, false) }}
+                    aria-hidden="true"
+                  >
+                    <PinGlyph
+                      iconType={resolvePinIconType(selectedPin)}
+                      className="h-3 w-3"
+                    />
+                  </span>
+                </div>
+              ) : (
+                <span
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs"
+                  style={{ background: pinHex(selectedPin, false) }}
+                  aria-hidden="true"
+                >
+                  <PinGlyph
+                    iconType={resolvePinIconType(selectedPin)}
+                    className="h-5 w-5"
+                  />
+                </span>
+              )}
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[14px] leading-snug font-bold text-[var(--text-primary)]">
+                      {selectedDetail.title}
+                    </h3>
+                    <p className="truncate text-[11px] text-[var(--text-muted)]">
+                      {selectedDetail.hub}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close spot details"
+                    onClick={() => setShowPinCard(false)}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    <X strokeWidth={2.2} className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                {/* Context-Aware Detail Pills (Duration, Level, Price, Live GPS Distance, etc.) */}
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  {distanceToSelectedPin && (
+                    <span className="mono-num inline-flex items-center gap-1 rounded-full bg-blue-500/12 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                      <LocateFixed strokeWidth={2.1} className="h-2.5 w-2.5" />
+                      {distanceToSelectedPin}
+                    </span>
+                  )}
+                  {selectedDetail.badges.slice(0, 4).map((b) => {
+                    const style = badgeToneStyle(b.tone);
+                    return (
+                      <span
+                        key={b.label}
+                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        style={{ background: style.bg, color: style.fg }}
+                      >
+                        {b.label}
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Short About Description */}
+            <p className="mt-2 line-clamp-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+              {selectedDetail.about}
+            </p>
+
+            {selectedDetail.note && (
+              <p className="mt-1 line-clamp-1 text-[10.5px] text-[var(--text-muted)]">
+                {selectedDetail.note}
+              </p>
+            )}
+
+            {/* Compact Actions */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2">
+              {selectedDetail.gpxRoute && (
+                <button
+                  type="button"
+                  onClick={() => downloadTrailGpx(selectedDetail.gpxRoute!)}
+                  className="mono-num inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                  style={{
+                    background: "var(--season-primary)",
+                    color: "var(--season-ink)",
+                  }}
+                >
+                  <Download strokeWidth={2} className="h-3 w-3" />
+                  <span>GPX ({selectedDetail.gpxRoute.distanceKm} km)</span>
+                </button>
+              )}
+              {selectedDetail.actionUrl && (
+                <a
+                  href={selectedDetail.actionUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
+                  style={{
+                    background: "var(--season-primary)",
+                    color: "var(--season-ink)",
+                  }}
+                >
+                  <span>{selectedDetail.actionLabel ?? "Website"}</span>
+                  <ExternalLink strokeWidth={1.9} className="h-3 w-3" />
+                </a>
+              )}
+              <a
+                href={`https://maps.google.com/?q=${selectedPin.lat},${selectedPin.lng}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-primary)]"
+              >
+                <Navigation
+                  strokeWidth={1.85}
+                  className="h-3 w-3 text-[var(--season-primary)]"
+                />
+                <span>Directions ↗</span>
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   );
 }

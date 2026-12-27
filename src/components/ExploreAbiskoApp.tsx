@@ -520,8 +520,10 @@ export function ExploreAbiskoApp() {
     navStack.length > 0 ? navStack[navStack.length - 1] : INITIAL_NAV;
   const backLabel = getNavLabel(backTarget);
 
+  const isMapTab = activeTab === "map";
+
   return (
-    <div className="min-h-dvh pb-28">
+    <div className={isMapTab ? "min-h-dvh pb-20" : "min-h-dvh pb-28"}>
       <TopBar
         themePref={themePref}
         resolvedTheme={resolvedTheme}
@@ -535,9 +537,21 @@ export function ExploreAbiskoApp() {
         onSelectSeason={(s) => setSelectedSeason(s === detectedSeason ? null : s)}
       />
 
-      <main className="mx-auto max-w-lg px-4 pt-2 pb-6">
+      <main
+        className={
+          isMapTab
+            ? "mx-auto w-full px-0 pt-0 pb-0"
+            : "mx-auto max-w-lg px-4 pt-2 pb-6"
+        }
+      >
         {showBackButton && (
-          <div className="mb-2.5 flex items-center">
+          <div
+            className={
+              isMapTab
+                ? "flex items-center px-3 py-1.5"
+                : "mb-2.5 flex items-center"
+            }
+          >
             <button
               type="button"
               id="in-app-back-btn"
@@ -616,6 +630,7 @@ export function ExploreAbiskoApp() {
             selectedPinId={selectedMapPinId}
             onSelectPin={setSelectedMapPinId}
             defaultLayer="all"
+            fullBleed
           />
         )}
 

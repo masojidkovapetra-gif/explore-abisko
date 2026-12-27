@@ -384,3 +384,28 @@ input[type="range"].nordic-slider::-moz-range-thumb {
   filter: grayscale(100%) sepia(100%) hue-rotate(-52deg) saturate(420%) brightness(0.38) contrast(1.2);
 }
 
+@keyframes userLocPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.75);
+    opacity: 0.72;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.15);
+    opacity: 0;
+  }
+}
+
+.user-loc-pulse {
+  animation: userLocPulse 2.1s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-loc-pulse {
+    animation: none;
+  }
+}
+
