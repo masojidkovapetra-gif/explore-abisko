@@ -1,9 +1,10 @@
-const STATIC_CACHE = "explore-abisko-pwa-v17";
-const API_CACHE = "explore-abisko-api-v17";
+const STATIC_CACHE = "explore-abisko-pwa-v18";
+const API_CACHE = "explore-abisko-api-v18";
 
 const PRECACHE_URLS = [
   "./",
   "./manifest.webmanifest",
+  "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",

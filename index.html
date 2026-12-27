@@ -11,15 +11,16 @@
       name="description"
       content="Minimalist mobile-first visitor PWA for Abisko, Sweden (68.35° N). Live Arctic weather, Northern Lights verdict, small hikes &amp; lakes, skiing, dining, stays, transport, seasons, and offline valley map."
     />
-    <meta name="theme-color" content="#F4F7FA" />
+    <meta name="theme-color" content="#F6F4EF" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Explore Abisko" />
 
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=2" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -28,8 +29,29 @@
       rel="stylesheet"
     />
   </head>
-  <body class="min-h-dvh">
-    <div id="root"></div>
+  <body class="min-h-dvh" style="background-color:#F6F4EF;color:#1C1B18;">
+    <div id="root">
+      <!-- Clean, simple, real pre-mount launch screen (replaced immediately on hydration) -->
+      <div
+        style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:#F6F4EF;color:#1C1B18;font-family:Inter,system-ui,-apple-system,sans-serif;"
+      >
+        <img
+          src="./icons/icon.svg"
+          alt="Explore Abisko"
+          width="68"
+          height="68"
+          style="border-radius:18px;box-shadow:0 8px 24px -10px rgba(20,37,52,0.35);"
+        />
+        <div style="text-align:center;">
+          <div style="font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#1C1B18;">
+            Explore Abisko
+          </div>
+          <div style="margin-top:4px;font-size:11px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#848076;">
+            68.35° N · Swedish Lapland
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
