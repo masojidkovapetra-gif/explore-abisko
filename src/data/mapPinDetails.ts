@@ -1,0 +1,479 @@
+import type { MapPin } from "@/lib/types";
+import { HIKES } from "./hikes";
+import { EAT_PLACES, STAY_PLACES } from "./stayAndEat";
+import { SKI_OPTIONS } from "./skiAndActivities";
+import { getTrailRouteByHikeId, type TrailRouteLine } from "./trailGpx";
+
+export interface MapDetailBadge {
+  label: string;
+  tone?: "easy" | "moderate" | "hard" | "accent" | "neutral";
+}
+
+export interface MapPinRichDetail {
+  title: string;
+  hub: string;
+  image?: string;
+  badges: MapDetailBadge[];
+  about: string;
+  note?: string;
+  gpxRoute?: TrailRouteLine;
+  actionUrl?: string;
+  actionLabel?: string;
+}
+
+const SIGHT_AND_EXTRA_DETAILS: Record<
+  string,
+  Omit<MapPinRichDetail, "title" | "hub">
+> = {
+  "map-naturum": {
+    image: "./images/place-abisko-park.jpg",
+    badges: [
+      { label: "Free Entry", tone: "easy" },
+      { label: "1 min from STF", tone: "neutral" },
+      { label: "Visitor Center", tone: "accent" },
+    ],
+    about:
+      "Abisko National Park's official visitor center with exhibitions on Arctic wildlife, geology, and Sámi heritage — plus park rangers for live trail conditions, maps, and free toilets.",
+    note: "Great indoor warm-up stop; check daily ranger talks in summer & winter.",
+    actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
+    actionLabel: "Park Info",
+  },
+  "map-fjallboden": {
+    image: "./images/eat-fjallboden.jpg",
+    badges: [
+      { label: "Gear Rental", tone: "accent" },
+      { label: "Open to all", tone: "easy" },
+      { label: "At STF", tone: "neutral" },
+    ],
+    about:
+      "STF's outdoor shop and rental center lending touring skis, snowshoes, winter parkas, insulated boots, pulka sleds, summer tents, and Trangia stoves — plus trail snacks & gas canisters.",
+    note: "Pre-book skis & winter suits by email at least a week ahead in high season.",
+    actionUrl:
+      "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/shop/",
+    actionLabel: "Rental Info",
+  },
+  "map-samevistet": {
+    image: "./images/nature-sami.jpg",
+    badges: [
+      { label: "Free", tone: "easy" },
+      { label: "5 min walk", tone: "neutral" },
+      { label: "Sámi Heritage", tone: "accent" },
+    ],
+    about:
+      "Open-air historic Sámi camp tucked in the mountain birch forest just south of Naturum, featuring traditional turf huts (goahti) and elevated wooden food storehouses (njalla).",
+    note: "Accessible year-round on foot or snowshoes along the easy forest trail.",
+  },
+  "map-lapporten-view": {
+    image: "./images/season-autumn.jpg",
+    badges: [
+      { label: "Viewpoint", tone: "accent" },
+      { label: "Easy · 6 min", tone: "easy" },
+      { label: "Photo Spot", tone: "neutral" },
+    ],
+    about:
+      "Clear open vantage point northeast of STF Turiststation offering an unobstructed view straight into the iconic U-shaped Lapporten (Čuonjávággi) mountain gate.",
+    note: "Best light at sunrise, blue hour, or during autumn ruska.",
+  },
+  "map-utsiktskullen": {
+    image: "./images/place-stf.jpg",
+    badges: [
+      { label: "Viewpoint", tone: "accent" },
+      { label: "Easy · 5 min", tone: "easy" },
+      { label: "Panorama", tone: "neutral" },
+    ],
+    about:
+      "Small elevated lookout knoll right behind STF Turiststation with sweeping views across Lake Torneträsk, Abiskojåkka delta, and Mt. Njullá.",
+    note: "Easy 5-minute stroll — wear microspikes if snowy or icy.",
+  },
+  "map-rallarmuseet": {
+    image: "./images/place-abisko-village.jpg",
+    badges: [
+      { label: "Museum", tone: "accent" },
+      { label: "5 min from STF", tone: "neutral" },
+      { label: "History", tone: "neutral" },
+    ],
+    about:
+      "Small local museum near Abiskojåkka telling the dramatic story of the 1900s iron-ore railway builders (Rallare) and WWII Arctic border defense along Malmbanan.",
+    note: "Seasonal opening hours — check at STF reception or Naturum.",
+  },
+  "map-ans-station": {
+    image: "./images/place-abisko-village.jpg",
+    badges: [
+      { label: "Since 1913", tone: "accent" },
+      { label: "10 min from Östra", tone: "neutral" },
+      { label: "Arctic Science", tone: "neutral" },
+    ],
+    about:
+      "One of the world's oldest Arctic climate and permafrost research stations, operated by the Swedish Polar Research Secretariat with over a century of continuous subarctic records.",
+    note: "Active research campus — admire from the public lakeside trail.",
+  },
+  "map-stf-campsite": {
+    image: "./images/place-abisko-park.jpg",
+    badges: [
+      { label: "Legal Camping", tone: "easy" },
+      { label: "Showers & Kitchen", tone: "neutral" },
+      { label: "7 min from STF", tone: "neutral" },
+    ],
+    about:
+      "Official National Park tenting and campervan area just east of STF Turiststation with access to heated service house, showers, drying room, and cooking facilities.",
+    note: "Wild camping is forbidden inside Abisko National Park outside designated sites.",
+    actionUrl:
+      "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/",
+    actionLabel: "STF Info",
+  },
+  "map-nuolja-lift": {
+    image: "./images/place-njulla.jpg",
+    badges: [
+      { label: "Chairlift", tone: "accent" },
+      { label: "20 min ride", tone: "neutral" },
+      { label: "Off-Piste: Challenging", tone: "hard" },
+    ],
+    about:
+      "2-seat open chairlift rising 500 vertical meters up Mt. Njullá to Aurora Sky Station (900 m) — used for winter aurora nights, off-piste freeride powder, and summer Midnight Sun hiking.",
+    note: "Avalanche transceiver, shovel & probe mandatory for Nuolja off-piste skiing.",
+    actionUrl:
+      "https://www.swedishtouristassociation.com/guides/aurora-sky-station/",
+    actionLabel: "Lift & Tickets",
+  },
+  "map-abiskojaure-cabin": {
+    image: "./images/place-abiskojaure.jpg",
+    badges: [
+      { label: "Mountain Cabin", tone: "accent" },
+      { label: "4–6 h · 14 km", tone: "moderate" },
+      { label: "Wood Sauna", tone: "neutral" },
+    ],
+    about:
+      "Scenic STF wilderness huts beside Lake Abiskojaure marking the end of Kungsleden Stage 1, with cozy wood-heated bunks, lakeside sauna, and a small provisions shop (in season).",
+    note: "Seasonal hut hosts (late Feb–Apr & mid-Jun–Sep); emergency room open year-round.",
+    actionUrl:
+      "https://www.swedishtouristassociation.com/facilities/stf-abiskojaure-mountain-cabin/",
+    actionLabel: "STF Cabin",
+  },
+  "map-laktatjakko-stuga": {
+    image: "./images/place-riksgransen.jpg",
+    badges: [
+      { label: "1,228 m Elevation", tone: "accent" },
+      { label: "Challenging · 9 km", tone: "hard" },
+      { label: "Famous Waffles", tone: "neutral" },
+    ],
+    about:
+      "Sweden's highest mountain station, nestled in a dramatic alpine saddle above Björkliden — famous for warm cloudberry waffles, cozy rooms, sauna, and guided winter snowcat or ski-touring trips.",
+    note: "Check seasonal opening dates (spring ski season & summer) before heading up.",
+    actionUrl: "https://bjorkliden.com/en/boende/laktatjakko-fjallstation/",
+    actionLabel: "Station Info",
+  },
+  "map-bjorkliden-lifts": {
+    image: "./images/place-bjorkliden.jpg",
+    badges: [
+      { label: "23 Groomed Slopes", tone: "accent" },
+      { label: "All levels", tone: "easy" },
+      { label: "Mid-Feb – May", tone: "neutral" },
+    ],
+    about:
+      "Family-friendly Arctic ski resort 9 km west of Abisko with Sweden's third-largest vertical drop (538 m), ski rentals, green runs, and panoramic Lapporten views on every descent.",
+    note: "10 min by train from Abisko; lift pass also covers Riksgränsen.",
+    actionUrl: "https://bjorkliden.com/en/",
+    actionLabel: "Ski Resort",
+  },
+  "map-riksgransen-ski": {
+    image: "./images/place-riksgransen.jpg",
+    badges: [
+      { label: "Freeride & Resort", tone: "accent" },
+      { label: "Moderate – Hard", tone: "hard" },
+      { label: "Late Feb – May", tone: "neutral" },
+    ],
+    about:
+      "World-famous Arctic ski resort right on the Swedish-Norwegian border, legendary for deep Atlantic snowpack, off-piste bowls, and late-night Midnight Sun skiing in May.",
+    note: "30 min direct train west from Abisko — ski right back to the station.",
+    actionUrl: "https://riksgransen.se/en/",
+    actionLabel: "Riksgränsen",
+  },
+  // Extra Eat Pins
+  "map-rest-lapporten": {
+    image: "./images/eat-lapporten.jpg",
+    badges: [
+      { label: "Book Ahead", tone: "moderate" },
+      { label: "Nordic Dining", tone: "accent" },
+      { label: "Hotell Fjället", tone: "neutral" },
+    ],
+    about:
+      "Panoramic Nordic dining room inside Hotell Fjället in Björkliden serving Arctic char, reindeer, and local Swedish dishes with floor-to-ceiling views of Lapporten.",
+    note: "Easy 10-min train hop from Abisko; reserve dinner in peak ski season.",
+    actionUrl: "https://bjorkliden.com/en/",
+    actionLabel: "Restaurant Info",
+  },
+  "map-snobaren": {
+    image: "./images/place-bjorkliden.jpg",
+    badges: [
+      { label: "Drop-in", tone: "easy" },
+      { label: "Slope Café", tone: "accent" },
+      { label: "Winter & Spring", tone: "neutral" },
+    ],
+    about:
+      "Cozy slope-side café and après-ski bar at the base of Björkliden ski lifts serving warm waffles, hot chocolate, and light lunches.",
+    note: "Open during ski lift operating season (Feb – early May).",
+  },
+  // Aurora Spots
+  "map-aurora-shore": {
+    image: "./images/aurora-lapporten.jpg",
+    badges: [
+      { label: "Easy · 10 min walk", tone: "easy" },
+      { label: "North Horizon", tone: "accent" },
+      { label: "Very Dark Sky", tone: "neutral" },
+    ],
+    about:
+      "Wide, open lakeshore by the STF wood-fired sauna with a huge unobstructed northern horizon over Lake Torneträsk — one of Abisko's best walk-to Northern Lights spots.",
+    note: "Dress for sub-zero wind off the lake; avoid thin ice near river inlets.",
+  },
+  "map-aurora-marina": {
+    image: "./images/aurora-lapporten.jpg",
+    badges: [
+      { label: "Easy · 10 min walk", tone: "easy" },
+      { label: "Open Waterfront", tone: "accent" },
+      { label: "From Abisko Östra", tone: "neutral" },
+    ],
+    about:
+      "Quiet dark boat harbor north of Abisko Östra village with wide skies over Torneträsk and Lapporten silhouetted to the southeast.",
+    note: "Bring a red-light headlamp and microspikes for the icy path down from the village.",
+  },
+  "map-aurora-skystation": {
+    image: "./images/eat-skystation.jpg",
+    badges: [
+      { label: "900 m Altitude", tone: "accent" },
+      { label: "20 min chairlift", tone: "easy" },
+      { label: "Book Ahead", tone: "moderate" },
+    ],
+    about:
+      "Elevated viewing terrace high on Mt. Njullá above low valley haze, with warm expedition overalls included on evening aurora tickets and a cozy café inside.",
+    note: "Chairlift pauses in high winds — check STF wind status on the day.",
+    actionUrl:
+      "https://www.swedishtouristassociation.com/guides/aurora-sky-station/",
+    actionLabel: "Sky Station",
+  },
+  "map-aurora-fagelkullen": {
+    image: "./images/nature-tornetrask.jpg",
+    badges: [
+      { label: "Easy · 12 min walk", tone: "easy" },
+      { label: "Wind Shelter", tone: "accent" },
+      { label: "Delta Panorama", tone: "neutral" },
+    ],
+    about:
+      "Elevated bird-watching hill and wooden wind shelter overlooking the Abiskojåkka delta — great dark-sky spot away from STF building lights.",
+    note: "Carry a warm thermos and sit pad; snowshoes helpful after heavy snowfall.",
+  },
+  "map-aurora-ravnabben": {
+    image: "./images/place-stornabben.jpg",
+    badges: [
+      { label: "Moderate · 35 min", tone: "moderate" },
+      { label: "360° Dark Sky", tone: "accent" },
+      { label: "Quiet Ridge", tone: "neutral" },
+    ],
+    about:
+      "Quiet elevated ridge just south of Stornabben with zero village glare and 360-degree views of both the northern sky and Lapporten.",
+    note: "Bring microspikes or snowshoes, headlamp, and wind shell.",
+  },
+  // Transport Pins
+  "map-train-stf": {
+    image: "./images/place-stf.jpg",
+    badges: [
+      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "2 min to STF", tone: "easy" },
+      { label: "No ticket booth", tone: "neutral" },
+    ],
+    about:
+      "Train stop serving STF Abisko Turiststation, Naturum, Kungsleden trailhead, and Nuolja Chairlift. Buy tickets online via SJ or Vy before boarding.",
+    note: "2 km west of Abisko Östra — double-check which Abisko stop is on your ticket.",
+    actionUrl: "https://www.sj.se/en",
+    actionLabel: "Book on SJ.se",
+  },
+  "map-train-ostra": {
+    image: "./images/place-abisko-village.jpg",
+    badges: [
+      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "Village Stop", tone: "easy" },
+      { label: "No ticket booth", tone: "neutral" },
+    ],
+    about:
+      "Main village station serving Abisko Östra, Mountain Lodge, Abisko Guesthouse, Abisko.net, and GF Supermarket. Direct trains to Kiruna, Stockholm, Björkliden, and Narvik.",
+    note: "Buy tickets in the SJ or Vy app before boarding.",
+    actionUrl: "https://www.sj.se/en",
+    actionLabel: "Book on SJ.se",
+  },
+  "map-train-bjorkliden": {
+    image: "./images/place-bjorkliden.jpg",
+    badges: [
+      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "10 min from Abisko", tone: "easy" },
+      { label: "Ski & Silverfallet", tone: "neutral" },
+    ],
+    about:
+      "Scenic hillside station for Björkliden ski resort, Hotell Fjället, and the 10-minute walk east to Silverfallet waterfall.",
+    note: "8-minute uphill walk from platform to Hotell Fjället.",
+    actionUrl: "https://www.sj.se/en",
+    actionLabel: "Book on SJ.se",
+  },
+  "map-bus-fuel-ostra": {
+    image: "./images/place-abisko-village.jpg",
+    badges: [
+      { label: "Bus 91 Stop", tone: "accent" },
+      { label: "Card-Only Fuel", tone: "neutral" },
+      { label: "E10 Highway", tone: "neutral" },
+    ],
+    about:
+      "Länstrafiken Norrbotten Bus 91 stop (Kiruna ⇄ Abisko ⇄ Björkliden ⇄ Riksgränsen) right beside Abisko's only automated 24/7 fuel pump and GF Supermarket.",
+    note: "Check seasonal Bus 91 timetables ahead; contactless cards work on the bus and pump.",
+    actionUrl: "https://lanstrafikennorrbotten.se/",
+    actionLabel: "Bus Timetable",
+  },
+  "map-train-laktatjakka": {
+    image: "./images/place-trollsjon.jpg",
+    badges: [
+      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "20 min W of Abisko", tone: "neutral" },
+      { label: "Trollsjön Start", tone: "easy" },
+    ],
+    about:
+      "Remote railway halt right at the entrance to Kärkevagge valley — the direct trailhead for hiking to Sweden's clearest glacial lake, Trollsjön (9.5 km RT).",
+    note: "Check return train times carefully before starting the hike.",
+    actionUrl: "https://www.sj.se/en",
+    actionLabel: "Book on SJ.se",
+  },
+  "map-train-riksgransen": {
+    image: "./images/place-riksgransen.jpg",
+    badges: [
+      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "30 min W of Abisko", tone: "neutral" },
+      { label: "Norway Border", tone: "neutral" },
+    ],
+    about:
+      "Ski-to-platform train stop right at Riksgränsen ski resort on the Swedish-Norwegian border — ideal for car-free spring skiing or continuing to Narvik.",
+    note: "2-minute walk from the train directly to the ski lifts and hotel.",
+    actionUrl: "https://www.sj.se/en",
+    actionLabel: "Book on SJ.se",
+  },
+  "map-heliport": {
+    image: "./images/place-abisko-village.jpg",
+    badges: [
+      { label: "Heliport", tone: "accent" },
+      { label: "Pre-book Flights", tone: "moderate" },
+      { label: "Abisko Östra", tone: "neutral" },
+    ],
+    about:
+      "Arctic helicopter base south of Abisko Mountain Lodge offering scenic Lapporten flights, Kebnekaise transfers, and spring backcountry heli-skiing drops (outside National Park).",
+    note: "Flights are strictly weather-dependent and must be arranged ahead.",
+  },
+};
+
+export function getMapPinDetail(pin: MapPin): MapPinRichDetail {
+  const cleanTitle = pin.label.replace(/^Train:\s*/i, "");
+
+  // 1. Hike / Trail Pin
+  if (pin.hikeId) {
+    const hike = HIKES.find((h) => h.id === pin.hikeId);
+    const route = getTrailRouteByHikeId(pin.hikeId);
+    if (hike) {
+      const levelTone: MapDetailBadge["tone"] =
+        hike.difficulty === "Very Easy" || hike.difficulty === "Easy"
+          ? "easy"
+          : hike.difficulty === "Moderate"
+            ? "moderate"
+            : "hard";
+
+      return {
+        title: hike.name,
+        hub: hike.trailhead,
+        image: hike.image,
+        badges: [
+          { label: hike.difficulty, tone: levelTone },
+          { label: hike.duration, tone: "neutral" },
+          {
+            label: `${route ? `${route.distanceKm} km` : hike.distanceKm}${hike.elevationGainM > 0 ? ` · +${hike.elevationGainM} m` : ""}`,
+            tone: "accent",
+          },
+        ],
+        about: hike.summary,
+        note: hike.localTip,
+        gpxRoute: route,
+      };
+    }
+  }
+
+  // 2. Stay Pin
+  const stay = STAY_PLACES.find((s) => s.mapPointId === pin.id);
+  if (stay) {
+    const badges: MapDetailBadge[] = [
+      { label: stay.priceTier, tone: "accent" },
+      { label: stay.type, tone: "neutral" },
+      { label: stay.walkToTrain, tone: "neutral" },
+    ];
+    if (stay.hasSauna) badges.push({ label: "Sauna", tone: "easy" });
+    if (stay.hasKitchen) badges.push({ label: "Kitchen", tone: "neutral" });
+
+    return {
+      title: stay.name,
+      hub: stay.hubLabel,
+      image: stay.image,
+      badges,
+      about: stay.summary,
+      note: stay.bestFor,
+      actionUrl: stay.url,
+      actionLabel: "Website",
+    };
+  }
+
+  // 3. Eat / Grocery / Café Pin
+  const eat = EAT_PLACES.find((e) => e.mapPointId === pin.id);
+  if (eat) {
+    const bookingTone: MapDetailBadge["tone"] =
+      eat.booking === "Book Ahead"
+        ? "moderate"
+        : eat.booking === "Drop-in"
+          ? "easy"
+          : "neutral";
+    const actionUrl =
+      eat.id === "brasserie-fjallkoket"
+        ? "https://abiskomountainlodge.se/"
+        : eat.id === "restaurant-kungsleden" ||
+            eat.id === "bistro-storstugan" ||
+            eat.id === "aurora-sky-station-cafe"
+          ? "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/"
+          : undefined;
+
+    return {
+      title: eat.name,
+      hub: eat.hubLabel,
+      image: eat.image,
+      badges: [
+        { label: eat.booking, tone: bookingTone },
+        { label: eat.kind, tone: "accent" },
+        { label: eat.hoursNote, tone: "neutral" },
+      ],
+      about: eat.summary,
+      note: eat.mustKnow,
+      actionUrl,
+      actionLabel: actionUrl ? "Website" : undefined,
+    };
+  }
+
+  // 4. Ski / Sight / Aurora / Transport custom rich details
+  const extra = SIGHT_AND_EXTRA_DETAILS[pin.id];
+  if (extra) {
+    return {
+      title: cleanTitle,
+      hub: pin.hub,
+      ...extra,
+    };
+  }
+
+  // 5. Fallback (e.g. if a ski option or generic pin is ever added)
+  const skiMatch = SKI_OPTIONS.find((s) =>
+    pin.label.toLowerCase().includes(s.name.split(" ")[0].toLowerCase())
+  );
+  return {
+    title: cleanTitle,
+    hub: pin.hub,
+    image: skiMatch?.image,
+    badges: [{ label: pin.walkNote, tone: "neutral" }],
+    about: pin.subtitle,
+  };
+}
