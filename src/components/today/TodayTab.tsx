@@ -421,12 +421,6 @@ export function TodayTab({
 
   const isSummerSeason = activeSeason === "summer" || astronomy.isMidnightSun;
   const activeAuroraVerdict = isDarkForAurora ? verdict : tonightVerdict;
-  const verdictAccent =
-    activeAuroraVerdict.tone === "go"
-      ? { fg: "var(--accent-go)", bg: "var(--accent-go-soft)" }
-      : activeAuroraVerdict.tone === "wait"
-        ? { fg: "var(--accent-wait)", bg: "var(--accent-wait-soft)" }
-        : { fg: "var(--text-secondary)", bg: "var(--bg-surface-elevated)" };
 
   const { conditionTag, ideas: todayIdeas } = getSmartTodayPlan(
     activeSeason,
@@ -483,11 +477,27 @@ export function TodayTab({
     else onOpenTab("aurora");
   };
 
+  const [leadIdea, ...secondaryIdeas] = todayIdeas;
+
+  const auroraTileGlow =
+    activeAuroraVerdict.tone === "go"
+      ? "linear-gradient(145deg, #0D1A18 0%, #102A24 55%, #163E31 100%)"
+      : activeAuroraVerdict.tone === "wait"
+        ? "linear-gradient(145deg, #131820 0%, #1A2430 58%, #29261E 100%)"
+        : "linear-gradient(145deg, #11151B 0%, #18202B 60%, #1D2532 100%)";
+
+  const auroraDotColor =
+    activeAuroraVerdict.tone === "go"
+      ? "#4ADE80"
+      : activeAuroraVerdict.tone === "wait"
+        ? "#FBBF24"
+        : "#94A3B8";
+
   return (
     <div className="space-y-6">
-      {/* 1. Dramatic Photo-First Hero + Clickable Weather + Crisp Essentials */}
+      {/* 1. Cinematic Hero + Unified Weather & Aurora Top Bento */}
       <section className="surface-card overflow-hidden">
-        <div className="relative h-[370px] w-full overflow-hidden sm:h-[410px]">
+        <div className="relative h-[380px] w-full overflow-hidden sm:h-[420px]">
           <img
             key={season.id}
             src={season.heroImage}
@@ -498,36 +508,58 @@ export function TodayTab({
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(16,16,14,0.22) 0%, rgba(16,16,14,0.06) 38%, rgba(16,16,14,0.34) 68%, var(--season-scrim) 100%)",
+                "linear-gradient(180deg, rgba(14,16,18,0.28) 0%, rgba(14,16,18,0.05) 35%, rgba(14,16,18,0.35) 66%, rgba(12,14,17,0.86) 100%)",
             }}
           />
 
-          <div className="absolute inset-x-4 top-4 flex items-center justify-between gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/42 px-3 py-1.5 text-[11px] font-medium text-white backdrop-blur-md">
-              <ActiveSeasonIcon strokeWidth={1.8} className="h-3.5 w-3.5" />
+          {/* Top Floating Atmospheric Bar: Date + Quick Weather & Aurora Pills */}
+          <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/42 px-3 py-1.5 text-[11px] font-medium text-white ring-1 ring-white/15 backdrop-blur-md">
+              <ActiveSeasonIcon strokeWidth={1.85} className="h-3.5 w-3.5" />
               <span>{astronomy.localDateStr}</span>
             </span>
 
-            <button
-              type="button"
-              id="today-weather-toggle"
-              aria-expanded={showWeatherDetail}
-              onClick={() => setShowWeatherDetail((v) => !v)}
-              className="mono-num inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/48 px-3.5 py-1.5 text-[11.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
-              title="Tap for Abisko live weather & forecast"
-            >
-              <CurrentWeatherIcon strokeWidth={1.9} className="h-3.5 w-3.5" />
-              <span>{formatTemp(weather.temperatureC)}C</span>
-              {showWeatherDetail ? (
-                <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
-              ) : (
-                <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
+            <div className="flex items-center gap-1.5">
+              {!isSummerSeason && (
+                <button
+                  type="button"
+                  onClick={() => onOpenTab("aurora")}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
+                  title="Open Aurora Forecast"
+                >
+                  <span
+                    className="h-2 w-2 rounded-full"
+                    style={{
+                      background: auroraDotColor,
+                      boxShadow: `0 0 8px ${auroraDotColor}`,
+                    }}
+                  />
+                  <span>Aurora</span>
+                </button>
               )}
-            </button>
+
+              <button
+                type="button"
+                id="today-weather-toggle"
+                aria-expanded={showWeatherDetail}
+                onClick={() => setShowWeatherDetail((v) => !v)}
+                className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-black/52 px-3 py-1.5 text-[11.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
+                title="Tap for Abisko live weather & forecast"
+              >
+                <CurrentWeatherIcon strokeWidth={1.9} className="h-3.5 w-3.5" />
+                <span>{formatTemp(weather.temperatureC)}C</span>
+                {showWeatherDetail ? (
+                  <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
+                ) : (
+                  <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
+                )}
+              </button>
+            </div>
           </div>
 
+          {/* Hero Editorial Greeting */}
           <div className="absolute inset-x-5 bottom-5 text-white">
-            <h1 className="font-display text-[32px] leading-[1.08] font-semibold tracking-[-0.01em] text-white drop-shadow-sm">
+            <h1 className="font-display text-[32px] leading-[1.06] font-bold tracking-[-0.03em] text-white drop-shadow-sm">
               {astronomy.timeGreeting}
             </h1>
             <p className="mt-1.5 text-[13px] font-medium text-white/90">
@@ -536,11 +568,141 @@ export function TodayTab({
           </div>
         </div>
 
+        {/* Live Weather + Northern Lights Bento Pair — Right Below the Hero */}
+        <div className="grid grid-cols-2 gap-2.5 p-3">
+          {/* Weather Bento Tile (Clickable for Forecast) */}
+          <button
+            type="button"
+            onClick={() => setShowWeatherDetail((v) => !v)}
+            aria-expanded={showWeatherDetail}
+            className="flex flex-col justify-between rounded-[18px] border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3.5 text-left transition-all active:scale-[0.98]"
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+                <CurrentWeatherIcon
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 text-[var(--season-primary)]"
+                />
+                <span>Weather</span>
+              </span>
+              <span className="text-[var(--text-muted)]">
+                {showWeatherDetail ? (
+                  <ChevronUp strokeWidth={2} className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown strokeWidth={2} className="h-3.5 w-3.5" />
+                )}
+              </span>
+            </div>
+
+            <div className="mt-2.5 flex items-baseline gap-1.5">
+              <span className="mono-num text-[26px] leading-none font-bold tracking-tight text-[var(--text-primary)]">
+                {formatTemp(weather.temperatureC)}
+              </span>
+              <span className="truncate text-[11.5px] font-medium text-[var(--text-secondary)]">
+                {currentWeatherInfo.label}
+              </span>
+            </div>
+
+            <p className="mono-num mt-2 truncate text-[10.5px] text-[var(--text-muted)]">
+              Feels {formatTemp(liveFeelsLike)} · {weather.windSpeedMs} m/s {windDir}
+            </p>
+          </button>
+
+          {/* Northern Lights Bento Tile (or Midnight Sun in Summer) */}
+          {!isSummerSeason ? (
+            <button
+              type="button"
+              id="today-aurora-banner"
+              onClick={() => onOpenTab("aurora")}
+              className="relative flex flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left text-white shadow-sm transition-transform active:scale-[0.98]"
+              style={{ background: auroraTileGlow }}
+            >
+              {/* Subtle Nordic Aurora Ribbon Glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full blur-2xl"
+                style={{
+                  background:
+                    activeAuroraVerdict.tone === "go"
+                      ? "rgba(74, 222, 128, 0.34)"
+                      : activeAuroraVerdict.tone === "wait"
+                        ? "rgba(251, 191, 36, 0.24)"
+                        : "rgba(148, 163, 184, 0.18)",
+                }}
+              />
+
+              <div className="relative flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/75">
+                  {isDarkForAurora ? (
+                    <Sparkles
+                      strokeWidth={2}
+                      className="h-3.5 w-3.5"
+                      style={{ color: auroraDotColor }}
+                    />
+                  ) : (
+                    <Clock
+                      strokeWidth={2}
+                      className="h-3.5 w-3.5"
+                      style={{ color: auroraDotColor }}
+                    />
+                  )}
+                  <span>Aurora</span>
+                </span>
+                <ArrowUpRight
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 text-white/60"
+                />
+              </div>
+
+              <div className="relative mt-2.5">
+                <p className="line-clamp-2 text-[14px] leading-snug font-bold text-white">
+                  {isDarkForAurora
+                    ? verdict.statusLabel
+                    : tonightVerdict.statusLabel}
+                </p>
+              </div>
+
+              <p className="relative mt-2 truncate text-[10.5px] font-medium text-white/70">
+                {isDarkForAurora
+                  ? `Clouds ${weather.clouds.total}% · Live sky`
+                  : `Dark ${astronomy.shortWaitForDark ?? "tonight"}${astronomy.darkStartsAt ? ` (${astronomy.darkStartsAt})` : ""}`}
+              </p>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => onOpenTab("nature")}
+              className="relative flex flex-col justify-between overflow-hidden rounded-[18px] p-3.5 text-left text-white shadow-sm transition-transform active:scale-[0.98]"
+              style={{
+                background:
+                  "linear-gradient(145deg, #2C463B 0%, #3E6050 60%, #7B6B3D 100%)",
+              }}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-white/80">
+                  <Sun strokeWidth={2} className="h-3.5 w-3.5 text-amber-300" />
+                  <span>Midnight Sun</span>
+                </span>
+                <ArrowUpRight
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 text-white/70"
+                />
+              </div>
+              <p className="mt-2.5 text-[14px] leading-snug font-bold text-white">
+                24-hour Arctic daylight
+              </p>
+              <p className="mt-2 truncate text-[10.5px] text-white/75">
+                Hike &amp; explore all night
+              </p>
+            </button>
+          )}
+        </div>
+
         {/* Clickable Live Weather Drawer (MET Norway) */}
         {showWeatherDetail && (
           <div
             id="today-weather-panel"
-            className="space-y-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
+            className="space-y-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -706,77 +868,79 @@ export function TodayTab({
           </div>
         )}
 
-        {/* Two crisp 1-line essentials with big icons */}
-        <div className="divide-y divide-[var(--border-subtle)] px-4">
-          <div className="flex items-center gap-3.5 py-3.5">
-            <div
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
-              style={{
-                background: "var(--season-primary-soft)",
-                color: "var(--season-primary)",
-              }}
-            >
-              <Sun strokeWidth={1.8} className="h-5 w-5" />
+        {/* Compact Daylight & What to Wear Bar */}
+        <div className="border-t border-[var(--border-subtle)] px-3.5 py-2.5">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  background: "var(--season-primary-soft)",
+                  color: "var(--season-primary)",
+                }}
+              >
+                <Sun strokeWidth={1.9} className="h-4 w-4" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-medium text-[var(--text-muted)]">
+                  {isPreviewingOtherSeason
+                    ? `${season.shortName} light`
+                    : "Daylight"}
+                </p>
+                <p className="truncate text-[11.5px] font-semibold text-[var(--text-primary)]">
+                  {isPreviewingOtherSeason
+                    ? season.daylight
+                    : astronomy.daylightSummary}
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                {isPreviewingOtherSeason ? `${season.shortName} light` : "Daylight"}
-              </p>
-              <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
-                {isPreviewingOtherSeason
-                  ? season.daylight
-                  : astronomy.daylightSummary}
-              </p>
-            </div>
-          </div>
 
-          <div className="py-3.5">
             <button
               type="button"
               onClick={() => setShowWearDetail((v) => !v)}
-              className="flex w-full items-center justify-between gap-3 text-left"
+              className="flex min-w-0 items-center justify-between gap-1.5 text-left"
             >
-              <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex min-w-0 items-center gap-2.5">
                 <div
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
                   style={{
                     background: "var(--season-primary-soft)",
                     color: "var(--season-primary)",
                   }}
                 >
-                  <Shirt strokeWidth={1.8} className="h-5 w-5" />
+                  <Shirt strokeWidth={1.9} className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                    What to wear ·{" "}
-                    <span className="mono-num">
-                      {isPreviewingOtherSeason
-                        ? season.typicalTempC
-                        : `feels ${effectiveFeelsLike > 0 ? `+${effectiveFeelsLike}` : effectiveFeelsLike}°`}
-                    </span>
+                  <p className="text-[10px] font-medium text-[var(--text-muted)]">
+                    What to wear
                   </p>
-                  <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                  <p className="truncate text-[11.5px] font-semibold text-[var(--text-primary)]">
                     {layering.headline}
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 text-[var(--text-muted)]">
-                {showWearDetail ? (
-                  <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                ) : (
-                  <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                )}
-              </span>
+              {showWearDetail ? (
+                <ChevronUp
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                />
+              ) : (
+                <ChevronDown
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                />
+              )}
             </button>
-            {showWearDetail && (
-              <p className="mt-2.5 pl-[58px] text-xs leading-relaxed text-[var(--text-secondary)]">
-                {layering.layers}
-              </p>
-            )}
           </div>
 
+          {showWearDetail && (
+            <p className="mt-2.5 rounded-xl bg-[var(--bg-surface-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              {layering.layers}
+            </p>
+          )}
+
           {isPreviewingOtherSeason && (
-            <div className="flex items-center justify-between py-2.5 text-xs">
+            <div className="mt-2 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2 text-xs">
               <span className="text-[var(--text-muted)]">
                 Previewing {season.shortName}
               </span>
@@ -792,57 +956,18 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 2. Tonight's Aurora — 1-glance Card */}
-      {!isSummerSeason && (
-        <button
-          type="button"
-          id="today-aurora-banner"
-          onClick={() => onOpenTab("aurora")}
-          className="surface-card flex w-full items-center justify-between gap-3.5 p-4 text-left transition-transform active:scale-[0.99]"
-        >
-          <div className="flex min-w-0 items-center gap-3.5">
-            <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl"
-              style={{ background: verdictAccent.bg, color: verdictAccent.fg }}
-            >
-              {isDarkForAurora ? (
-                <Sparkles strokeWidth={1.8} className="h-6 w-6" />
-              ) : (
-                <Clock strokeWidth={1.8} className="h-6 w-6" />
-              )}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-medium text-[var(--text-muted)]">
-                {isDarkForAurora
-                  ? "Northern Lights now"
-                  : `Too bright now · Dark ${astronomy.shortWaitForDark ?? "tonight"}${astronomy.darkStartsAt ? ` (${astronomy.darkStartsAt})` : ""}`}
-              </p>
-              <p className="mt-0.5 truncate text-sm font-bold text-[var(--text-primary)]">
-                {isDarkForAurora
-                  ? verdict.statusLabel
-                  : `Tonight: ${tonightVerdict.statusLabel}`}
-              </p>
-            </div>
-          </div>
-          <ChevronRight
-            strokeWidth={1.8}
-            className="h-5 w-5 shrink-0 text-[var(--text-muted)]"
-          />
-        </button>
-      )}
-
-      {/* 2b. Interactive Trip Planner & Activity Search */}
+      {/* 2. Interactive Trip Planner & Activity Search */}
       <TripPlannerCard
         activeSeason={activeSeason}
         onOpenExploreItem={onOpenExplore}
         onLocateOnMap={onLocateOnMap}
       />
 
-      {/* 3. What Can You Do Today? — Photo-First, 1 Short Line */}
+      {/* 3. What to Do Today — Editorial 1+2 Visual Photo Bento */}
       <section className="space-y-3" aria-label="What you can do today">
         <div className="flex items-end justify-between gap-2 px-1">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
+            <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
               What to do today
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
@@ -859,43 +984,90 @@ export function TodayTab({
         </div>
 
         <div className="space-y-2.5">
-          {todayIdeas.map((idea) => (
+          {/* Featured Full-Bleed Lead Photo Card */}
+          {leadIdea && (
             <button
-              key={idea.id}
               type="button"
-              onClick={() => handleIdeaClick(idea.action)}
-              className="surface-card flex w-full items-center gap-3.5 p-2.5 text-left transition-transform active:scale-[0.99]"
+              onClick={() => handleIdeaClick(leadIdea.action)}
+              className="surface-card group relative block h-52 w-full overflow-hidden text-left transition-transform active:scale-[0.99]"
             >
               <img
-                src={idea.image}
-                alt={idea.title}
+                src={leadIdea.image}
+                alt={leadIdea.title}
                 loading="lazy"
-                className="night-media-filter h-20 w-20 shrink-0 rounded-2xl object-cover"
+                className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
-              <div className="min-w-0 flex-1">
-                <p className="text-[10.5px] font-semibold text-[var(--season-primary)]">
-                  {idea.badge}
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(12,14,17,0.12) 0%, rgba(12,14,17,0.18) 45%, rgba(12,14,17,0.84) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-black/52 px-3 py-1 text-[10.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+                  {leadIdea.badge}
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/18 text-white backdrop-blur-md">
+                  <ArrowUpRight strokeWidth={2} className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="absolute inset-x-4 bottom-4 text-white">
+                <p className="text-[19px] leading-tight font-bold text-white">
+                  {leadIdea.title}
                 </p>
-                <p className="mt-0.5 truncate text-[15px] font-bold text-[var(--text-primary)]">
-                  {idea.title}
-                </p>
-                <p className="mt-0.5 truncate text-xs text-[var(--text-secondary)]">
-                  {idea.shortLine}
+                <p className="mt-1 truncate text-xs text-white/85">
+                  {leadIdea.shortLine}
                 </p>
               </div>
-              <ChevronRight
-                strokeWidth={1.8}
-                className="mr-1 h-4 w-4 shrink-0 text-[var(--text-muted)]"
-              />
             </button>
-          ))}
+          )}
+
+          {/* Secondary 2-Column Visual Bento Cards */}
+          {secondaryIdeas.length > 0 && (
+            <div className="grid grid-cols-2 gap-2.5">
+              {secondaryIdeas.map((idea) => (
+                <button
+                  key={idea.id}
+                  type="button"
+                  onClick={() => handleIdeaClick(idea.action)}
+                  className="surface-card group relative block h-44 w-full overflow-hidden text-left transition-transform active:scale-[0.98]"
+                >
+                  <img
+                    src={idea.image}
+                    alt={idea.title}
+                    loading="lazy"
+                    className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(12,14,17,0.14) 0%, rgba(12,14,17,0.15) 40%, rgba(12,14,17,0.86) 100%)",
+                    }}
+                  />
+                  <span className="absolute top-2.5 left-2.5 max-w-[85%] truncate rounded-full bg-black/52 px-2.5 py-0.5 text-[9.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+                    {idea.badge}
+                  </span>
+                  <div className="absolute inset-x-3 bottom-3 text-white">
+                    <p className="line-clamp-2 text-[14px] leading-snug font-bold text-white">
+                      {idea.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-[10.5px] text-white/80">
+                      {idea.shortLine}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 4. Guided Tours & Lessons — Photo Rail */}
+      {/* 4. Guided Tours & Lessons — Full-Bleed Portrait Story Rail */}
       <section className="space-y-3" aria-label="Guided tours and lessons">
         <div className="flex items-end justify-between gap-2 px-1">
-          <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
+          <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
             Tours &amp; lessons
           </h2>
           <button
@@ -913,21 +1085,31 @@ export function TodayTab({
               key={tour.id}
               type="button"
               onClick={() => onOpenExplore("activities", tour.id)}
-              className="surface-card w-44 shrink-0 overflow-hidden text-left transition-transform active:scale-[0.99]"
+              className="surface-card group relative h-56 w-44 shrink-0 overflow-hidden text-left transition-transform active:scale-[0.98]"
             >
-              <div className="relative h-28 w-full overflow-hidden">
-                <img
-                  src={tour.image}
-                  alt={tour.name}
-                  loading="lazy"
-                  className="night-media-filter h-full w-full object-cover"
-                />
-                <span className="absolute top-2 left-2 rounded-full bg-black/52 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
-                  {tour.duration}
-                </span>
-              </div>
-              <div className="p-3">
-                <p className="line-clamp-2 text-[13px] leading-snug font-bold text-[var(--text-primary)]">
+              <img
+                src={tour.image}
+                alt={tour.name}
+                loading="lazy"
+                className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(12,14,17,0.16) 0%, rgba(12,14,17,0.1) 45%, rgba(12,14,17,0.88) 100%)",
+                }}
+              />
+              <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+                {tour.duration}
+              </span>
+              <div className="absolute inset-x-3 bottom-3 text-white">
+                {tour.provider && (
+                  <p className="truncate text-[10px] font-medium text-white/75">
+                    {tour.provider.split("·")[0].trim()}
+                  </p>
+                )}
+                <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug font-bold text-white">
                   {tour.name}
                 </p>
               </div>
@@ -936,10 +1118,10 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 5. Are You Hungry? — Clean 2x2 Photo Grid */}
+      {/* 5. Are You Hungry? — Clean Full-Bleed 2x2 Visual Grid */}
       <section className="space-y-3" aria-label="Where to eat">
         <div className="flex items-end justify-between gap-2 px-1">
-          <h2 className="font-display text-xl font-semibold text-[var(--text-primary)]">
+          <h2 className="font-display text-xl font-bold text-[var(--text-primary)]">
             Are you hungry?
           </h2>
           <button
@@ -951,30 +1133,35 @@ export function TodayTab({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2.5">
           {hungryPicks.map((place) => (
             <button
               key={place.id}
               type="button"
               onClick={() => onOpenExplore("eat", place.id)}
-              className="surface-card overflow-hidden text-left transition-transform active:scale-[0.99]"
+              className="surface-card group relative h-36 overflow-hidden text-left transition-transform active:scale-[0.98]"
             >
-              <div className="relative h-28 w-full overflow-hidden">
-                <img
-                  src={place.image}
-                  alt={place.name}
-                  loading="lazy"
-                  className="night-media-filter h-full w-full object-cover"
-                />
-                <span className="absolute top-2 left-2 rounded-full bg-black/52 px-2 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-md">
-                  {place.booking}
-                </span>
-              </div>
-              <div className="p-3">
-                <p className="truncate text-[13px] font-bold text-[var(--text-primary)]">
+              <img
+                src={place.image}
+                alt={place.name}
+                loading="lazy"
+                className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(12,14,17,0.12) 0%, rgba(12,14,17,0.16) 42%, rgba(12,14,17,0.86) 100%)",
+                }}
+              />
+              <span className="absolute top-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[9.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+                {place.booking}
+              </span>
+              <div className="absolute inset-x-3 bottom-2.5 text-white">
+                <p className="truncate text-[13px] font-bold text-white">
                   {place.name}
                 </p>
-                <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                <p className="truncate text-[10.5px] text-white/75">
                   {place.hubLabel}
                 </p>
               </div>
@@ -983,31 +1170,34 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 6. Big-Icon Quick Essentials */}
-      <section className="grid grid-cols-2 gap-3" aria-label="Quick essentials">
+      {/* 6. Compact 4-Column Quick Dock */}
+      <section
+        className="surface-card grid grid-cols-4 gap-1 p-2"
+        aria-label="Quick essentials"
+      >
         {(
           [
             {
               id: "quick-map",
-              label: "Valley Map",
+              label: "Map",
               Icon: Map,
               onClick: () => onOpenTab("map"),
             },
             {
               id: "quick-nature",
-              label: "Nature & Sápmi",
+              label: "Nature",
               Icon: Trees,
               onClick: () => onOpenTab("nature"),
             },
             {
               id: "quick-stay",
-              label: "Where to Stay",
+              label: "Stay",
               Icon: BedDouble,
               onClick: () => onOpenExplore("stay"),
             },
             {
               id: "quick-transport",
-              label: "Trains, Bus & Taxi",
+              label: "Travel",
               Icon: TrainFront,
               onClick: () => onOpenExplore("transport"),
             },
@@ -1018,26 +1208,20 @@ export function TodayTab({
             id={id}
             type="button"
             onClick={onClick}
-            className="surface-card flex items-center justify-between gap-2 p-3.5 text-left transition-transform active:scale-[0.99]"
+            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl py-2.5 transition-colors hover:bg-[var(--bg-surface-subtle)] active:scale-95"
           >
-            <div className="flex min-w-0 items-center gap-3">
-              <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
-                style={{
-                  background: "var(--season-primary-soft)",
-                  color: "var(--season-primary)",
-                }}
-              >
-                <Icon strokeWidth={1.8} className="h-5 w-5" />
-              </div>
-              <span className="truncate text-xs font-bold text-[var(--text-primary)]">
-                {label}
-              </span>
+            <div
+              className="flex h-10 w-10 items-center justify-center rounded-2xl"
+              style={{
+                background: "var(--season-primary-soft)",
+                color: "var(--season-primary)",
+              }}
+            >
+              <Icon strokeWidth={1.85} className="h-5 w-5" />
             </div>
-            <ArrowUpRight
-              strokeWidth={1.7}
-              className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-            />
+            <span className="text-[11px] font-semibold text-[var(--text-primary)]">
+              {label}
+            </span>
           </button>
         ))}
       </section>
@@ -1063,19 +1247,25 @@ export function TodayTab({
                 <button
                   type="button"
                   onClick={() => onOpenExplore(item.exploreSub, item.id)}
-                  className="min-w-0 text-left"
+                  className="flex min-w-0 flex-1 items-center justify-between gap-2 text-left"
                 >
-                  <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
-                    {item.name}
-                  </p>
-                  <p className="truncate text-xs text-[var(--text-muted)]">
-                    {item.meta}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                      {item.name}
+                    </p>
+                    <p className="truncate text-xs text-[var(--text-muted)]">
+                      {item.meta}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    strokeWidth={1.8}
+                    className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                  />
                 </button>
                 <button
                   type="button"
                   onClick={() => onToggleSave(item.id)}
-                  className="shrink-0 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  className="shrink-0 pl-2 text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 >
                   Remove
                 </button>
