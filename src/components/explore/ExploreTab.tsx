@@ -27,6 +27,11 @@ import { ACTIVITIES, SKI_OPTIONS } from "@/data/skiAndActivities";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
 import { getSeasonProfile } from "@/lib/seasons";
 import { GuideTab } from "@/components/guide/GuideTab";
+import {
+  KungsledenGateIcon,
+  WinterCrossIcon,
+} from "@/components/icons/AbiskoIcons";
+import { ExploreBannerGraphic } from "@/components/today/ArcticGraphics";
 
 interface ExploreTabProps {
   subTab: ExploreSubTabId;
@@ -198,163 +203,185 @@ export function ExploreTab({
 
   return (
     <div className="space-y-4">
-      {/* Unified Header: Do & Explore + Stay & Guide */}
-      <section className="surface-card p-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-            Explore Abisko
-          </h1>
-          <span className="text-xs font-medium text-[var(--season-primary)]">
-            {season.shortName} mode
-          </span>
-        </div>
-
-        {/* 2-Group Switcher */}
+      {/* Rich Seasonal Abisko Graphic Header: Do & Explore + Stay & Guide */}
+      <section className="surface-card overflow-hidden">
         <div
-          className="mt-3 grid grid-cols-2 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
-          role="tablist"
-          aria-label="Explore category"
+          className="today-vivid-card relative overflow-hidden px-4 py-4 text-white"
+          style={{ background: "var(--season-banner)" }}
         >
-          <button
-            type="button"
-            id="explore-group-do"
-            role="tab"
-            aria-selected={!inGuideGroup}
-            onClick={() => {
-              if (inGuideGroup) handleSelectSubTab(lastDoSub);
-            }}
-            className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors"
-            style={{
-              background: !inGuideGroup
-                ? "var(--season-primary)"
-                : "transparent",
-              color: !inGuideGroup
-                ? "var(--season-ink)"
-                : "var(--text-secondary)",
-            }}
-          >
-            <Compass strokeWidth={1.85} className="h-3.5 w-3.5" />
-            <span>Do &amp; Explore</span>
-          </button>
-          <button
-            type="button"
-            id="explore-group-guide"
-            role="tab"
-            aria-selected={inGuideGroup}
-            onClick={() => {
-              if (!inGuideGroup) handleSelectSubTab(lastGuideSub);
-            }}
-            className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold transition-colors"
-            style={{
-              background: inGuideGroup
-                ? "var(--season-primary)"
-                : "transparent",
-              color: inGuideGroup
-                ? "var(--season-ink)"
-                : "var(--text-secondary)",
-            }}
-          >
-            <BedDouble strokeWidth={1.85} className="h-3.5 w-3.5" />
-            <span>Stay &amp; Guide</span>
-          </button>
+          <ExploreBannerGraphic />
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
+                <KungsledenGateIcon strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h1 className="font-display text-[22px] leading-tight font-extrabold text-white drop-shadow-2xs">
+                  Explore Abisko
+                </h1>
+                <p className="mt-0.5 text-[11.5px] font-medium text-white/84">
+                  Trails, ski, tours, stays, dining &amp; valley travel
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-full bg-white/18 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-xs">
+              {season.shortName}
+            </span>
+          </div>
         </div>
 
-        {/* Contextual Sub-Tabs */}
-        {!inGuideGroup ? (
+        <div className="space-y-2 p-3">
+          {/* 2-Group Switcher */}
           <div
-            className="mt-2 grid grid-cols-3 gap-1 rounded-2xl bg-[var(--bg-surface-subtle)] p-1"
+            className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--bg-surface-elevated)] p-1"
             role="tablist"
-            aria-label="Explore activity sections"
+            aria-label="Explore category"
           >
-            {doSubTabs.map(({ id, label, Icon }) => {
-              const active = subTab === id;
-              return (
-                <button
-                  key={id}
-                  id={`explore-sub-${id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectSubTab(id)}
-                  className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-semibold transition-colors"
-                  style={{
-                    background: active
-                      ? "var(--bg-surface-solid)"
-                      : "transparent",
-                    color: active
-                      ? "var(--text-primary)"
-                      : "var(--text-muted)",
-                  }}
-                >
-                  <Icon
-                    strokeWidth={1.8}
-                    className="h-4 w-4 shrink-0"
-                    style={{
-                      color: active ? "var(--season-primary)" : "currentColor",
-                    }}
-                  />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
+            <button
+              type="button"
+              id="explore-group-do"
+              role="tab"
+              aria-selected={!inGuideGroup}
+              onClick={() => {
+                if (inGuideGroup) handleSelectSubTab(lastDoSub);
+              }}
+              className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-colors"
+              style={{
+                background: !inGuideGroup
+                  ? "var(--season-primary)"
+                  : "transparent",
+                color: !inGuideGroup
+                  ? "var(--season-ink)"
+                  : "var(--text-secondary)",
+              }}
+            >
+              <KungsledenGateIcon strokeWidth={2} className="h-3.5 w-3.5" />
+              <span>Do &amp; Explore</span>
+            </button>
+            <button
+              type="button"
+              id="explore-group-guide"
+              role="tab"
+              aria-selected={inGuideGroup}
+              onClick={() => {
+                if (!inGuideGroup) handleSelectSubTab(lastGuideSub);
+              }}
+              className="flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-bold transition-colors"
+              style={{
+                background: inGuideGroup
+                  ? "var(--season-primary)"
+                  : "transparent",
+                color: inGuideGroup
+                  ? "var(--season-ink)"
+                  : "var(--text-secondary)",
+              }}
+            >
+              <BedDouble strokeWidth={2} className="h-3.5 w-3.5" />
+              <span>Stay &amp; Guide</span>
+            </button>
           </div>
-        ) : (
-          <div
-            className="mt-2 grid grid-cols-5 gap-1 rounded-2xl bg-[var(--bg-surface-subtle)] p-1"
-            role="tablist"
-            aria-label="Guide sections"
-          >
-            {guideSubTabs.map(({ id, label, Icon }) => {
-              const active = subTab === id;
-              return (
-                <button
-                  key={id}
-                  id={`guide-sub-${id}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectSubTab(id)}
-                  className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10.5px] font-semibold transition-colors"
-                  style={{
-                    background: active
-                      ? "var(--bg-surface-solid)"
-                      : "transparent",
-                    color: active
-                      ? "var(--text-primary)"
-                      : "var(--text-muted)",
-                  }}
-                >
-                  <Icon
-                    strokeWidth={1.8}
-                    className="h-4 w-4 shrink-0"
+
+          {/* Contextual Sub-Tabs */}
+          {!inGuideGroup ? (
+            <div
+              className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--bg-surface-subtle)] p-1"
+              role="tablist"
+              aria-label="Explore activity sections"
+            >
+              {doSubTabs.map(({ id, label, Icon }) => {
+                const active = subTab === id;
+                return (
+                  <button
+                    key={id}
+                    id={`explore-sub-${id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectSubTab(id)}
+                    className="flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-1 py-2 text-xs font-bold transition-colors"
                     style={{
-                      color: active ? "var(--season-primary)" : "currentColor",
+                      background: active
+                        ? "var(--bg-surface-solid)"
+                        : "transparent",
+                      color: active
+                        ? "var(--text-primary)"
+                        : "var(--text-muted)",
                     }}
-                  />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </div>
-        )}
+                  >
+                    <Icon
+                      strokeWidth={2}
+                      className="h-4 w-4 shrink-0"
+                      style={{
+                        color: active ? "var(--season-primary)" : "currentColor",
+                      }}
+                    />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div
+              className="grid grid-cols-5 gap-1 rounded-2xl bg-[var(--bg-surface-subtle)] p-1"
+              role="tablist"
+              aria-label="Guide sections"
+            >
+              {guideSubTabs.map(({ id, label, Icon }) => {
+                const active = subTab === id;
+                return (
+                  <button
+                    key={id}
+                    id={`guide-sub-${id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleSelectSubTab(id)}
+                    className="flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-xl px-1 py-1.5 text-[10.5px] font-bold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--bg-surface-solid)"
+                        : "transparent",
+                      color: active
+                        ? "var(--text-primary)"
+                        : "var(--text-muted)",
+                    }}
+                  >
+                    <Icon
+                      strokeWidth={2}
+                      className="h-4 w-4 shrink-0"
+                      style={{
+                        color: active ? "var(--season-primary)" : "currentColor",
+                      }}
+                    />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </section>
 
       {/* 1. SEASON-MATCHED TRAILS & KUNGSLEDEN */}
       {subTab === "hikes" && (
         <section className="space-y-3" aria-label="Season-matched trails">
-          {/* Calm Seasonal Equipment & Wilderness Safety Card */}
-          <div className="surface-card flex items-start gap-3 p-3.5 text-xs">
+          {/* Seasonal Equipment & Wilderness Safety Card */}
+          <div
+            className="surface-card flex items-start gap-3 border-l-4 p-3.5 text-xs"
+            style={{ borderLeftColor: "var(--season-primary)" }}
+          >
             <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                background: "var(--season-primary-soft)",
-                color: "var(--season-primary)",
-              }}
+              className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+              style={{ background: "var(--season-primary)" }}
             >
-              <ShieldAlert strokeWidth={1.8} className="h-4 w-4" />
+              {isSnowSeason ? (
+                <WinterCrossIcon strokeWidth={2.2} className="h-4.5 w-4.5" />
+              ) : (
+                <ShieldAlert strokeWidth={2} className="h-4 w-4" />
+              )}
             </div>
             <div className="min-w-0">
-              <p className="font-bold text-[var(--text-primary)]">
+              <p className="font-extrabold text-[var(--text-primary)]">
                 {gearBanner.title}
               </p>
               <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
@@ -364,7 +391,7 @@ export function ExploreTab({
                 <button
                   type="button"
                   onClick={onOpenGearGuide}
-                  className="mt-2 font-semibold text-[var(--season-primary)]"
+                  className="mt-2 font-bold text-[var(--season-primary)]"
                 >
                   Where to rent gear in Abisko →
                 </button>

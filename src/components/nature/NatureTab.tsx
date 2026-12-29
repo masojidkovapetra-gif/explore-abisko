@@ -3,12 +3,8 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Compass,
   Flower2,
-  Mountain,
-  PawPrint,
   ShieldAlert,
-  Sparkles,
   Waves,
   XCircle,
 } from "lucide-react";
@@ -31,6 +27,14 @@ import {
   type ArcticFlower,
   type NatureTopicId,
 } from "@/data/natureDeepDive";
+import {
+  AuroraCurtainIcon,
+  LapportenIcon,
+  LavvuSamiIcon,
+  ReindeerNatureIcon,
+  type AbiskoIconComponent,
+} from "@/components/icons/AbiskoIcons";
+import { NatureBannerGraphic } from "@/components/today/ArcticGraphics";
 
 interface NatureTabProps {
   activeSeason: SeasonId;
@@ -41,14 +45,14 @@ interface NatureTabProps {
 const CHAPTERS: {
   id: NatureTopicId;
   label: string;
-  Icon: typeof PawPrint;
+  Icon: AbiskoIconComponent;
 }[] = [
-  { id: "animals", label: "Wildlife", Icon: PawPrint },
+  { id: "animals", label: "Wildlife", Icon: ReindeerNatureIcon },
   { id: "flowers", label: "Flora", Icon: Flower2 },
-  { id: "mountains", label: "Geology", Icon: Mountain },
+  { id: "mountains", label: "Geology", Icon: LapportenIcon },
   { id: "water", label: "Waters", Icon: Waves },
-  { id: "aurora", label: "Aurora", Icon: Sparkles },
-  { id: "sami", label: "Sámi", Icon: Compass },
+  { id: "aurora", label: "Aurora", Icon: AuroraCurtainIcon },
+  { id: "sami", label: "Sámi", Icon: LavvuSamiIcon },
   { id: "rules", label: "Park Rules", Icon: ShieldAlert },
 ];
 
@@ -90,56 +94,61 @@ export function NatureTab({
     return (
       <article
         key={plant.id}
-        className={`surface-card overflow-hidden ${isDormant ? "opacity-80" : ""}`}
+        className={`surface-card overflow-hidden ${isDormant ? "opacity-85" : ""}`}
       >
         <button
           type="button"
           onClick={() => toggleExpand(plant.id)}
-          className="block w-full text-left"
+          aria-expanded={isOpen}
+          className="group block w-full text-left"
         >
-          <div className="relative h-48 w-full overflow-hidden">
+          <div className="relative h-52 w-full overflow-hidden">
             <img
               src={imgSrc}
               alt={plant.name}
               loading="lazy"
-              className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              className="night-media-filter animate-photo-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(16,16,14,0.06) 42%, rgba(16,16,14,0.78) 100%)",
+                  "linear-gradient(180deg, rgba(10,12,16,0.12) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.86) 100%)",
               }}
             />
-            <span className="mono-num absolute top-3 right-3 rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-md">
+            <span className="mono-num absolute top-3 right-3 rounded-full bg-black/62 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
               {plant.bloom}
             </span>
-            <div className="absolute inset-x-4 bottom-3 text-white">
-              <h2 className="text-base font-bold text-white">{plant.name}</h2>
-              <p className="text-[11px] italic text-white/80">
-                {plant.latinName} · {plant.swedishName}
-              </p>
+            <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
+              <div className="min-w-0">
+                <h2 className="text-[17px] leading-snug font-extrabold text-white drop-shadow-xs">
+                  {plant.name}
+                </h2>
+                <p className="text-[11.5px] font-medium italic text-white/85">
+                  {plant.latinName} · {plant.swedishName}
+                </p>
+              </div>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/48 text-white ring-1 ring-white/25 backdrop-blur-md">
+                {isOpen ? (
+                  <ChevronUp strokeWidth={2.2} className="h-4 w-4" />
+                ) : (
+                  <ChevronDown strokeWidth={2.2} className="h-4 w-4" />
+                )}
+              </span>
             </div>
-          </div>
-
-          <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-            <span className="truncate font-medium text-[var(--season-primary)]">
-              {plant.seasonStatus[activeSeason]}
-            </span>
-            <span className="shrink-0 text-[var(--text-muted)]">
-              {isOpen ? (
-                <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-              ) : (
-                <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-              )}
-            </span>
           </div>
         </button>
 
         {isOpen && (
-          <div className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+          <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+            <p
+              className="font-bold leading-snug"
+              style={{ color: "var(--season-primary)" }}
+            >
+              {season.shortName}: {plant.seasonStatus[activeSeason]}
+            </p>
             <p className="text-[var(--text-secondary)]">
-              <strong className="font-semibold text-[var(--text-primary)]">
+              <strong className="font-bold text-[var(--text-primary)]">
                 Where:{" "}
               </strong>
               {plant.where}
@@ -155,57 +164,83 @@ export function NatureTab({
 
   return (
     <div className="space-y-4">
-      {/* Clean Header & Chapter Pills */}
-      <section className="surface-card p-4">
-        <div className="flex items-baseline justify-between gap-2">
-          <h1 className="font-display text-2xl font-semibold text-[var(--text-primary)]">
-            Nature &amp; Sápmi
-          </h1>
-          <span className="text-xs font-semibold text-[var(--season-primary)]">
-            {season.shortName}
-          </span>
+      {/* Rich Abisko-Branded Seasonal Graphic Header + Chapter Switcher */}
+      <section className="surface-card overflow-hidden">
+        <div
+          className="today-vivid-card relative overflow-hidden px-4 py-4 text-white"
+          style={{ background: "var(--season-banner)" }}
+        >
+          <NatureBannerGraphic />
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
+                <ReindeerNatureIcon strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h1 className="font-display text-[22px] leading-tight font-extrabold text-white drop-shadow-2xs">
+                  Nature &amp; Sápmi
+                </h1>
+                <p className="mt-0.5 text-[11.5px] font-medium text-white/84">
+                  Abisko wildlife, alpine flora, Torneträsk &amp; Sámi land
+                </p>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-full bg-white/18 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-xs">
+              {season.shortName}
+            </span>
+          </div>
         </div>
 
-        <div
-          className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5"
-          role="tablist"
-          aria-label="Nature chapters"
-        >
-          {CHAPTERS.map(({ id, label, Icon }) => {
-            const active = topic === id;
-            return (
-              <button
-                key={id}
-                id={`nature-topic-${id}`}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  onChangeTopic(id);
-                  setExpandedId(null);
-                  setShowOffSeasonFlora(false);
-                }}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors"
-                style={{
-                  background: active
-                    ? "var(--season-primary)"
-                    : "var(--bg-surface-elevated)",
-                  color: active ? "var(--season-ink)" : "var(--text-secondary)",
-                }}
-              >
-                <Icon strokeWidth={1.8} className="h-3.5 w-3.5 shrink-0" />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+        <div className="p-3">
+          <div
+            className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5"
+            role="tablist"
+            aria-label="Nature chapters"
+          >
+            {CHAPTERS.map(({ id, label, Icon }) => {
+              const active = topic === id;
+              return (
+                <button
+                  key={id}
+                  id={`nature-topic-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    onChangeTopic(id);
+                    setExpandedId(null);
+                    setShowOffSeasonFlora(false);
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95"
+                  style={{
+                    background: active
+                      ? "var(--season-primary)"
+                      : "var(--bg-surface-subtle)",
+                    color: active
+                      ? "var(--season-ink)"
+                      : "var(--text-primary)",
+                    borderColor: active
+                      ? "transparent"
+                      : "var(--border-subtle)",
+                  }}
+                >
+                  <Icon strokeWidth={2} className="h-3.5 w-3.5 shrink-0" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 1. WILDLIFE — Season-Aware, Photo-First */}
+      {/* 1. WILDLIFE — Season-Aware, Clean Full-Bleed Photo Cards (Zero Truncated Bars) */}
       {topic === "animals" && (
         <section className="space-y-3" aria-label="Arctic wildlife">
-          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            <strong className="font-semibold text-[var(--season-primary)]">
+          <div
+            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+            style={{ borderLeftColor: "var(--season-primary)" }}
+          >
+            <strong className="font-bold text-[var(--season-primary)]">
               {season.shortName} wildlife:{" "}
             </strong>
             {SEASON_WILDLIFE_INTRO[activeSeason]}
@@ -219,14 +254,17 @@ export function NatureTab({
                   key={g}
                   type="button"
                   onClick={() => setAnimalFilter(g)}
-                  className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
+                  className="shrink-0 rounded-full border px-3.5 py-1.5 text-[11.5px] font-bold transition-colors"
                   style={{
                     background: active
-                      ? "var(--season-primary-soft)"
-                      : "var(--bg-surface-elevated)",
-                    color: active
                       ? "var(--season-primary)"
+                      : "var(--bg-surface-solid)",
+                    color: active
+                      ? "var(--season-ink)"
                       : "var(--text-secondary)",
+                    borderColor: active
+                      ? "transparent"
+                      : "var(--border-subtle)",
                   }}
                 >
                   {g}
@@ -242,55 +280,58 @@ export function NatureTab({
                 <button
                   type="button"
                   onClick={() => toggleExpand(animal.id)}
-                  className="block w-full text-left"
+                  aria-expanded={isOpen}
+                  className="group block w-full text-left"
                 >
-                  <div className="relative h-48 w-full overflow-hidden">
+                  <div className="relative h-52 w-full overflow-hidden">
                     <img
                       src={animal.image}
                       alt={animal.name}
                       loading="lazy"
-                      className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                      className="night-media-filter animate-photo-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                     <div
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(16,16,14,0.06) 42%, rgba(16,16,14,0.78) 100%)",
+                          "linear-gradient(180deg, rgba(10,12,16,0.10) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.86) 100%)",
                       }}
                     />
-                    <div className="absolute inset-x-4 bottom-3 text-white">
-                      <h2 className="text-base font-bold text-white">
-                        {animal.name}
-                      </h2>
-                      <p className="text-[11px] text-white/80">
-                        {animal.swedishName} · {animal.samiName}
-                      </p>
+                    <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
+                      <div className="min-w-0">
+                        <h2 className="text-[17px] leading-snug font-extrabold text-white drop-shadow-xs">
+                          {animal.name}
+                        </h2>
+                        <p className="text-[11.5px] font-medium text-white/85">
+                          {animal.swedishName} · {animal.samiName}
+                        </p>
+                      </div>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/48 text-white ring-1 ring-white/25 backdrop-blur-md">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2.2} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={2.2} className="h-4 w-4" />
+                        )}
+                      </span>
                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-                    <span className="truncate font-medium text-[var(--season-primary)]">
-                      {animal.seasonNote[activeSeason]}
-                    </span>
-                    <span className="shrink-0 text-[var(--text-muted)]">
-                      {isOpen ? (
-                        <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                      )}
-                    </span>
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                  <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                    <p
+                      className="font-bold leading-snug"
+                      style={{ color: "var(--season-primary)" }}
+                    >
+                      {season.shortName}: {animal.seasonNote[activeSeason]}
+                    </p>
                     <p className="text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--text-primary)]">
+                      <strong className="font-bold text-[var(--text-primary)]">
                         Where:{" "}
                       </strong>
                       {animal.habitat}
                     </p>
-                    <p className="leading-relaxed text-[var(--text-muted)]">
+                    <p className="leading-relaxed text-[var(--text-secondary)]">
                       {animal.note}
                     </p>
                   </div>
@@ -304,8 +345,11 @@ export function NatureTab({
       {/* 2. FLORA — Season-Matched (Winter birch/lichen/evergreens vs Summer blooms) */}
       {topic === "flowers" && (
         <section className="space-y-3" aria-label="Arctic flora">
-          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            <strong className="font-semibold text-[var(--season-primary)]">
+          <div
+            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+            style={{ borderLeftColor: "var(--season-primary)" }}
+          >
+            <strong className="font-bold text-[var(--season-primary)]">
               {season.shortName} flora:{" "}
             </strong>
             {SEASON_FLORA_INTRO[activeSeason]}
@@ -450,11 +494,14 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 4. WATERS & HYDROLOGY — Season-Aware */}
+      {/* 4. WATERS & HYDROLOGY — Season-Aware, Clean Photo Cards */}
       {topic === "water" && (
         <section className="space-y-3" aria-label="Waters and hydrology">
-          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            <strong className="font-semibold text-[var(--season-primary)]">
+          <div
+            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+            style={{ borderLeftColor: "var(--season-primary)" }}
+          >
+            <strong className="font-bold text-[var(--season-primary)]">
               {season.shortName} waters:{" "}
             </strong>
             {SEASON_WATER_INTRO[activeSeason]}
@@ -464,12 +511,12 @@ export function NatureTab({
             {TORNETRASK_STATS.map((st) => (
               <div
                 key={st.label}
-                className="surface-elevated rounded-xl px-1.5 py-2"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2.5"
               >
-                <div className="mono-num text-xs font-bold text-[var(--text-primary)]">
+                <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
                   {st.value}
                 </div>
-                <div className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
                   {st.label}
                 </div>
               </div>
@@ -483,53 +530,57 @@ export function NatureTab({
                 <button
                   type="button"
                   onClick={() => toggleExpand(wf.name)}
-                  className="block w-full text-left"
+                  aria-expanded={isOpen}
+                  className="group block w-full text-left"
                 >
-                  <div className="relative h-44 w-full overflow-hidden">
+                  <div className="relative h-48 w-full overflow-hidden">
                     <img
                       src={wf.image}
                       alt={wf.name}
                       loading="lazy"
-                      className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                      className="night-media-filter animate-photo-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                     <div
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(16,16,14,0.06) 42%, rgba(16,16,14,0.78) 100%)",
+                          "linear-gradient(180deg, rgba(10,12,16,0.10) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.86) 100%)",
                       }}
                     />
-                    <span className="mono-num absolute top-3 right-3 rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-medium text-white backdrop-blur-md">
+                    <span className="mono-num absolute top-3 right-3 rounded-full bg-black/62 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
                       {wf.stat}
                     </span>
-                    <div className="absolute inset-x-4 bottom-3 text-white">
-                      <h2 className="text-base font-bold text-white">
-                        {wf.name}
-                      </h2>
-                      {wf.samiName && (
-                        <p className="text-[11px] text-white/80">
-                          {wf.samiName}
-                        </p>
-                      )}
+                    <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
+                      <div className="min-w-0">
+                        <h2 className="text-[17px] leading-snug font-extrabold text-white drop-shadow-xs">
+                          {wf.name}
+                        </h2>
+                        {wf.samiName && (
+                          <p className="text-[11.5px] font-medium text-white/85">
+                            {wf.samiName}
+                          </p>
+                        )}
+                      </div>
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/48 text-white ring-1 ring-white/25 backdrop-blur-md">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2.2} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={2.2} className="h-4 w-4" />
+                        )}
+                      </span>
                     </div>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 px-4 py-3 text-xs">
-                    <span className="truncate font-medium text-[var(--season-primary)]">
-                      {wf.seasonState[activeSeason]}
-                    </span>
-                    <span className="shrink-0 text-[var(--text-muted)]">
-                      {isOpen ? (
-                        <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                      )}
-                    </span>
                   </div>
                 </button>
 
                 {isOpen && (
-                  <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {wf.summary}
+                  <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    <p
+                      className="font-bold leading-snug"
+                      style={{ color: "var(--season-primary)" }}
+                    >
+                      {season.shortName}: {wf.seasonState[activeSeason]}
+                    </p>
+                    <p>{wf.summary}</p>
                   </div>
                 )}
               </article>

@@ -1,5 +1,12 @@
-import { useMemo } from "react";
-import { RefreshCw, Sparkles, Sun } from "lucide-react";
+import { useMemo, useState } from "react";
+import {
+  ChevronDown,
+  ChevronUp,
+  RefreshCw,
+  SlidersHorizontal,
+  Sparkles,
+  Sun,
+} from "lucide-react";
 import type {
   AstronomyData,
   AuroraSnapshot,
@@ -12,7 +19,6 @@ import { DEMO_SCENARIO_LIST } from "@/data/demoScenarios";
 import { formatAbiskoTime } from "@/lib/astronomy";
 import { buildAuroraTonightPlan } from "@/lib/auroraTimeline";
 import { AuroraTimelineCard } from "./AuroraTimelineCard";
-import { VerdictCard } from "./VerdictCard";
 import { CompassDial } from "./CompassDial";
 import { CloudLayers } from "./CloudLayers";
 import { MoonCard } from "./MoonCard";
@@ -48,6 +54,8 @@ export function NowTab({
   onSelectDataMode,
   onOpenSpots,
 }: NowTabProps) {
+  const [showSkyDetails, setShowSkyDetails] = useState(false);
+
   const isLive = dataMode === "live";
   const weatherLive = weather.source === "live";
   const auroraLive = aurora.source === "live";
@@ -58,9 +66,6 @@ export function NowTab({
   const isDarkNow = !isLive || (astronomy.isDarkEnough && !isSummerMode);
   const isDaylightBeforeDark =
     isLive && !isDarkNow && !isBrightAllNight && astronomy.hasDarkNightTonight;
-
-  // Never override the main live VerdictCard with a fake "Go Outside Now" while it is bright!
-  const displayedVerdict = verdict;
 
   const tonightPlan = useMemo(
     () => buildAuroraTonightPlan(weather, aurora, astronomy, verdict, isLive),
@@ -81,7 +86,7 @@ export function NowTab({
     if (isBrightAllNight) {
       return isSummerMode
         ? "Midnight Sun · Too bright for aurora"
-        : `Bright polar nights (min ${astronomy.minSunAltitudeDeg}°) · No darkness tonight`;
+        : `Bright polar nights (min ${astronomy.minSunAltitudeDeg}°)`;
     }
     if (isDaylightBeforeDark) {
       return `Dark ${astronomy.darkStartsAt ? `from ${astronomy.darkStartsAt} CET` : "later"} · ${syncedLabel}`;
@@ -97,6 +102,8 @@ export function NowTab({
     }
     return "Offline · Fallback estimate";
   })();
+
+  const kpSummary = aurora.kp !== null ? `Kp ${aurora.kp.toFixed(1)}` : "Kp —";
 
   return (
     <div className="space-y-4">
@@ -127,10 +134,10 @@ export function NowTab({
             onClick={onRefreshLive}
             disabled={isRefreshing}
             aria-label="Refresh live weather and solar wind data"
-            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-60"
+            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-60"
           >
             <RefreshCw
-              strokeWidth={1.75}
+              strokeWidth={1.85}
               className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
             />
             <span>{isRefreshing ? "Syncing" : "Refresh"}</span>
@@ -140,14 +147,14 @@ export function NowTab({
             id="return-to-live-btn"
             type="button"
             onClick={() => onSelectDataMode("live")}
-            className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 text-[11px] font-medium text-[var(--text-primary)]"
+            className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 text-[11px] font-semibold text-[var(--text-primary)]"
           >
             Back to Live
           </button>
         )}
       </div>
 
-      {/* Midnight Sun OR Bright Spring/Summer Polar Nights (sun never drops below -10°) */}
+      {/* Midnight Sun / Bright Summer Nights OR Unified Aurora Forecast */}
       {isBrightAllNight ? (
         <>
           <section
@@ -202,41 +209,72 @@ export function NowTab({
 
           <LiveWebcamCard />
           <AuroraAlertCard />
-          <CloudLayers weather={weather} />
-          <MoonCard astronomy={astronomy} />
-          <TechDrawer aurora={aurora} />
         </>
       ) : (
         <>
-          {/* 1. Instant "When Will I See Aurora Tonight?" 12-Hour Visual Timeline */}
-          <AuroraTimelineCard plan={tonightPlan} />
-
-          {/* 2. Right Now Live Verdict Card */}
-          <VerdictCard
-            verdict={displayedVerdict}
+          {/* 1. ONE Unified Hero Card: Live Lapporten Sky + Verdict + 3-Check Gate + 12h Timeline + Spots */}
+          <AuroraTimelineCard
+            plan={tonightPlan}
+            verdict={verdict}
             weather={weather}
             onOpenSpots={onOpenSpots}
           />
 
-          {/* 3. Live Sky Webcams (IRF All-Sky + Björkliden + Lights Over Lapland) */}
+          {/* 2. Live Sky Webcams (IRF All-Sky + Björkliden Video + Lights Over Lapland) */}
           <LiveWebcamCard />
 
-          {/* 4. Strong Aurora Lock-Screen Push Alerts */}
+          {/* 3. Strong Aurora Lock-Screen Push Alerts */}
           <AuroraAlertCard />
 
-          {/* Only show live compass when sky is dark (or in night preview demo) */}
-          {isDarkNow && (
-            <CompassDial
-              compass={displayedVerdict.compass}
-              tone={displayedVerdict.tone}
-            />
-          )}
+          {/* 4. Clean Collapsible Sky Details Drawer (keeps main screen calm & un-chaotic) */}
+          <section
+            aria-label="Detailed clouds, moon, and solar wind telemetry"
+            className="space-y-3"
+          >
+            <button
+              type="button"
+              id="aurora-sky-details-toggle"
+              aria-expanded={showSkyDetails}
+              onClick={() => setShowSkyDetails((v) => !v)}
+              className="surface-card flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:border-[var(--border-strong)]"
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-surface-elevated)] text-[var(--accent-sky)]">
+                  <SlidersHorizontal strokeWidth={1.9} className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-[var(--text-primary)]">
+                    Sky Details, Clouds &amp; Solar Data
+                  </p>
+                  <p className="mono-num mt-0.5 truncate text-[11px] text-[var(--text-muted)]">
+                    Clouds {weather.clouds.total}% · Moon{" "}
+                    {astronomy.moonIlluminationPct}% · {kpSummary}
+                  </p>
+                </div>
+              </div>
+              <span className="shrink-0 text-[var(--text-muted)]">
+                {showSkyDetails ? (
+                  <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                ) : (
+                  <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                )}
+              </span>
+            </button>
 
-          <CloudLayers weather={weather} />
-
-          <MoonCard astronomy={astronomy} />
-
-          <TechDrawer aurora={aurora} />
+            {showSkyDetails && (
+              <div className="space-y-3">
+                {isDarkNow && (
+                  <CompassDial
+                    compass={verdict.compass}
+                    tone={verdict.tone}
+                  />
+                )}
+                <CloudLayers weather={weather} />
+                <MoonCard astronomy={astronomy} />
+                <TechDrawer aurora={aurora} />
+              </div>
+            )}
+          </section>
         </>
       )}
 

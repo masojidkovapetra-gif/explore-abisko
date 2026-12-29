@@ -1,4 +1,8 @@
-import { Camera, Compass, MapPin, Sparkles } from "lucide-react";
+import { Camera, Compass, MapPin } from "lucide-react";
+import {
+  AuroraCurtainIcon,
+  type AbiskoIconComponent,
+} from "@/components/icons/AbiskoIcons";
 import type {
   AstronomyData,
   AuroraSnapshot,
@@ -32,9 +36,9 @@ interface AuroraHubTabProps {
 const SUB_TABS: {
   id: AuroraSubTabId;
   label: string;
-  Icon: typeof Sparkles;
+  Icon: AbiskoIconComponent;
 }[] = [
-  { id: "now", label: "Forecast", Icon: Sparkles },
+  { id: "now", label: "Forecast", Icon: AuroraCurtainIcon },
   { id: "spots", label: "Spots", Icon: MapPin },
   { id: "camera", label: "Photo", Icon: Camera },
   { id: "sky", label: "Sky", Icon: Compass },
@@ -57,7 +61,7 @@ export function AuroraHubTab({
 }: AuroraHubTabProps) {
   return (
     <div className="space-y-4">
-      <div className="surface-card p-1">
+      <div className="surface-card p-1.5">
         <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Aurora sections">
           {SUB_TABS.map(({ id, label, Icon }) => {
             const active = subTab === id;
@@ -69,13 +73,18 @@ export function AuroraHubTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeSubTab(id)}
-                className="flex items-center justify-center gap-1.5 rounded-2xl px-2 py-2 text-xs font-semibold transition-all"
+                className="flex items-center justify-center gap-1 rounded-2xl px-1.5 py-2.5 text-[11px] font-bold transition-all"
                 style={{
-                  background: active ? "var(--bg-surface-elevated)" : "transparent",
+                  background: active
+                    ? "var(--accent-go-soft)"
+                    : "transparent",
                   color: active ? "var(--accent-go)" : "var(--text-secondary)",
+                  boxShadow: active
+                    ? "inset 0 0 0 1px rgba(74, 222, 128, 0.28)"
+                    : undefined,
                 }}
               >
-                <Icon strokeWidth={1.75} className="h-3.5 w-3.5 shrink-0" />
+                <Icon strokeWidth={2} className="h-3.5 w-3.5 shrink-0" />
                 <span>{label}</span>
               </button>
             );

@@ -1,10 +1,10 @@
 import {
-  Compass,
-  Map,
-  Sparkles,
-  Sun,
-  Trees,
-} from "lucide-react";
+  AuroraCurtainIcon,
+  FjallMapIcon,
+  KungsledenGateIcon,
+  LapportenIcon,
+  ReindeerNatureIcon,
+} from "@/components/icons/AbiskoIcons";
 import type { MainTabId } from "@/lib/types";
 
 interface BottomNavProps {
@@ -16,13 +16,13 @@ interface BottomNavProps {
 const TABS: {
   id: MainTabId;
   label: string;
-  Icon: typeof Sun;
+  Icon: typeof LapportenIcon;
 }[] = [
-  { id: "today", label: "Today", Icon: Sun },
-  { id: "aurora", label: "Aurora", Icon: Sparkles },
-  { id: "explore", label: "Explore", Icon: Compass },
-  { id: "map", label: "Map", Icon: Map },
-  { id: "nature", label: "Nature", Icon: Trees },
+  { id: "today", label: "Today", Icon: LapportenIcon },
+  { id: "aurora", label: "Aurora", Icon: AuroraCurtainIcon },
+  { id: "explore", label: "Explore", Icon: KungsledenGateIcon },
+  { id: "map", label: "Map", Icon: FjallMapIcon },
+  { id: "nature", label: "Nature", Icon: ReindeerNatureIcon },
 ];
 
 export function BottomNav({

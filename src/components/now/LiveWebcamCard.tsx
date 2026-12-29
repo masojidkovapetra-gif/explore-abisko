@@ -132,7 +132,7 @@ export function LiveWebcamCard() {
               className="h-full w-full object-contain"
             />
           )}
-          <span className="pointer-events-none absolute top-2.5 left-3 rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
+          <span className="pointer-events-none absolute bottom-2.5 left-3 rounded-full bg-black/72 px-2.5 py-0.5 text-[10px] font-semibold text-white/92 backdrop-blur-sm">
             Updates every 60s · IRF Sony α7s
           </span>
         </div>

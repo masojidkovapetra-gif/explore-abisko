@@ -365,3 +365,80 @@ export function LapportenPlannerGraphic() {
     </svg>
   );
 }
+
+/**
+ * Custom Abisko Explore header backdrop: Fjällkartan contour lines,
+ * Lapporten ridge, and a subtle Swedish mountain trail winter cross (Ledkryss).
+ */
+export function ExploreBannerGraphic() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 360 110"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <g fill="none" stroke="rgba(255,255,255,0.13)" strokeWidth="1.15">
+        <path d="M190 -10 C 228 20, 290 16, 372 44" />
+        <path d="M162 -10 C 208 36, 282 32, 372 68" />
+        <path d="M134 -10 C 190 52, 274 48, 372 90" />
+      </g>
+      {/* Distant Njullá & Lapporten mountain skyline */}
+      <path
+        d="M110 110 L 164 74 L 208 52 Q 228 48, 244 72 Q 260 90, 280 70 Q 298 48, 320 52 L 360 68 L 360 110 Z"
+        fill="rgba(255,255,255,0.11)"
+      />
+      {/* Subtle Swedish mountain trail Ledkryss silhouette on right */}
+      <g stroke="rgba(255,255,255,0.22)" strokeWidth="1.7" strokeLinecap="round">
+        <line x1="322" y1="22" x2="322" y2="62" />
+        <line x1="312" y1="27" x2="332" y2="41" />
+        <line x1="332" y1="27" x2="312" y2="41" />
+      </g>
+      <path
+        d="M0 110 L 0 92 Q 95 78, 188 92 T 360 84 L 360 110 Z"
+        fill="rgba(0,0,0,0.15)"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Custom Abisko Nature & Sápmi header backdrop: Lapporten skyline,
+ * Arctic pine silhouettes, and calm Lake Torneträsk reflection lines.
+ */
+export function NatureBannerGraphic() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 360 110"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      {/* Subtle polar stars */}
+      <g fill="rgba(255,255,255,0.42)">
+        <circle cx="242" cy="20" r="1.2" />
+        <circle cx="278" cy="14" r="1.5" />
+        <circle cx="318" cy="24" r="1.1" />
+        <circle cx="342" cy="16" r="1.3" />
+      </g>
+      {/* Lapporten valley ridge */}
+      <path
+        d="M126 92 L 178 60 L 216 42 Q 238 40, 252 64 Q 268 82, 286 62 Q 302 40, 326 44 L 360 58 L 360 92 Z"
+        fill="rgba(255,255,255,0.11)"
+      />
+      {/* Minimalist Nordic spruce silhouettes along the lake edge */}
+      <g fill="rgba(0,0,0,0.22)">
+        <polygon points="296,94 303,72 310,94" />
+        <polygon points="312,94 321,64 330,94" />
+        <polygon points="330,94 338,74 346,94" />
+      </g>
+      {/* Lake Torneträsk foreground & gentle water ripples */}
+      <rect x="0" y="90" width="360" height="20" fill="rgba(0,0,0,0.18)" />
+      <g stroke="rgba(255,255,255,0.18)" strokeWidth="1" strokeLinecap="round">
+        <line x1="210" y1="98" x2="262" y2="98" />
+        <line x1="234" y1="104" x2="294" y2="104" />
+      </g>
+    </svg>
+  );
+}
+
