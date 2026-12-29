@@ -51,6 +51,12 @@ import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import { TripPlannerCard } from "./TripPlannerCard";
 import { InstallAppCard } from "./InstallAppCard";
+import {
+  AuroraCurtainSvg,
+  SunArcGraphicSvg,
+  TopoContoursSvg,
+  WeatherGraphicSvg,
+} from "./ArcticGraphics";
 
 function describeWeatherSymbol(
   symbolCode?: string,
@@ -192,6 +198,7 @@ interface TodayTabProps {
   isRefreshing: boolean;
   onRefreshLive: () => void;
   onOpenTab: (tab: MainTabId) => void;
+  onOpenLiveCam: () => void;
   onOpenExplore: (sub: ExploreSubTabId, itemId?: string) => void;
   onLocateOnMap: (pinId?: string) => void;
   savedIds: string[];
@@ -508,6 +515,7 @@ export function TodayTab({
   isRefreshing,
   onRefreshLive,
   onOpenTab,
+  onOpenLiveCam,
   onOpenExplore,
   onLocateOnMap,
   savedIds,
@@ -517,8 +525,32 @@ export function TodayTab({
     "weather" | "daylight" | "wear" | null
   >(null);
 
-  const togglePanel = (panel: "weather" | "daylight" | "wear") =>
-    setActivePanel((prev) => (prev === panel ? null : panel));
+  const scrollToDrawer = (panel: "weather" | "daylight" | "wear", flash = false) => {
+    setTimeout(() => {
+      const el = document.getElementById(`today-${panel}-panel`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (flash) {
+          el.classList.remove("target-focus-flash");
+          void el.offsetWidth;
+          el.classList.add("target-focus-flash");
+        }
+      }
+    }, 80);
+  };
+
+  const togglePanel = (panel: "weather" | "daylight" | "wear") => {
+    setActivePanel((prev) => {
+      const next = prev === panel ? null : panel;
+      if (next) scrollToDrawer(next, false);
+      return next;
+    });
+  };
+
+  const openWeatherAndScroll = () => {
+    setActivePanel("weather");
+    scrollToDrawer("weather", true);
+  };
 
   const tonightPlan = useMemo(
     () => buildAuroraTonightPlan(weather, aurora, astronomy, verdict, true),
@@ -623,88 +655,78 @@ export function TodayTab({
 
   const [leadIdea, ...secondaryIdeas] = todayIdeas;
 
-  // Honest Aurora card gradient — green glow ONLY when sky is genuinely dark AND aurora is active!
+  // Honest Aurora card gradient — vivid emerald ONLY when sky is genuinely dark AND aurora is active!
   const auroraTileGlow = isBrightAllNight
-    ? "linear-gradient(145deg, #1E3A5F 0%, #376288 55%, #B8844E 100%)"
+    ? "linear-gradient(145deg, #1B3A63 0%, #9A5518 56%, #D97706 100%)"
     : isDaylightBeforeDark
-      ? "linear-gradient(145deg, #1A2438 0%, #273754 58%, #4F3E37 100%)"
+      ? "linear-gradient(145deg, #152142 0%, #2C396B 56%, #7C4434 100%)"
       : verdict.tone === "go"
-        ? "linear-gradient(145deg, #071A17 0%, #0D322A 55%, #125140 100%)"
+        ? "linear-gradient(145deg, #041D1A 0%, #0A463A 54%, #10765C 100%)"
         : verdict.tone === "wait"
-          ? "linear-gradient(145deg, #131823 0%, #1C2636 60%, #2C271F 100%)"
-          : "linear-gradient(145deg, #121720 0%, #1B2331 60%, #232B3A 100%)";
+          ? "linear-gradient(145deg, #0F172F 0%, #1E2554 58%, #362C52 100%)"
+          : "linear-gradient(145deg, #0E1525 0%, #19243D 58%, #26324E 100%)";
+
+  const auroraSvgMode: "active" | "wait" | "quiet" | "twilight" | "midnight-sun" =
+    isBrightAllNight
+      ? "midnight-sun"
+      : isDaylightBeforeDark
+        ? "twilight"
+        : verdict.tone === "go"
+          ? "active"
+          : verdict.tone === "wait"
+            ? "wait"
+            : "quiet";
 
   const auroraDotColor = isBrightAllNight
-    ? "#FBBF24"
+    ? "#FDE047"
     : isDaylightBeforeDark
-      ? "#F59E0B"
+      ? "#FBBF24"
       : verdict.tone === "go"
         ? "#4ADE80"
         : verdict.tone === "wait"
           ? "#FBBF24"
           : "#94A3B8";
 
-  // Condition-adaptive palettes for Weather, Daylight, and Clothes tiles
+  // Condition-adaptive high-contrast palettes for Weather, Daylight, and Clothes tiles
   const weatherSym = (weather.symbolCode ?? "").toLowerCase();
   const isClearWarm =
     (weatherSym.includes("clear") || weatherSym.includes("fair")) &&
     weather.temperatureC >= 2;
-  const weatherTint = isClearWarm
-    ? {
-        bg: "linear-gradient(155deg, rgba(245, 158, 11, 0.12) 0%, rgba(14, 165, 233, 0.06) 100%)",
-        border: "rgba(217, 119, 6, 0.22)",
-        badgeBg: "rgba(245, 158, 11, 0.16)",
-        accent: "#B45309",
-        bar: "#D97706",
-      }
-    : {
-        bg: "linear-gradient(155deg, rgba(14, 165, 233, 0.12) 0%, rgba(56, 189, 248, 0.04) 100%)",
-        border: "rgba(2, 132, 199, 0.22)",
-        badgeBg: "rgba(14, 165, 233, 0.16)",
-        accent: "#0369A1",
-        bar: "#0284C7",
-      };
+  const weatherCardBg = isClearWarm
+    ? "linear-gradient(145deg, #0369A1 0%, #0284C7 56%, #0EA5E9 100%)"
+    : weather.temperatureC <= -12
+      ? "linear-gradient(145deg, #0A2744 0%, #0E4775 56%, #1368A1 100%)"
+      : "linear-gradient(145deg, #0C365C 0%, #12568A 56%, #1D75B0 100%)";
 
   const daylightIsBright = isPreviewingOtherSeason
     ? activeSeason !== "winter"
     : !astronomy.isDarkEnough && !astronomy.isPolarNight;
+
+  const daylightCardBg = daylightIsBright
+    ? "linear-gradient(145deg, #9A3412 0%, #C25E0A 54%, #E59819 100%)"
+    : "linear-gradient(145deg, #1A1744 0%, #312570 55%, #6B2D6C 100%)";
+
+  // Used inside the Daylight explainer drawer
   const daylightTint = daylightIsBright
     ? {
-        bg: "linear-gradient(155deg, rgba(245, 158, 11, 0.13) 0%, rgba(251, 191, 36, 0.04) 100%)",
-        border: "rgba(217, 119, 6, 0.24)",
-        badgeBg: "rgba(245, 158, 11, 0.17)",
+        bg: "linear-gradient(155deg, rgba(245, 158, 11, 0.14) 0%, rgba(251, 191, 36, 0.05) 100%)",
+        border: "rgba(217, 119, 6, 0.28)",
+        badgeBg: "rgba(245, 158, 11, 0.18)",
         accent: "#B45309",
-        bar: "#F59E0B",
       }
     : {
-        bg: "linear-gradient(155deg, rgba(99, 102, 241, 0.13) 0%, rgba(79, 70, 229, 0.04) 100%)",
-        border: "rgba(99, 102, 241, 0.24)",
-        badgeBg: "rgba(99, 102, 241, 0.16)",
+        bg: "linear-gradient(155deg, rgba(99, 102, 241, 0.14) 0%, rgba(168, 85, 247, 0.05) 100%)",
+        border: "rgba(99, 102, 241, 0.28)",
+        badgeBg: "rgba(99, 102, 241, 0.18)",
         accent: "#4338CA",
-        bar: "#6366F1",
       };
 
-  const wearTint =
+  const wearCardBg =
     effectiveFeelsLike <= -10 || activeSeason === "winter"
-      ? {
-          bg: "linear-gradient(155deg, rgba(20, 184, 166, 0.12) 0%, rgba(13, 148, 136, 0.03) 100%)",
-          border: "rgba(13, 148, 136, 0.24)",
-          badgeBg: "rgba(20, 184, 166, 0.16)",
-          accent: "#0F766E",
-        }
+      ? "linear-gradient(145deg, #0A3A3D 0%, #0F5E60 56%, #167E78 100%)"
       : effectiveFeelsLike <= 4
-        ? {
-            bg: "linear-gradient(155deg, rgba(194, 65, 12, 0.10) 0%, rgba(234, 88, 12, 0.03) 100%)",
-            border: "rgba(194, 65, 12, 0.22)",
-            badgeBg: "rgba(234, 88, 12, 0.14)",
-            accent: "#B45309",
-          }
-        : {
-            bg: "linear-gradient(155deg, rgba(46, 107, 78, 0.12) 0%, rgba(52, 211, 153, 0.03) 100%)",
-            border: "rgba(46, 107, 78, 0.24)",
-            badgeBg: "rgba(46, 107, 78, 0.15)",
-            accent: "#2E6B4E",
-          };
+        ? "linear-gradient(145deg, #7A2B11 0%, #A93E18 56%, #CB5924 100%)"
+        : "linear-gradient(145deg, #123D2B 0%, #1D5E41 56%, #2C8058 100%)";
 
   const isDimTwilight =
     isDaylightBeforeDark && astronomy.sunAltitudeDeg <= -6;
@@ -847,10 +869,10 @@ export function TodayTab({
             style={{ background: heroScene.overlay }}
           />
 
-          {/* Top Floating Atmospheric Bar: Date + Live Cam + Weather Pill */}
+          {/* Top Floating Atmospheric Bar: Date + Direct Live Cam & Weather Shortcuts */}
           <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/46 px-3 py-1.5 text-[11px] font-medium text-white ring-1 ring-white/18 backdrop-blur-md">
-              <ActiveSeasonIcon strokeWidth={1.85} className="h-3.5 w-3.5" />
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/58 px-3 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/22 backdrop-blur-md">
+              <ActiveSeasonIcon strokeWidth={2} className="h-3.5 w-3.5 text-sky-200" />
               <span>{astronomy.localDateStr}</span>
             </span>
 
@@ -858,11 +880,12 @@ export function TodayTab({
               <button
                 type="button"
                 id="today-live-cam-pill"
-                onClick={() => onOpenTab("aurora")}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
-                title="Watch Lights Over Lapland live Abisko webcam"
+                onClick={onOpenLiveCam}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/64 px-2.5 py-1.5 text-[11px] font-bold text-white ring-1 ring-emerald-300/40 backdrop-blur-md transition-transform active:scale-95"
+                title="Jump directly to live Lapland & Abisko sky webcams"
               >
-                <Video strokeWidth={2} className="h-3.5 w-3.5 text-emerald-300" />
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                <Video strokeWidth={2.1} className="h-3.5 w-3.5 text-emerald-300" />
                 <span>Live Cam</span>
               </button>
 
@@ -870,167 +893,136 @@ export function TodayTab({
                 type="button"
                 id="today-weather-toggle"
                 aria-expanded={activePanel === "weather"}
-                onClick={() => togglePanel("weather")}
-                className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-black/52 px-3 py-1.5 text-[11.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md transition-transform active:scale-95"
-                title="Tap for Abisko live weather & forecast"
+                onClick={openWeatherAndScroll}
+                className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-950/75 px-3 py-1.5 text-[11.5px] font-bold text-white ring-1 ring-sky-300/45 backdrop-blur-md transition-transform active:scale-95"
+                title="Jump directly to live Abisko weather & 3-day forecast"
               >
-                <CurrentWeatherIcon strokeWidth={1.9} className="h-3.5 w-3.5" />
+                <CurrentWeatherIcon strokeWidth={2} className="h-3.5 w-3.5 text-sky-300" />
                 <span>{formatTemp(weather.temperatureC)}C</span>
-                {activePanel === "weather" ? (
-                  <ChevronUp strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
-                ) : (
-                  <ChevronDown strokeWidth={2} className="h-3.5 w-3.5 opacity-85" />
-                )}
+                <ChevronDown strokeWidth={2.2} className="h-3.5 w-3.5 text-sky-200" />
               </button>
             </div>
           </div>
 
           {/* Hero Editorial Greeting + Live Sky Mood Badge */}
           <div className="absolute inset-x-5 bottom-5 text-white">
-            <div className="mb-2 flex flex-wrap items-center gap-1.5">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/16 px-2.5 py-1 text-[10.5px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md">
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-md">
                 <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{ background: auroraDotColor }}
+                  className="h-2 w-2 rounded-full"
+                  style={{
+                    background: auroraDotColor,
+                    boxShadow: `0 0 8px ${auroraDotColor}`,
+                  }}
                 />
                 <span>{heroScene.badge}</span>
               </span>
-              <span className="mono-num text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/75">
+              <span className="mono-num text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/85 drop-shadow-xs">
                 68.35° N · Abisko
               </span>
             </div>
-            <h1 className="font-display text-[32px] leading-[1.06] font-bold tracking-[-0.03em] text-white drop-shadow-sm">
+            <h1 className="font-display text-[34px] leading-[1.04] font-extrabold tracking-[-0.03em] text-white drop-shadow-md">
               {astronomy.timeGreeting}
             </h1>
-            <p className="mt-1.5 text-[13px] font-medium text-white/90">
+            <p className="mt-1.5 max-w-[300px] text-[13px] font-medium text-white/92 drop-shadow-xs">
               {season.tagline}
             </p>
           </div>
         </div>
 
-        {/* Rich Color-Coded 2x2 Interactive Conditions Hub */}
+        {/* High-Contrast Vivid 2x2 Arctic Conditions Hub with Custom Graphics */}
         <div className="grid grid-cols-2 gap-2.5 p-3">
-          {/* 1. Weather Tile — Crisp Arctic Sky Palette + Live Cloud Bar */}
+          {/* 1. Weather Card — Deep Glacier Sapphire + Mountain & Live Sky Graphic */}
           <button
             type="button"
+            id="today-weather-tile"
             onClick={() => togglePanel("weather")}
             aria-expanded={activePanel === "weather"}
-            className="flex flex-col justify-between rounded-[20px] border p-3.5 text-left transition-all active:scale-[0.98]"
+            className="today-vivid-card relative flex min-h-[146px] flex-col justify-between overflow-hidden rounded-[22px] border border-white/15 p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.98]"
             style={{
-              background: weatherTint.bg,
-              borderColor:
-                activePanel === "weather"
-                  ? weatherTint.accent
-                  : weatherTint.border,
+              background: weatherCardBg,
               boxShadow:
                 activePanel === "weather"
-                  ? `0 0 0 1px ${weatherTint.accent}`
-                  : undefined,
+                  ? "0 0 0 2.5px #38BDF8, 0 10px 24px -10px rgba(3, 105, 161, 0.55)"
+                  : "0 8px 20px -12px rgba(10, 39, 68, 0.55)",
             }}
           >
-            <div className="flex items-center justify-between gap-1.5">
+            <WeatherGraphicSvg
+              symbolCode={weather.symbolCode}
+              isDark={astronomy.isDarkEnough}
+              windSpeedMs={weather.windSpeedMs}
+            />
+
+            <div className="relative flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                  style={{
-                    background: weatherTint.badgeBg,
-                    color: weatherTint.accent,
-                  }}
-                >
-                  <CurrentWeatherIcon strokeWidth={2} className="h-4 w-4" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/18 text-sky-100 ring-1 ring-white/20 backdrop-blur-xs">
+                  <CurrentWeatherIcon strokeWidth={2.1} className="h-4 w-4" />
                 </span>
-                <span
-                  className="text-[10.5px] font-bold uppercase tracking-[0.08em]"
-                  style={{ color: weatherTint.accent }}
-                >
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.09em] text-sky-100">
                   Weather
                 </span>
               </div>
               {activePanel === "weather" ? (
                 <ChevronUp
-                  strokeWidth={2.1}
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: weatherTint.accent }}
+                  strokeWidth={2.2}
+                  className="h-4 w-4 shrink-0 text-white"
                 />
               ) : (
                 <ChevronDown
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={2.1}
+                  className="h-4 w-4 shrink-0 text-white/75"
                 />
               )}
             </div>
 
-            <div className="mt-3 flex items-baseline gap-1.5">
-              <span className="mono-num text-[28px] leading-none font-bold tracking-tight text-[var(--text-primary)]">
-                {formatTemp(weather.temperatureC)}
-              </span>
-              <span className="truncate text-[11.5px] font-semibold text-[var(--text-secondary)]">
-                {currentWeatherInfo.label}
-              </span>
+            <div className="relative mt-2">
+              <div className="flex items-baseline gap-1.5">
+                <span className="mono-num text-[28px] leading-none font-extrabold tracking-tight text-white drop-shadow-xs">
+                  {formatTemp(weather.temperatureC)}
+                </span>
+                <span className="text-[11px] font-bold text-sky-100/95">
+                  {currentWeatherInfo.label}
+                </span>
+              </div>
             </div>
 
-            <div className="mt-2.5 space-y-1.5">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/8 dark:bg-white/10">
+            <div className="relative mt-2.5 space-y-1.5">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/28">
                 <div
-                  className="h-full rounded-full transition-all duration-500"
+                  className="h-full rounded-full bg-sky-200 transition-all duration-500"
                   style={{
-                    width: `${Math.max(8, 100 - weather.clouds.total)}%`,
-                    background: weatherTint.bar,
+                    width: `${Math.max(10, 100 - weather.clouds.total)}%`,
                   }}
                 />
               </div>
-              <p className="mono-num truncate text-[10px] font-medium text-[var(--text-secondary)]">
-                Feels {formatTemp(liveFeelsLike)} · {weather.windSpeedMs} m/s {windDir}
+              <p className="mono-num text-[9.5px] font-semibold tracking-tight text-white/88">
+                Feels {formatTemp(liveFeelsLike)} · {weather.windSpeedMs}m/s {windDir}
               </p>
             </div>
           </button>
 
-          {/* 2. Honest Aurora / Arctic Sky Tile */}
+          {/* 2. Honest Aurora / Arctic Sky Card — Lapporten Silhouette + Live Ribbons */}
           <button
             type="button"
             id="today-aurora-banner"
             onClick={() => onOpenTab("aurora")}
-            className="relative flex flex-col justify-between overflow-hidden rounded-[20px] p-3.5 text-left text-white shadow-sm transition-transform active:scale-[0.98]"
-            style={{ background: auroraTileGlow }}
+            className="today-vivid-card relative flex min-h-[146px] flex-col justify-between overflow-hidden rounded-[22px] border border-white/15 p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.98]"
+            style={{
+              background: auroraTileGlow,
+              boxShadow: "0 8px 20px -12px rgba(4, 29, 26, 0.6)",
+            }}
           >
-            {/* Atmospheric SVG visual: Aurora ribbon ONLY when truly dark & active; Horizon sun glow when bright */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 180 120"
-              preserveAspectRatio="none"
-              className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
-            >
-              {isDarkForAurora && verdict.tone === "go" ? (
-                <path
-                  d="M-10 74 C 35 28, 85 92, 130 34 C 155 8, 175 26, 195 16 L 195 0 L -10 0 Z"
-                  fill="rgba(74, 222, 128, 0.34)"
-                />
-              ) : isBrightAllNight || isDaylightBeforeDark ? (
-                <circle
-                  cx="154"
-                  cy="22"
-                  r="36"
-                  fill="rgba(251, 191, 36, 0.28)"
-                />
-              ) : (
-                <circle
-                  cx="150"
-                  cy="24"
-                  r="28"
-                  fill="rgba(148, 163, 184, 0.18)"
-                />
-              )}
-            </svg>
+            <AuroraCurtainSvg mode={auroraSvgMode} />
 
             <div className="relative flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/14 backdrop-blur-sm"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/16 ring-1 ring-white/20 backdrop-blur-xs"
                   style={{ color: auroraDotColor }}
                 >
-                  <AuroraIcon strokeWidth={2} className="h-4 w-4" />
+                  <AuroraIcon strokeWidth={2.1} className="h-4 w-4" />
                 </span>
-                <span className="text-[10.5px] font-bold uppercase tracking-[0.08em] text-white/85">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.09em] text-white/92">
                   {isBrightAllNight
                     ? isSummerSeason
                       ? "Midnight Sun"
@@ -1039,13 +1031,13 @@ export function TodayTab({
                 </span>
               </div>
               <ArrowUpRight
-                strokeWidth={2.1}
-                className="h-3.5 w-3.5 shrink-0 text-white/75"
+                strokeWidth={2.2}
+                className="h-4 w-4 shrink-0 text-white/85"
               />
             </div>
 
-            <div className="relative mt-3">
-              <p className="line-clamp-2 text-[15px] leading-snug font-bold text-white">
+            <div className="relative mt-2.5">
+              <p className="line-clamp-2 text-[16px] leading-snug font-extrabold text-white drop-shadow-xs">
                 {isBrightAllNight
                   ? isSummerSeason
                     ? "24h Arctic daylight"
@@ -1059,10 +1051,13 @@ export function TodayTab({
             </div>
 
             <div className="relative mt-2.5">
-              <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-black/28 px-2 py-0.5 text-[10px] font-semibold text-white/90 ring-1 ring-white/15">
+              <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-xs">
                 <span
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ background: auroraDotColor }}
+                  style={{
+                    background: auroraDotColor,
+                    boxShadow: `0 0 6px ${auroraDotColor}`,
+                  }}
                 />
                 <span className="truncate">
                   {isBrightAllNight
@@ -1073,46 +1068,39 @@ export function TodayTab({
             </div>
           </button>
 
-          {/* 3. Daylight Tile — Warm Solar Amber / Deep Twilight Indigo + Sun Altitude Bar */}
+          {/* 3. Daylight / Polar Night Card — Deep Twilight Indigo or Solar Gold + Live Sun Arc */}
           <button
             type="button"
             id="today-daylight-toggle"
             onClick={() => togglePanel("daylight")}
             aria-expanded={activePanel === "daylight"}
-            className="flex flex-col justify-between rounded-[20px] border p-3.5 text-left transition-all active:scale-[0.98]"
+            className="today-vivid-card relative flex min-h-[146px] flex-col justify-between overflow-hidden rounded-[22px] border border-white/15 p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.98]"
             style={{
-              background: daylightTint.bg,
-              borderColor:
-                activePanel === "daylight"
-                  ? daylightTint.accent
-                  : daylightTint.border,
+              background: daylightCardBg,
               boxShadow:
                 activePanel === "daylight"
-                  ? `0 0 0 1px ${daylightTint.accent}`
-                  : undefined,
+                  ? "0 0 0 2.5px #F472B6, 0 10px 24px -10px rgba(49, 37, 112, 0.55)"
+                  : "0 8px 20px -12px rgba(26, 23, 68, 0.55)",
             }}
           >
-            <div className="flex items-center justify-between gap-1.5">
+            <SunArcGraphicSvg
+              astronomy={astronomy}
+              activeSeason={activeSeason}
+              isPreviewingOtherSeason={isPreviewingOtherSeason}
+            />
+
+            <div className="relative flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                  style={{
-                    background: daylightTint.badgeBg,
-                    color: daylightTint.accent,
-                  }}
-                >
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/18 text-amber-200 ring-1 ring-white/20 backdrop-blur-xs">
                   <DaylightConditionIcon
                     astronomy={astronomy}
                     activeSeason={activeSeason}
                     isPreviewingOtherSeason={isPreviewingOtherSeason}
-                    strokeWidth={2}
+                    strokeWidth={2.1}
                     className="h-4 w-4"
                   />
                 </span>
-                <span
-                  className="text-[10.5px] font-bold uppercase tracking-[0.08em]"
-                  style={{ color: daylightTint.accent }}
-                >
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.09em] text-white/92">
                   {isPreviewingOtherSeason
                     ? `${season.shortName} light`
                     : astronomy.isPolarNight
@@ -1124,19 +1112,18 @@ export function TodayTab({
               </div>
               {activePanel === "daylight" ? (
                 <ChevronUp
-                  strokeWidth={2.1}
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: daylightTint.accent }}
+                  strokeWidth={2.2}
+                  className="h-4 w-4 shrink-0 text-white"
                 />
               ) : (
                 <ChevronDown
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={2.1}
+                  className="h-4 w-4 shrink-0 text-white/75"
                 />
               )}
             </div>
 
-            <p className="mt-2.5 text-[15.5px] leading-snug font-bold tracking-tight text-[var(--text-primary)]">
+            <p className="relative mt-2.5 text-[16px] leading-snug font-extrabold tracking-tight text-white drop-shadow-xs">
               {isPreviewingOtherSeason
                 ? activeSeason === "summer"
                   ? "24h Arctic light"
@@ -1148,71 +1135,61 @@ export function TodayTab({
                 : astronomy.daylightLeftShort}
             </p>
 
-            <p className="mt-1.5 text-[10.5px] leading-snug font-medium text-[var(--text-secondary)]">
+            <p className="relative mt-1.5 text-[10.5px] leading-snug font-semibold text-white/85">
               {isPreviewingOtherSeason
                 ? season.months
                 : astronomy.daylightSubShort}
             </p>
           </button>
 
-          {/* 4. What to Wear Tile — Condition-Tinted Palette + Gear Chips */}
+          {/* 4. What to Wear Card — Deep Arctic Teal / Ruska / Pine + Topographic Contours */}
           <button
             type="button"
             id="today-wear-toggle"
             onClick={() => togglePanel("wear")}
             aria-expanded={activePanel === "wear"}
-            className="flex flex-col justify-between rounded-[20px] border p-3.5 text-left transition-all active:scale-[0.98]"
+            className="today-vivid-card relative flex min-h-[146px] flex-col justify-between overflow-hidden rounded-[22px] border border-white/15 p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.98]"
             style={{
-              background: wearTint.bg,
-              borderColor:
-                activePanel === "wear" ? wearTint.accent : wearTint.border,
+              background: wearCardBg,
               boxShadow:
                 activePanel === "wear"
-                  ? `0 0 0 1px ${wearTint.accent}`
-                  : undefined,
+                  ? "0 0 0 2.5px #2DD4BF, 0 10px 24px -10px rgba(15, 94, 96, 0.55)"
+                  : "0 8px 20px -12px rgba(10, 58, 61, 0.55)",
             }}
           >
-            <div className="flex items-center justify-between gap-1.5">
+            <TopoContoursSvg opacity={0.22} />
+
+            <div className="relative flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
-                <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
-                  style={{
-                    background: wearTint.badgeBg,
-                    color: wearTint.accent,
-                  }}
-                >
-                  <WearIcon strokeWidth={2} className="h-4 w-4" />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/18 text-teal-100 ring-1 ring-white/20 backdrop-blur-xs">
+                  <WearIcon strokeWidth={2.1} className="h-4 w-4" />
                 </span>
-                <span
-                  className="text-[10.5px] font-bold uppercase tracking-[0.08em]"
-                  style={{ color: wearTint.accent }}
-                >
+                <span className="text-[10.5px] font-extrabold uppercase tracking-[0.09em] text-white/92">
                   Clothes
                 </span>
               </div>
               {activePanel === "wear" ? (
                 <ChevronUp
-                  strokeWidth={2.1}
-                  className="h-3.5 w-3.5 shrink-0"
-                  style={{ color: wearTint.accent }}
+                  strokeWidth={2.2}
+                  className="h-4 w-4 shrink-0 text-white"
                 />
               ) : (
                 <ChevronDown
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                  strokeWidth={2.1}
+                  className="h-4 w-4 shrink-0 text-white/75"
                 />
               )}
             </div>
 
-            <p className="mt-2.5 line-clamp-2 text-[12.5px] leading-snug font-bold text-[var(--text-primary)]">
+            <p className="relative mt-2.5 line-clamp-2 text-[13.5px] leading-snug font-extrabold text-white drop-shadow-xs">
               {layering.headline}
             </p>
 
-            <div className="mt-2 flex flex-wrap gap-1">
+            <div className="relative mt-2 flex flex-wrap gap-1">
               {wearDisplay.chips.slice(0, 2).map((chip) => (
                 <span
                   key={chip}
-                  className="max-w-full truncate rounded-full bg-[var(--bg-surface-solid)]/85 px-2 py-0.5 text-[9.5px] font-semibold text-[var(--text-secondary)] ring-1 ring-black/6"
+                  className="max-w-full truncate rounded-full bg-black/32 px-2 py-0.5 text-[9.5px] font-bold text-white/95 ring-1 ring-white/20 backdrop-blur-xs"
                 >
                   {chip}
                 </span>
@@ -1225,7 +1202,7 @@ export function TodayTab({
         {activePanel === "weather" && (
           <div
             id="today-weather-panel"
-            className="space-y-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
+            className="scroll-mt-16 space-y-3.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-4"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
@@ -1709,19 +1686,18 @@ export function TodayTab({
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl"
+              className="today-vivid-card flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
               style={{
-                background: "rgba(46, 107, 78, 0.12)",
-                color: "#2E6B4E",
+                background: "linear-gradient(135deg, #134E36 0%, #1E7A52 100%)",
               }}
             >
-              <Compass strokeWidth={2} className="h-4 w-4" />
+              <Compass strokeWidth={2.1} className="h-4.5 w-4.5" />
             </span>
             <div>
-              <h2 className="font-display text-[19px] leading-tight font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-[20px] leading-tight font-extrabold text-[var(--text-primary)]">
                 What to do today
               </h2>
-              <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
+              <p className="mt-0.5 text-[11.5px] font-medium text-[var(--text-secondary)]">
                 {conditionTag}
               </p>
             </div>
@@ -1729,10 +1705,11 @@ export function TodayTab({
           <button
             type="button"
             onClick={() => onOpenExplore("hikes")}
-            className="shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-transform active:scale-95"
+            className="shrink-0 rounded-full border px-3 py-1.5 text-[11.5px] font-bold transition-transform active:scale-95"
             style={{
-              background: "var(--season-primary-soft)",
-              color: "var(--season-primary)",
+              background: "var(--season-primary)",
+              color: "var(--season-ink)",
+              borderColor: "transparent",
             }}
           >
             All hikes →
@@ -1745,7 +1722,7 @@ export function TodayTab({
             <button
               type="button"
               onClick={() => handleIdeaClick(leadIdea.action)}
-              className="surface-card group relative block h-56 w-full overflow-hidden text-left transition-transform active:scale-[0.99]"
+              className="surface-card group relative block h-60 w-full overflow-hidden text-left shadow-md transition-transform active:scale-[0.99]"
             >
               <img
                 src={leadIdea.image}
@@ -1757,22 +1734,22 @@ export function TodayTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(12,14,17,0.14) 0%, rgba(12,14,17,0.18) 44%, rgba(12,14,17,0.86) 100%)",
+                    "linear-gradient(180deg, rgba(8,12,18,0.18) 0%, rgba(8,12,18,0.12) 38%, rgba(8,12,18,0.90) 100%)",
                 }}
               />
               <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
-                <span className="rounded-full bg-emerald-500/24 px-3 py-1 text-[10.5px] font-semibold text-white ring-1 ring-emerald-300/35 backdrop-blur-md">
+                <span className="rounded-full bg-emerald-600/90 px-3 py-1 text-[10.5px] font-bold text-white shadow-sm ring-1 ring-white/25 backdrop-blur-md">
                   {leadIdea.badge}
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white ring-1 ring-white/25 backdrop-blur-md">
-                  <ArrowUpRight strokeWidth={2} className="h-4 w-4" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/45 text-white ring-1 ring-white/30 backdrop-blur-md">
+                  <ArrowUpRight strokeWidth={2.2} className="h-4 w-4" />
                 </span>
               </div>
               <div className="absolute inset-x-4 bottom-4 text-white">
-                <p className="text-[20px] leading-tight font-bold text-white drop-shadow-xs">
+                <p className="text-[21px] leading-tight font-extrabold text-white drop-shadow-sm">
                   {leadIdea.title}
                 </p>
-                <p className="mt-1 truncate text-xs text-white/88">
+                <p className="mt-1 truncate text-xs font-medium text-white/90">
                   {leadIdea.shortLine}
                 </p>
               </div>
@@ -1787,7 +1764,7 @@ export function TodayTab({
                   key={idea.id}
                   type="button"
                   onClick={() => handleIdeaClick(idea.action)}
-                  className="surface-card group relative block h-44 w-full overflow-hidden text-left transition-transform active:scale-[0.98]"
+                  className="surface-card group relative block h-44 w-full overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
                 >
                   <img
                     src={idea.image}
@@ -1799,17 +1776,17 @@ export function TodayTab({
                     className="absolute inset-0"
                     style={{
                       background:
-                        "linear-gradient(180deg, rgba(12,14,17,0.14) 0%, rgba(12,14,17,0.15) 40%, rgba(12,14,17,0.86) 100%)",
+                        "linear-gradient(180deg, rgba(8,12,18,0.16) 0%, rgba(8,12,18,0.14) 38%, rgba(8,12,18,0.90) 100%)",
                     }}
                   />
-                  <span className="absolute top-2.5 left-2.5 max-w-[85%] truncate rounded-full bg-black/52 px-2.5 py-0.5 text-[9.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+                  <span className="absolute top-2.5 left-2.5 max-w-[85%] truncate rounded-full bg-slate-950/75 px-2.5 py-0.5 text-[9.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-md">
                     {idea.badge}
                   </span>
                   <div className="absolute inset-x-3 bottom-3 text-white">
-                    <p className="line-clamp-2 text-[14px] leading-snug font-bold text-white">
+                    <p className="line-clamp-2 text-[14.5px] leading-snug font-extrabold text-white drop-shadow-xs">
                       {idea.title}
                     </p>
-                    <p className="mt-0.5 truncate text-[10.5px] text-white/82">
+                    <p className="mt-0.5 truncate text-[10.5px] font-medium text-white/86">
                       {idea.shortLine}
                     </p>
                   </div>
@@ -1825,19 +1802,18 @@ export function TodayTab({
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl"
+              className="today-vivid-card flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
               style={{
-                background: "rgba(2, 132, 199, 0.12)",
-                color: "#0369A1",
+                background: "linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%)",
               }}
             >
-              <Sparkles strokeWidth={2} className="h-4 w-4" />
+              <Sparkles strokeWidth={2.1} className="h-4.5 w-4.5" />
             </span>
             <div>
-              <h2 className="font-display text-[19px] leading-tight font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-[20px] leading-tight font-extrabold text-[var(--text-primary)]">
                 Tours &amp; lessons
               </h2>
-              <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
+              <p className="mt-0.5 text-[11.5px] font-medium text-[var(--text-secondary)]">
                 Local guides · STF &amp; Abisko operators
               </p>
             </div>
@@ -1845,11 +1821,7 @@ export function TodayTab({
           <button
             type="button"
             onClick={() => onOpenExplore("activities")}
-            className="shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-transform active:scale-95"
-            style={{
-              background: "rgba(2, 132, 199, 0.11)",
-              color: "#0369A1",
-            }}
+            className="shrink-0 rounded-full border border-sky-600/25 bg-sky-600/12 px-3 py-1.5 text-[11.5px] font-bold text-sky-700 transition-transform active:scale-95 dark:text-sky-300"
           >
             All {ACTIVITIES.length} →
           </button>
@@ -1861,7 +1833,7 @@ export function TodayTab({
               key={tour.id}
               type="button"
               onClick={() => onOpenExplore("activities", tour.id)}
-              className="surface-card group relative h-56 w-44 shrink-0 overflow-hidden text-left transition-transform active:scale-[0.98]"
+              className="surface-card group relative h-56 w-44 shrink-0 overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
             >
               <img
                 src={tour.image}
@@ -1873,19 +1845,19 @@ export function TodayTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(12,14,17,0.16) 0%, rgba(12,14,17,0.1) 45%, rgba(12,14,17,0.88) 100%)",
+                    "linear-gradient(180deg, rgba(8,12,18,0.18) 0%, rgba(8,12,18,0.10) 42%, rgba(8,12,18,0.92) 100%)",
                 }}
               />
-              <span className="absolute top-2.5 left-2.5 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+              <span className="absolute top-2.5 left-2.5 rounded-full bg-sky-950/80 px-2.5 py-0.5 text-[10px] font-bold text-sky-100 ring-1 ring-sky-300/35 backdrop-blur-md">
                 {tour.duration}
               </span>
               <div className="absolute inset-x-3 bottom-3 text-white">
                 {tour.provider && (
-                  <p className="truncate text-[10px] font-medium text-white/75">
+                  <p className="truncate text-[10px] font-semibold text-sky-200/90">
                     {tour.provider.split("·")[0].trim()}
                   </p>
                 )}
-                <p className="mt-0.5 line-clamp-2 text-[13.5px] leading-snug font-bold text-white">
+                <p className="mt-0.5 line-clamp-2 text-[14px] leading-snug font-extrabold text-white drop-shadow-xs">
                   {tour.name}
                 </p>
               </div>
@@ -1899,19 +1871,18 @@ export function TodayTab({
         <div className="flex items-center justify-between gap-2 px-1">
           <div className="flex items-center gap-2.5">
             <span
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl"
+              className="today-vivid-card flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-sm"
               style={{
-                background: "rgba(180, 83, 9, 0.12)",
-                color: "#B45309",
+                background: "linear-gradient(135deg, #9A3412 0%, #D97706 100%)",
               }}
             >
-              <Utensils strokeWidth={2} className="h-4 w-4" />
+              <Utensils strokeWidth={2.1} className="h-4.5 w-4.5" />
             </span>
             <div>
-              <h2 className="font-display text-[19px] leading-tight font-bold text-[var(--text-primary)]">
+              <h2 className="font-display text-[20px] leading-tight font-extrabold text-[var(--text-primary)]">
                 Are you hungry?
               </h2>
-              <p className="mt-0.5 text-[11.5px] text-[var(--text-muted)]">
+              <p className="mt-0.5 text-[11.5px] font-medium text-[var(--text-secondary)]">
                 Restaurants, cafés &amp; mountain dining
               </p>
             </div>
@@ -1919,11 +1890,7 @@ export function TodayTab({
           <button
             type="button"
             onClick={() => onOpenExplore("eat")}
-            className="shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition-transform active:scale-95"
-            style={{
-              background: "rgba(180, 83, 9, 0.11)",
-              color: "#B45309",
-            }}
+            className="shrink-0 rounded-full border border-amber-700/25 bg-amber-600/12 px-3 py-1.5 text-[11.5px] font-bold text-amber-800 transition-transform active:scale-95 dark:text-amber-300"
           >
             All {EAT_PLACES.length} →
           </button>
@@ -1935,7 +1902,7 @@ export function TodayTab({
               key={place.id}
               type="button"
               onClick={() => onOpenExplore("eat", place.id)}
-              className="surface-card group relative h-36 overflow-hidden text-left transition-transform active:scale-[0.98]"
+              className="surface-card group relative h-38 overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
             >
               <img
                 src={place.image}
@@ -1947,17 +1914,17 @@ export function TodayTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(12,14,17,0.12) 0%, rgba(12,14,17,0.16) 42%, rgba(12,14,17,0.86) 100%)",
+                    "linear-gradient(180deg, rgba(10,12,16,0.14) 0%, rgba(10,12,16,0.16) 40%, rgba(10,12,16,0.90) 100%)",
                 }}
               />
-              <span className="absolute top-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[9.5px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">
+              <span className="absolute top-2 left-2 rounded-full bg-amber-950/80 px-2.5 py-0.5 text-[9.5px] font-bold text-amber-100 ring-1 ring-amber-300/35 backdrop-blur-md">
                 {place.booking}
               </span>
               <div className="absolute inset-x-3 bottom-2.5 text-white">
-                <p className="truncate text-[13px] font-bold text-white">
+                <p className="truncate text-[13.5px] font-extrabold text-white drop-shadow-xs">
                   {place.name}
                 </p>
-                <p className="truncate text-[10.5px] text-white/75">
+                <p className="truncate text-[10.5px] font-medium text-white/82">
                   {place.hubLabel}
                 </p>
               </div>
@@ -1966,9 +1933,9 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 6. Color-Coded 4-Column Quick Dock */}
+      {/* 6. Vibrant Jewel-Toned 4-Column Quick Dock */}
       <section
-        className="surface-card grid grid-cols-4 gap-1.5 p-2.5"
+        className="surface-card grid grid-cols-4 gap-2 p-3"
         aria-label="Quick essentials"
       >
         {(
@@ -1977,50 +1944,46 @@ export function TodayTab({
               id: "quick-map",
               label: "Map",
               Icon: Map,
-              bg: "rgba(2, 132, 199, 0.12)",
-              fg: "#0369A1",
+              bg: "linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%)",
               onClick: () => onOpenTab("map"),
             },
             {
               id: "quick-nature",
               label: "Nature",
               Icon: Trees,
-              bg: "rgba(46, 107, 78, 0.12)",
-              fg: "#2E6B4E",
+              bg: "linear-gradient(135deg, #134E36 0%, #1E7A52 100%)",
               onClick: () => onOpenTab("nature"),
             },
             {
               id: "quick-stay",
               label: "Stay",
               Icon: BedDouble,
-              bg: "rgba(180, 83, 9, 0.12)",
-              fg: "#B45309",
+              bg: "linear-gradient(135deg, #9A3412 0%, #D97706 100%)",
               onClick: () => onOpenExplore("stay"),
             },
             {
               id: "quick-transport",
               label: "Travel",
               Icon: TrainFront,
-              bg: "rgba(185, 74, 56, 0.12)",
-              fg: "#A84232",
+              bg: "linear-gradient(135deg, #7F1D1D 0%, #C2410C 100%)",
               onClick: () => onOpenExplore("transport"),
             },
           ] as const
-        ).map(({ id, label, Icon, bg, fg, onClick }) => (
+        ).map(({ id, label, Icon, bg, onClick }) => (
           <button
             key={id}
             id={id}
             type="button"
             onClick={onClick}
-            className="flex flex-col items-center justify-center gap-1.5 rounded-2xl py-2.5 transition-colors hover:bg-[var(--bg-surface-subtle)] active:scale-95"
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] py-3 transition-transform active:scale-95"
           >
             <div
-              className="flex h-11 w-11 items-center justify-center rounded-2xl shadow-2xs"
-              style={{ background: bg, color: fg }}
+              className="today-vivid-card flex h-11 w-11 items-center justify-center rounded-2xl text-white shadow-sm"
+              style={{ background: bg }}
             >
-              <Icon strokeWidth={1.9} className="h-5 w-5" />
+              <Icon strokeWidth={2.1} className="h-5 w-5" />
             </div>
-            <span className="text-[11px] font-bold text-[var(--text-primary)]">
+            <span className="text-[11.5px] font-extrabold text-[var(--text-primary)]">
               {label}
             </span>
           </button>

@@ -34,7 +34,7 @@ export function LiveWebcamCard() {
     <section
       id="lights-over-lapland-webcam"
       aria-label="Live Lapland sky webcams"
-      className="surface-card overflow-hidden"
+      className="surface-card scroll-mt-16 overflow-hidden"
     >
       <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2.5">
         <div className="flex min-w-0 items-center gap-2.5">

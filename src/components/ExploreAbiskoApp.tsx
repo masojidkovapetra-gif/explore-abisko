@@ -480,6 +480,20 @@ export function ExploreAbiskoApp() {
     }, 60);
   };
 
+  const handleOpenLiveCam = useCallback(() => {
+    setFocusExploreItemId(null);
+    navigateTo({ tab: "aurora", auroraSub: "now" }, false);
+    setTimeout(() => {
+      const el = document.getElementById("lights-over-lapland-webcam");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        el.classList.remove("target-focus-flash");
+        void el.offsetWidth;
+        el.classList.add("target-focus-flash");
+      }
+    }, 120);
+  }, [navigateTo]);
+
   const isMapTab = activeTab === "map";
 
   return (
@@ -523,6 +537,7 @@ export function ExploreAbiskoApp() {
             isRefreshing={isRefreshing}
             onRefreshLive={() => void fetchLiveFeeds()}
             onOpenTab={handleChangeTab}
+            onOpenLiveCam={handleOpenLiveCam}
             onOpenExplore={handleOpenExplore}
             onLocateOnMap={handleLocateOnMap}
             savedIds={savedIds}

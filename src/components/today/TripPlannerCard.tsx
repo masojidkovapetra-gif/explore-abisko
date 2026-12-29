@@ -33,6 +33,7 @@ import {
 import type { TransportCategory, TransportRouteId } from "@/data/natureAndPlan";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
 import { getSeasonProfile } from "@/lib/seasons";
+import { LapportenPlannerGraphic } from "./ArcticGraphics";
 
 interface TripPlannerCardProps {
   activeSeason: SeasonId;
@@ -355,56 +356,50 @@ export function TripPlannerCard({
       <section
         id="homepage-trip-planner"
         aria-label="Abisko trip planner and search"
-        className="surface-card space-y-3.5 p-4"
+        className="surface-card overflow-hidden"
         style={{
           borderColor: "var(--season-primary)",
           borderWidth: "1.5px",
         }}
       >
-        {/* Prominent Planner Header */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-              style={{
-                background: "var(--season-primary)",
-                color: "var(--season-ink)",
-              }}
-            >
-              <Search strokeWidth={2.2} className="h-4 w-4" />
+        {/* Rich Seasonal Graphic Header Banner with Lapporten Silhouette & Topo Contours */}
+        <div
+          className="today-vivid-card relative overflow-hidden px-4 py-3.5 text-white"
+          style={{ background: "var(--season-banner)" }}
+        >
+          <LapportenPlannerGraphic />
+          <div className="relative flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
+                <Search strokeWidth={2.2} className="h-4.5 w-4.5" />
+              </div>
+              <div>
+                <h2 className="font-display text-[18px] leading-tight font-bold text-white drop-shadow-2xs">
+                  Plan Your Abisko Trip
+                </h2>
+                <p className="mt-0.5 text-[11.5px] font-medium text-white/82">
+                  Search hikes, tours, trains, stays &amp; gear
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="font-display text-lg font-bold leading-tight text-[var(--text-primary)]">
-                Plan Your Abisko Trip
-              </h2>
-              <p className="text-[11.5px] text-[var(--text-secondary)]">
-                Search activities, transport tickets, stays &amp; gear
-              </p>
-            </div>
-          </div>
 
-          {section === "activities" && (
-            <button
-              type="button"
-              onClick={() => {
-                setAnySeason((v) => !v);
-                setSectionExplicit(true);
-                setShowAllResults(false);
-              }}
-              className="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-semibold"
-              style={{
-                background: anySeason
-                  ? "var(--bg-surface-elevated)"
-                  : "var(--season-primary-soft)",
-                color: anySeason
-                  ? "var(--text-secondary)"
-                  : "var(--season-primary)",
-              }}
-            >
-              {anySeason ? "All seasons" : season.shortName}
-            </button>
-          )}
+            {section === "activities" && (
+              <button
+                type="button"
+                onClick={() => {
+                  setAnySeason((v) => !v);
+                  setSectionExplicit(true);
+                  setShowAllResults(false);
+                }}
+                className="shrink-0 rounded-full bg-white/18 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-xs transition-colors hover:bg-white/26"
+              >
+                {anySeason ? "All seasons" : season.shortName}
+              </button>
+            )}
+          </div>
         </div>
+
+        <div className="space-y-3.5 p-4">
 
         {/* Clean Search Input + Hidden-by-Default Filter Button */}
         <div className="flex items-center gap-2">
@@ -423,12 +418,12 @@ export function TripPlannerCard({
               }}
               placeholder={
                 section === "transport"
-                  ? "Kiruna Airport, Stockholm, Narvik, Bus 91…"
+                  ? "Kiruna, Stockholm, Narvik, Bus…"
                   : section === "stay-eat"
-                    ? "STF, Mountain Lodge, Fjällköket, grocery…"
+                    ? "STF, Mountain Lodge, café…"
                     : isSnowSeason
-                      ? "Snowshoe, STF, ski, train, sauna, hotel…"
-                      : "Waterfall, STF, train, restaurant, hotel…"
+                      ? "Snowshoe, ski, sauna, train…"
+                      : "Hikes, STF, train, food…"
               }
               className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] py-2.5 pr-8 pl-10 text-xs font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--season-primary)] focus:outline-none"
             />
@@ -1041,6 +1036,7 @@ export function TripPlannerCard({
             )}
           </div>
         )}
+        </div>
       </section>
 
       {/* Focused Item Detail Modal (Opens Directly When Clicking Any Card) */}
