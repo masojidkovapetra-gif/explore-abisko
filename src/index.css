@@ -432,6 +432,10 @@ input[type="range"].nordic-slider::-moz-range-thumb {
   opacity: 0.25 !important;
 }
 
+[data-theme="red-night"] .sami-duodji-band span {
+  background: rgba(220, 48, 48, 0.42) !important;
+}
+
 @keyframes targetFocusFlash {
   0% {
     box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.72);

@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Backpack,
-  BedDouble,
   Bookmark,
-  BookOpen,
   Bus,
   Car,
   CarTaxiFront,
@@ -22,7 +20,6 @@ import {
   Square,
   Ticket,
   TrainFront,
-  Utensils,
   X,
 } from "lucide-react";
 import type { GuideSubTabId, HubId, SeasonId } from "@/lib/types";
@@ -39,6 +36,13 @@ import {
 import { ABISKO_STORIES } from "@/data/abiskoStories";
 import { SEASONS } from "@/lib/seasons";
 import { loadCheckedPacking, saveCheckedPacking } from "@/lib/bookmarks";
+import {
+  CloudberryIcon,
+  LapportenIcon,
+  StfCabinIcon,
+  type AbiskoIconComponent,
+} from "@/components/icons/AbiskoIcons";
+import { TransportRoutePlanner } from "./TransportRoutePlanner";
 
 interface GuideTabProps {
   subTab: GuideSubTabId;
@@ -59,13 +63,13 @@ type RouteFilter = "all" | TransportRouteId;
 const SUB_TABS: {
   id: GuideSubTabId;
   label: string;
-  Icon: typeof BedDouble;
+  Icon: AbiskoIconComponent;
 }[] = [
-  { id: "stay", label: "Stay", Icon: BedDouble },
-  { id: "eat", label: "Eat", Icon: Utensils },
+  { id: "stay", label: "Stay", Icon: StfCabinIcon },
+  { id: "eat", label: "Eat", Icon: CloudberryIcon },
   { id: "transport", label: "Travel", Icon: TrainFront },
   { id: "seasons", label: "Practical", Icon: Backpack },
-  { id: "stories", label: "About", Icon: BookOpen },
+  { id: "stories", label: "About", Icon: LapportenIcon },
 ];
 
 const HUBS: { id: HubFilter; label: string }[] = [
@@ -299,33 +303,6 @@ export function GuideTab({
                     }}
                   >
                     {h.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          {subTab === "transport" && (
-            <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-0.5">
-              {TRANSPORT_FILTERS.map((f) => {
-                const active = transportFilter === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => {
-                      setTransportFilter(f.id);
-                      setExpandedId(null);
-                    }}
-                    className="shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors"
-                    style={{
-                      background: active
-                        ? "var(--season-primary)"
-                        : "var(--bg-surface-solid)",
-                      color: active ? "var(--season-ink)" : "var(--text-secondary)",
-                    }}
-                  >
-                    {f.label}
                   </button>
                 );
               })}
@@ -642,18 +619,51 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 3. TRAVEL — Transport Planner, Ticket Links, Trains, Buses & Taxi */}
+      {/* 3. TRAVEL — A-to-B Route Planner + All Trains, Buses & Taxi Directory */}
       {subTab === "transport" && (
-        <section className="space-y-3" aria-label="Trains, buses, and taxi">
-          {/* Interactive Transport Route Finder */}
+        <section className="space-y-3.5" aria-label="Trains, buses, and taxi">
+          {/* 1. Interactive A -> B Travel Route Planner */}
+          <TransportRoutePlanner />
+
+          {/* 2. All Transport Services & Direct Ticket Directory */}
           <div className="surface-card space-y-2.5 p-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-bold text-[var(--text-primary)]">
-                Find Transport &amp; Tickets
+              <p className="text-xs font-extrabold text-[var(--text-primary)]">
+                All Transport Services &amp; Tickets
               </p>
-              <span className="mono-num text-[10.5px] text-[var(--text-muted)]">
+              <span className="mono-num text-[10.5px] font-semibold text-[var(--text-muted)]">
                 {filteredTransport.length} options
               </span>
+            </div>
+
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
+              {TRANSPORT_FILTERS.map((f) => {
+                const active = transportFilter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => {
+                      setTransportFilter(f.id);
+                      setExpandedId(null);
+                    }}
+                    className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--season-primary)"
+                        : "var(--bg-surface-subtle)",
+                      color: active
+                        ? "var(--season-ink)"
+                        : "var(--text-secondary)",
+                      borderColor: active
+                        ? "transparent"
+                        : "var(--border-subtle)",
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="relative">
@@ -665,7 +675,7 @@ export function GuideTab({
                 type="search"
                 value={transportQuery}
                 onChange={(e) => setTransportQuery(e.target.value)}
-                placeholder="Search Kiruna Airport, Stockholm, Narvik, Bus 91, taxi…"
+                placeholder="Filter by operator, Bus 91, sleeper, taxi…"
                 className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] py-2 pr-8 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--season-primary)] focus:outline-none"
               />
               {transportQuery && (
@@ -688,14 +698,14 @@ export function GuideTab({
                     key={r.id}
                     type="button"
                     onClick={() => setRouteFilter(r.id)}
-                    className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors"
+                    className="shrink-0 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition-colors"
                     style={{
                       background: active
-                        ? "var(--season-primary)"
-                        : "var(--bg-surface-subtle)",
+                        ? "var(--season-primary-soft)"
+                        : "transparent",
                       color: active
-                        ? "var(--season-ink)"
-                        : "var(--text-secondary)",
+                        ? "var(--season-primary)"
+                        : "var(--text-muted)",
                       borderColor: active
                         ? "var(--season-primary)"
                         : "var(--border-subtle)",

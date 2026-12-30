@@ -64,7 +64,8 @@ export async function getActivePushSubscription(): Promise<PushSubscription | nu
     return null;
   }
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) return null;
     return await reg.pushManager.getSubscription();
   } catch {
     return null;

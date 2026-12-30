@@ -1,4 +1,5 @@
-import { Camera, Compass, MapPin } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, Camera, Compass, MapPin } from "lucide-react";
 import {
   AuroraCurtainIcon,
   type AbiskoIconComponent,
@@ -12,10 +13,14 @@ import type {
   VerdictResult,
   WeatherSnapshot,
 } from "@/lib/types";
+import { getActivePushSubscription } from "@/lib/pushAlerts";
 import { NowTab } from "@/components/now/NowTab";
+import { AuroraAlertModal } from "@/components/now/AuroraAlertCard";
 import { SpotsTab } from "@/components/spots/SpotsTab";
 import { CameraTab } from "@/components/camera/CameraTab";
 import { SkyTab } from "@/components/sky/SkyTab";
+
+const ALERT_PROMPT_STORAGE_KEY = "explore-abisko-aurora-alert-prompt-v1";
 
 interface AuroraHubTabProps {
   subTab: AuroraSubTabId;
@@ -59,10 +64,59 @@ export function AuroraHubTab({
   onRefreshLive,
   onSelectDataMode,
 }: AuroraHubTabProps) {
+  const [alertsModalOpen, setAlertsModalOpen] = useState(false);
+  const [alertsActive, setAlertsActive] = useState(false);
+
+  // Check subscription & gently show the Strong Aurora Alerts popup once when opening the Aurora page
+  useEffect(() => {
+    let cancelled = false;
+    let promptTimer: ReturnType<typeof setTimeout> | null = null;
+
+    void getActivePushSubscription().then((sub) => {
+      if (cancelled) return;
+      const subscribed = Boolean(sub);
+      setAlertsActive(subscribed);
+
+      if (!subscribed) {
+        let alreadyPrompted = false;
+        try {
+          alreadyPrompted =
+            localStorage.getItem(ALERT_PROMPT_STORAGE_KEY) === "1";
+        } catch {
+          // Ignore storage restrictions
+        }
+
+        if (!alreadyPrompted) {
+          promptTimer = setTimeout(() => {
+            if (!cancelled) setAlertsModalOpen(true);
+          }, 380);
+        }
+      }
+    });
+
+    return () => {
+      cancelled = true;
+      if (promptTimer) clearTimeout(promptTimer);
+    };
+  }, []);
+
+  const handleCloseAlertsModal = () => {
+    setAlertsModalOpen(false);
+    try {
+      localStorage.setItem(ALERT_PROMPT_STORAGE_KEY, "1");
+    } catch {
+      // Ignore storage restrictions
+    }
+  };
+
   return (
     <div className="space-y-4">
-      <div className="surface-card p-1.5">
-        <div className="grid grid-cols-4 gap-1" role="tablist" aria-label="Aurora sections">
+      <div className="surface-card flex items-center gap-1.5 p-1.5">
+        <div
+          className="grid flex-1 grid-cols-4 gap-1"
+          role="tablist"
+          aria-label="Aurora sections"
+        >
           {SUB_TABS.map(({ id, label, Icon }) => {
             const active = subTab === id;
             return (
@@ -73,11 +127,9 @@ export function AuroraHubTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onChangeSubTab(id)}
-                className="flex items-center justify-center gap-1 rounded-2xl px-1.5 py-2.5 text-[11px] font-bold transition-all"
+                className="flex flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-1.5 text-[10.5px] font-bold transition-all sm:flex-row sm:gap-1.5 sm:py-2.5 sm:text-xs"
                 style={{
-                  background: active
-                    ? "var(--accent-go-soft)"
-                    : "transparent",
+                  background: active ? "var(--accent-go-soft)" : "transparent",
                   color: active ? "var(--accent-go)" : "var(--text-secondary)",
                   boxShadow: active
                     ? "inset 0 0 0 1px rgba(74, 222, 128, 0.28)"
@@ -90,6 +142,32 @@ export function AuroraHubTab({
             );
           })}
         </div>
+
+        {/* Dedicated Strong Aurora Alerts Bell Button */}
+        <button
+          type="button"
+          id="aurora-alerts-bell-btn"
+          onClick={() => setAlertsModalOpen(true)}
+          title={
+            alertsActive
+              ? "Strong Aurora Alerts: ON — tap to manage"
+              : "Set up Strong Aurora lock-screen alerts"
+          }
+          aria-label="Strong Aurora Alerts"
+          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] transition-transform active:scale-95"
+          style={{
+            color: alertsActive ? "var(--accent-go)" : "var(--text-secondary)",
+          }}
+        >
+          <Bell strokeWidth={2} className="h-4 w-4" />
+          {alertsActive && (
+            <span
+              className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-400"
+              style={{ boxShadow: "0 0 6px #34D399" }}
+              aria-hidden="true"
+            />
+          )}
+        </button>
       </div>
 
       {subTab === "now" && (
@@ -114,6 +192,12 @@ export function AuroraHubTab({
       {subTab === "camera" && <CameraTab />}
 
       {subTab === "sky" && <SkyTab astronomy={astronomy} weather={weather} />}
+
+      <AuroraAlertModal
+        open={alertsModalOpen}
+        onClose={handleCloseAlertsModal}
+        onSubscriptionChange={setAlertsActive}
+      />
     </div>
   );
 }

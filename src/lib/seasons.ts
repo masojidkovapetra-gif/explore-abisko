@@ -164,38 +164,50 @@ export function getLayeringAdvice(
   seasonId: SeasonId
 ): {
   headline: string;
+  shortHint: string;
   layers: string;
 } {
   if (feelsLikeC <= -18) {
     return {
       headline: "Deep Arctic Cold",
+      shortHint: "Heavy wool + down parka",
       layers:
         "Heavy merino wool base, thick fleece/wool mid-layer, windproof down parka, insulated boots, mittens & face buff.",
     };
   }
   if (feelsLikeC <= -6) {
     return {
-      headline: "Crisp Winter Conditions",
+      headline: "Warm Winter Layers",
+      shortHint: "Merino + parka + spikes",
       layers:
         "Merino base layer, warm mid-layer, wind-blocking winter jacket, beanie, warm gloves & grippy winter boots.",
     };
   }
   if (feelsLikeC <= 3) {
     return {
-      headline: "Chilly & Icy / Thaw",
+      headline:
+        seasonId === "winter" || seasonId === "spring"
+          ? "Winter Layers & Cleats"
+          : "Warm Shell & Grip",
+      shortHint:
+        seasonId === "winter" || seasonId === "spring"
+          ? "Tap for outfit & spikes"
+          : "Thermal base + wind shell",
       layers:
-        "Thermal base, breathable fleece, waterproof wind shell, and grippy boots (pack ice cleats if paths are frozen).",
+        "Thermal merino base, breathable fleece, waterproof wind shell, and grippy winter boots (pack microspikes for icy paths).",
     };
   }
   if (seasonId === "summer") {
     return {
-      headline: "Arctic Summer Layers",
+      headline: "Light Fjäll Layers",
+      shortHint: "Wind shell + hiking boots",
       layers:
         "Breathable hiking shirt + packable fleece & rain shell for ridge wind. Add mosquito repellent in sheltered forest.",
     };
   }
   return {
-    headline: "Cool Sub-Arctic Air",
+    headline: "Crisp Sub-Arctic Air",
+    shortHint: "Wool layer + wind shell",
     layers:
       "Light wool base + windproof shell for walking, plus a warm down jacket in your pack for dusk or lake breezes.",
   };

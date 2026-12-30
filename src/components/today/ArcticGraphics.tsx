@@ -442,3 +442,243 @@ export function NatureBannerGraphic() {
   );
 }
 
+/**
+ * Swedish Lapland Heritage Graphic for Clothes & Gear card:
+ * Fjällkartan contours + STF mountain cabin + Swedish winter Ledkryss cross + grazing reindeer silhouette.
+ */
+export function LaplandHeritageGraphicSvg() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 200 140"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      {/* Subtle Fjällkartan contour lines */}
+      <g fill="none" stroke="rgba(255,255,255,0.15)" strokeWidth="1.1">
+        <path d="M108 -8 C 138 18, 178 14, 214 42" />
+        <path d="M88 -8 C 122 30, 168 28, 214 62" />
+      </g>
+
+      {/* Distant Lapporten ridge */}
+      <path
+        d="M0 140 L 0 114 L 48 100 L 98 92 Q 116 90, 128 106 Q 140 120, 154 104 Q 168 90, 186 94 L 200 102 L 200 140 Z"
+        fill="rgba(255,255,255,0.11)"
+      />
+
+      {/* Swedish winter Ledkryss trail marker on right ridge */}
+      <g
+        stroke="rgba(255,255,255,0.34)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      >
+        <line x1="176" y1="58" x2="176" y2="94" />
+        <line x1="168" y1="63" x2="184" y2="75" />
+        <line x1="184" y1="63" x2="168" y2="75" />
+      </g>
+
+      {/* Minimalist grazing reindeer silhouette on tundra */}
+      <g
+        fill="none"
+        stroke="rgba(255,255,255,0.34)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {/* Body & legs */}
+        <path d="M134 96 h15 l3 -5" />
+        <path d="M136 96 l-1.5 9" />
+        <path d="M141 96 l1 9" />
+        <path d="M147 96 l-1 9" />
+        <path d="M150 96 l2 9" />
+        {/* Antlers */}
+        <path d="M152 91 c 0 -5, -3 -8, -6 -10" />
+        <path d="M149 85 l -3 -1" />
+        <path d="M152 91 l 3 -2" />
+      </g>
+
+      {/* Foreground snowdrift */}
+      <path
+        d="M0 140 L 0 120 Q 64 106, 134 118 T 200 110 L 200 140 Z"
+        fill="rgba(0,0,0,0.22)"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Subtle woven Sámi Duodji / Swedish Lapland accent band (crimson, gold, birch green, fjord blue).
+ * Automatically adapts cleanly in Red Night Vision mode via .sami-duodji-band.
+ */
+export function SamiDuodjiRibbon({ className = "" }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`sami-duodji-band flex h-[3px] w-full overflow-hidden opacity-85 ${className}`}
+    >
+      <span className="h-full flex-[3] bg-[#1D4ED8]" />
+      <span className="h-full flex-[1.2] bg-[#EAB308]" />
+      <span className="h-full flex-[1.2] bg-[#15803D]" />
+      <span className="h-full flex-[3] bg-[#C23B22]" />
+    </div>
+  );
+}
+
+/**
+ * Atmospheric Lapporten & Aurora Curtain Banner Graphic for Aurora sub-pages (Spots, Photo, Sky).
+ */
+export function AuroraSubpageBannerGraphic() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 360 110"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      <defs>
+        <linearGradient id="sub-aur-wave" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="rgba(52, 211, 153, 0.36)" />
+          <stop offset="55%" stopColor="rgba(45, 212, 191, 0.22)" />
+          <stop offset="100%" stopColor="rgba(129, 140, 248, 0.08)" />
+        </linearGradient>
+      </defs>
+      {/* Flowing aurora wave */}
+      <path
+        d="M80 54 C 138 10, 205 64, 272 18 C 308 -4, 336 18, 368 8 L 368 62 C 325 46, 278 78, 220 52 C 165 28, 122 68, 80 54 Z"
+        fill="url(#sub-aur-wave)"
+      />
+      {/* Stars */}
+      <g fill="rgba(255,255,255,0.65)">
+        <circle cx="212" cy="18" r="1.2" />
+        <circle cx="258" cy="14" r="1.4" />
+        <circle cx="312" cy="24" r="1.1" />
+        <circle cx="342" cy="16" r="1.4" />
+      </g>
+      {/* Lapporten U-valley horizon */}
+      <path
+        d="M116 110 L 172 74 L 214 54 Q 236 50, 250 72 Q 266 90, 286 70 Q 304 50, 328 56 L 360 70 L 360 110 Z"
+        fill="rgba(5, 10, 18, 0.48)"
+      />
+      <path
+        d="M172 74 L 214 54 Q 236 50, 250 72 Q 266 90, 286 70 Q 304 50, 328 56 L 360 70"
+        fill="none"
+        stroke="rgba(110, 231, 183, 0.32)"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Malmbanan Arctic Railway & Lapporten Banner Graphic for the A-to-B Travel Planner.
+ */
+export function MalmbananBannerGraphic() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 360 110"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 h-full w-full"
+    >
+      {/* Lapporten mountain skyline */}
+      <path
+        d="M128 92 L 182 58 L 220 42 Q 240 40, 254 62 Q 268 80, 286 60 Q 302 40, 324 44 L 360 58 L 360 92 Z"
+        fill="rgba(255,255,255,0.12)"
+      />
+      {/* Railway embankment & Arctic sleeper train silhouette along Torneträsk */}
+      <line
+        x1="150"
+        y1="88"
+        x2="360"
+        y2="88"
+        stroke="rgba(255,255,255,0.25)"
+        strokeWidth="1.5"
+      />
+      <g fill="rgba(255,255,255,0.22)">
+        <rect x="238" y="79" width="28" height="7" rx="2" />
+        <rect x="270" y="79" width="28" height="7" rx="2" />
+        <path d="M302 79 h22 c4 0 7 3 8 7 h-30 z" />
+      </g>
+      <rect x="0" y="90" width="360" height="20" fill="rgba(0,0,0,0.16)" />
+    </svg>
+  );
+}
+
+/**
+ * Illustrated Glacial U-Valley Cross-Section of Lapporten (Čuonjávággi) for Nature -> Geology.
+ */
+export function LapportenCrossSectionSvg() {
+  return (
+    <svg
+      viewBox="0 0 360 128"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Diagram of Lapporten glacial U-valley between Tjuonatjåkka (1,554 m) and Nissuntjårro (1,738 m)"
+    >
+      <defs>
+        <linearGradient id="lap-diag-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0E2C4A" />
+          <stop offset="100%" stopColor="#1E5B88" />
+        </linearGradient>
+        <linearGradient id="lap-diag-ice" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="rgba(186, 230, 253, 0.36)" />
+          <stop offset="100%" stopColor="rgba(56, 189, 248, 0.1)" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="128" rx="16" fill="url(#lap-diag-sky)" />
+
+      {/* Ancient Ice-Age glacier fill indicator inside the U-trough */}
+      <path
+        d="M114 48 Q 146 96, 184 96 Q 220 96, 250 38 Z"
+        fill="url(#lap-diag-ice)"
+        stroke="rgba(186, 230, 253, 0.45)"
+        strokeWidth="1"
+        strokeDasharray="3 3"
+      />
+
+      {/* Lapporten mountain profile: Left = Tjuonatjåkka (1,554 m), Center = Čuonjávággi (1,000 m), Right = Nissuntjårro (1,738 m) */}
+      <path
+        d="M0 128 L 0 98 L 48 76 L 94 44 Q 108 36, 120 56 Q 148 98, 184 98 Q 218 98, 244 46 Q 256 26, 274 36 L 322 68 L 360 88 L 360 128 Z"
+        fill="#0B1929"
+      />
+      <path
+        d="M48 76 L 94 44 Q 108 36, 120 56 Q 148 98, 184 98 Q 218 98, 244 46 Q 256 26, 274 36 L 322 68"
+        fill="none"
+        stroke="rgba(224, 242, 254, 0.55)"
+        strokeWidth="1.6"
+      />
+
+      {/* Labels */}
+      <g
+        fill="#F8FAFC"
+        fontFamily="ui-sans-serif, system-ui, sans-serif"
+        fontSize="9.5"
+        fontWeight="700"
+      >
+        <text x="86" y="28" textAnchor="middle">
+          Tjuonatjåkka
+        </text>
+        <text x="86" y="39" textAnchor="middle" fill="#7DD3FC" fontSize="8.5">
+          1,554 m
+        </text>
+
+        <text x="184" y="72" textAnchor="middle" fill="#BAE6FD" fontSize="8.5">
+          Ice-carved U-trough
+        </text>
+        <text x="184" y="114" textAnchor="middle" fill="#E2E8F0">
+          Čuonjávággi (~1,000 m saddle)
+        </text>
+
+        <text x="266" y="18" textAnchor="middle">
+          Nissuntjårro
+        </text>
+        <text x="266" y="29" textAnchor="middle" fill="#7DD3FC" fontSize="8.5">
+          1,738 m
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+

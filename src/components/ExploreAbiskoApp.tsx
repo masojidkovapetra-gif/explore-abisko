@@ -42,7 +42,7 @@ const INITIAL_NAV: NavView = {
   tab: "today",
   auroraSub: "now",
   exploreSub: "hikes",
-  natureTopic: "animals",
+  natureTopic: "rules",
 };
 
 function isSameNav(a: NavView, b: NavView): boolean {
@@ -494,6 +494,14 @@ export function ExploreAbiskoApp() {
     }, 120);
   }, [navigateTo]);
 
+  const handleOpenNatureTopic = useCallback(
+    (topic: NatureTopicId) => {
+      setFocusExploreItemId(null);
+      navigateTo({ tab: "nature", natureTopic: topic }, true);
+    },
+    [navigateTo]
+  );
+
   const isMapTab = activeTab === "map";
 
   return (
@@ -539,6 +547,7 @@ export function ExploreAbiskoApp() {
             onOpenTab={handleChangeTab}
             onOpenLiveCam={handleOpenLiveCam}
             onOpenExplore={handleOpenExplore}
+            onOpenNatureTopic={handleOpenNatureTopic}
             onLocateOnMap={handleLocateOnMap}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}

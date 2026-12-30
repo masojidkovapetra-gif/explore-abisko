@@ -3,7 +3,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Flower2,
+  ExternalLink,
   ShieldAlert,
   Waves,
   XCircle,
@@ -12,6 +12,8 @@ import type { SeasonId } from "@/lib/types";
 import { getSeasonProfile } from "@/lib/seasons";
 import { PARK_RULES } from "@/data/natureAndPlan";
 import {
+  ABISKO_PARK_LANDMARKS,
+  ABISKO_PARK_STATS,
   ARCTIC_ANIMALS,
   ARCTIC_FLORA,
   AURORA_NATURE_TOPICS,
@@ -29,12 +31,20 @@ import {
 } from "@/data/natureDeepDive";
 import {
   AuroraCurtainIcon,
+  CloudberryIcon,
+  KungsledenGateIcon,
   LapportenIcon,
   LavvuSamiIcon,
   ReindeerNatureIcon,
+  SamiSunWheelIcon,
+  StfCabinIcon,
   type AbiskoIconComponent,
 } from "@/components/icons/AbiskoIcons";
-import { NatureBannerGraphic } from "@/components/today/ArcticGraphics";
+import {
+  LapportenCrossSectionSvg,
+  NatureBannerGraphic,
+  SamiDuodjiRibbon,
+} from "@/components/today/ArcticGraphics";
 
 interface NatureTabProps {
   activeSeason: SeasonId;
@@ -47,13 +57,13 @@ const CHAPTERS: {
   label: string;
   Icon: AbiskoIconComponent;
 }[] = [
+  { id: "rules", label: "National Park", Icon: KungsledenGateIcon },
   { id: "animals", label: "Wildlife", Icon: ReindeerNatureIcon },
-  { id: "flowers", label: "Flora", Icon: Flower2 },
-  { id: "mountains", label: "Geology", Icon: LapportenIcon },
+  { id: "flowers", label: "Flora", Icon: CloudberryIcon },
+  { id: "mountains", label: "Lapporten & Peaks", Icon: LapportenIcon },
   { id: "water", label: "Waters", Icon: Waves },
-  { id: "aurora", label: "Aurora", Icon: AuroraCurtainIcon },
   { id: "sami", label: "Sámi", Icon: LavvuSamiIcon },
-  { id: "rules", label: "Park Rules", Icon: ShieldAlert },
+  { id: "aurora", label: "Aurora Lore", Icon: AuroraCurtainIcon },
 ];
 
 export function NatureTab({
@@ -113,7 +123,7 @@ export function NatureTab({
               className="absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(10,12,16,0.12) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.86) 100%)",
+                  "linear-gradient(180deg, rgba(10,12,16,0.12) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.88) 100%)",
               }}
             />
             <span className="mono-num absolute top-3 right-3 rounded-full bg-black/62 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
@@ -164,7 +174,7 @@ export function NatureTab({
 
   return (
     <div className="space-y-4">
-      {/* Rich Abisko-Branded Seasonal Graphic Header + Chapter Switcher */}
+      {/* Rich Swedish Lapland & Sápmi Graphic Header + Chapter Switcher */}
       <section className="surface-card overflow-hidden">
         <div
           className="today-vivid-card relative overflow-hidden px-4 py-4 text-white"
@@ -180,8 +190,8 @@ export function NatureTab({
                 <h1 className="font-display text-[22px] leading-tight font-extrabold text-white drop-shadow-2xs">
                   Nature &amp; Sápmi
                 </h1>
-                <p className="mt-0.5 text-[11.5px] font-medium text-white/84">
-                  Abisko wildlife, alpine flora, Torneträsk &amp; Sámi land
+                <p className="mt-0.5 text-[11.5px] font-medium text-white/86">
+                  Abisko National Park, Lapporten, wildlife &amp; Sámi land
                 </p>
               </div>
             </div>
@@ -190,6 +200,7 @@ export function NatureTab({
             </span>
           </div>
         </div>
+        <SamiDuodjiRibbon />
 
         <div className="p-3">
           <div
@@ -233,17 +244,27 @@ export function NatureTab({
         </div>
       </section>
 
-      {/* 1. WILDLIFE — Season-Aware, Clean Full-Bleed Photo Cards (Zero Truncated Bars) */}
+      {/* 1. WILDLIFE — Season-Aware, Clean Full-Bleed Photo Cards */}
       {topic === "animals" && (
         <section className="space-y-3" aria-label="Arctic wildlife">
           <div
-            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+            className="surface-card space-y-2 border-l-4 px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]"
             style={{ borderLeftColor: "var(--season-primary)" }}
           >
-            <strong className="font-bold text-[var(--season-primary)]">
-              {season.shortName} wildlife:{" "}
-            </strong>
-            {SEASON_WILDLIFE_INTRO[activeSeason]}
+            <p>
+              <strong className="font-extrabold text-[var(--season-primary)]">
+                {season.shortName} in Swedish Lapland:{" "}
+              </strong>
+              {SEASON_WILDLIFE_INTRO[activeSeason]}
+            </p>
+            <p className="rounded-xl bg-[var(--bg-surface-subtle)] px-3 py-2 text-[11px]">
+              <strong className="font-bold text-[var(--text-primary)]">
+                Respect Sápmi herds:{" "}
+              </strong>
+              Every reindeer in Abisko belongs to{" "}
+              <strong>Gabna or Laevas Sámi communities</strong> — admire quietly
+              from afar and never chase or block herds.
+            </p>
           </div>
 
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-0.5">
@@ -294,16 +315,19 @@ export function NatureTab({
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(10,12,16,0.10) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.86) 100%)",
+                          "linear-gradient(180deg, rgba(10,12,16,0.12) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.88) 100%)",
                       }}
                     />
+                    <span className="absolute top-3 left-3 rounded-full bg-black/58 px-2.5 py-0.5 text-[10px] font-bold text-white/95 ring-1 ring-white/20 backdrop-blur-md">
+                      {animal.group}
+                    </span>
                     <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
                       <div className="min-w-0">
                         <h2 className="text-[17px] leading-snug font-extrabold text-white drop-shadow-xs">
                           {animal.name}
                         </h2>
                         <p className="text-[11.5px] font-medium text-white/85">
-                          {animal.swedishName} · {animal.samiName}
+                          Swedish: {animal.swedishName} · Sámi: {animal.samiName}
                         </p>
                       </div>
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/48 text-white ring-1 ring-white/25 backdrop-blur-md">
@@ -327,7 +351,7 @@ export function NatureTab({
                     </p>
                     <p className="text-[var(--text-secondary)]">
                       <strong className="font-bold text-[var(--text-primary)]">
-                        Where:{" "}
+                        Where to look:{" "}
                       </strong>
                       {animal.habitat}
                     </p>
@@ -342,17 +366,40 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 2. FLORA — Season-Matched (Winter birch/lichen/evergreens vs Summer blooms) */}
+      {/* 2. FLORA — Cloudberry ("Lapland's Gold") & Season-Matched Alpine Plants */}
       {topic === "flowers" && (
         <section className="space-y-3" aria-label="Arctic flora">
           <div
-            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+            className="surface-card space-y-2.5 border-l-4 px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]"
             style={{ borderLeftColor: "var(--season-primary)" }}
           >
-            <strong className="font-bold text-[var(--season-primary)]">
-              {season.shortName} flora:{" "}
-            </strong>
-            {SEASON_FLORA_INTRO[activeSeason]}
+            <p>
+              <strong className="font-extrabold text-[var(--season-primary)]">
+                {season.shortName} flora:{" "}
+              </strong>
+              {SEASON_FLORA_INTRO[activeSeason]}
+            </p>
+
+            {/* Cloudberry & Provincial Flower Heritage Callout */}
+            <div className="flex items-start gap-2.5 rounded-xl bg-[var(--bg-surface-subtle)] p-2.5">
+              <span
+                className="today-vivid-card flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{
+                  background: "linear-gradient(135deg, #9A3412 0%, #D97706 100%)",
+                }}
+              >
+                <CloudberryIcon strokeWidth={2} className="h-4 w-4" />
+              </span>
+              <p className="text-[11px] leading-relaxed">
+                <strong className="font-bold text-[var(--text-primary)]">
+                  Hjortron &amp; Fjällsippa:{" "}
+                </strong>
+                Golden cloudberries (<em>Lapland&apos;s Gold</em>) are legal to
+                pick when ripe in August, while white Mountain Avens (
+                <em>Fjällsippa</em>, Lapland&apos;s provincial flower) and rare
+                orchids are strictly protected.
+              </p>
+            </div>
           </div>
 
           {inSeasonFlora.map((plant) => renderFloraCard(plant, false))}
@@ -362,17 +409,17 @@ export function NatureTab({
               <button
                 type="button"
                 onClick={() => setShowOffSeasonFlora((v) => !v)}
-                className="surface-card flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs font-semibold text-[var(--text-secondary)]"
+                className="surface-card flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs font-bold text-[var(--text-secondary)]"
               >
                 <span>
                   {activeSeason === "winter"
-                    ? `Dormant under snow in Winter (${offSeasonFlora.length} spring/summer blooms)`
+                    ? `Resting under snow in Winter (${offSeasonFlora.length} spring/summer blooms)`
                     : `Other seasons in Abisko (${offSeasonFlora.length})`}
                 </span>
                 {showOffSeasonFlora ? (
-                  <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                  <ChevronUp strokeWidth={2} className="h-4 w-4 text-[var(--text-muted)]" />
                 ) : (
-                  <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                  <ChevronDown strokeWidth={2} className="h-4 w-4 text-[var(--text-muted)]" />
                 )}
               </button>
 
@@ -386,12 +433,97 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 3. MOUNTAINS, GEOLOGY & GEOMORPHOLOGY */}
+      {/* 3. LAPPORTEN, PEAKS & GEOLOGY */}
       {topic === "mountains" && (
         <section
           className="space-y-3.5"
-          aria-label="Mountains, geology, and geomorphology"
+          aria-label="Lapporten, peaks, and geology"
         >
+          {/* Illustrated Lapporten (Čuonjávággi) Glacial U-Valley Card */}
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <LapportenIcon strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Lapporten — The Lapland Gate
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Sámi: <em>Čuonjávággi</em> (&ldquo;Goose Valley&rdquo;) · Sweden&apos;s
+                  most iconic mountain silhouette
+                </p>
+              </div>
+            </div>
+
+            <LapportenCrossSectionSvg />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Visible from almost everywhere along Lake Torneträsk, Lapporten was
+              sculpted by a massive Ice Age glacier grinding straight between{" "}
+              <strong className="text-[var(--text-primary)]">
+                Tjuonatjåkka (1,554 m)
+              </strong>{" "}
+              and{" "}
+              <strong className="text-[var(--text-primary)]">
+                Nissuntjårro (1,738 m)
+              </strong>
+              , leaving a textbook U-shaped hanging valley (~1,000 m high) that
+              migrating wild geese still fly through every spring.
+            </p>
+          </article>
+
+          {/* 4 Signature Peaks Around Abisko (with full highlights!) */}
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-40 w-full overflow-hidden">
+              <img
+                src={season.heroImage}
+                alt={season.heroAlt}
+                className="night-media-filter h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, transparent 30%, rgba(12,14,18,0.86) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="text-base font-extrabold text-white">
+                  Four Signature Peaks Around Abisko
+                </h2>
+                <p className="text-[11px] text-white/82">
+                  Swedish &amp; Northern Sámi mountain names
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {MOUNTAIN_PEAKS.map((peak) => (
+                <div key={peak.name} className="py-3 text-xs">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-extrabold text-[var(--text-primary)]">
+                      {peak.name}{" "}
+                      <span className="font-medium text-[var(--text-muted)]">
+                        ({peak.samiName})
+                      </span>
+                    </span>
+                    <span className="mono-num shrink-0 rounded-full bg-[var(--season-primary-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--season-primary)]">
+                      {peak.elevation}
+                    </span>
+                  </div>
+                  <p className="mt-1 leading-relaxed text-[var(--text-secondary)]">
+                    {peak.highlight}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          {/* 400M-Year Geology & Geomorphology */}
           <article className="surface-card overflow-hidden">
             <div className="relative h-44 w-full overflow-hidden">
               <img
@@ -404,15 +536,15 @@ export function NatureTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.82) 100%)",
+                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.84) 100%)",
                 }}
               />
               <div className="absolute inset-x-4 bottom-3 text-white">
-                <h2 className="font-display text-lg font-semibold text-white">
+                <h2 className="font-display text-lg font-extrabold text-white">
                   Geology &amp; Geomorphology
                 </h2>
-                <p className="text-[11px] text-white/80">
-                  400M-year mountain building, glaciers, canyons &amp; permafrost
+                <p className="text-[11px] text-white/82">
+                  400M-year Caledonian nappes, dolomite marble &amp; Blue Hole
                 </p>
               </div>
             </div>
@@ -428,18 +560,18 @@ export function NatureTab({
                       className="flex w-full items-center justify-between gap-2 text-left"
                     >
                       <div className="min-w-0">
-                        <span className="mono-num text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                        <span className="mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
                           {geo.stat}
                         </span>
-                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                        <p className="mt-0.5 font-bold text-[var(--text-primary)]">
                           {geo.title}
                         </p>
                       </div>
                       <span className="shrink-0 text-[var(--text-muted)]">
                         {isOpen ? (
-                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
                         ) : (
-                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
                         )}
                       </span>
                     </button>
@@ -453,44 +585,6 @@ export function NatureTab({
               })}
             </div>
           </article>
-
-          <article className="surface-card overflow-hidden">
-            <div className="relative h-40 w-full overflow-hidden">
-              <img
-                src={season.heroImage}
-                alt={season.heroAlt}
-                className="night-media-filter h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, transparent 35%, rgba(16,16,14,0.78) 100%)",
-                }}
-              />
-              <h2 className="absolute inset-x-4 bottom-3 text-base font-bold text-white">
-                Peaks Around Abisko
-              </h2>
-            </div>
-
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
-              {MOUNTAIN_PEAKS.map((peak) => (
-                <div key={peak.name} className="py-3 text-xs">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-semibold text-[var(--text-primary)]">
-                      {peak.name}{" "}
-                      <span className="font-normal text-[var(--text-muted)]">
-                        ({peak.samiName})
-                      </span>
-                    </span>
-                    <span className="mono-num shrink-0 font-semibold text-[var(--season-primary)]">
-                      {peak.elevation}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </article>
         </section>
       )}
 
@@ -501,7 +595,7 @@ export function NatureTab({
             className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
             style={{ borderLeftColor: "var(--season-primary)" }}
           >
-            <strong className="font-bold text-[var(--season-primary)]">
+            <strong className="font-extrabold text-[var(--season-primary)]">
               {season.shortName} waters:{" "}
             </strong>
             {SEASON_WATER_INTRO[activeSeason]}
@@ -544,7 +638,7 @@ export function NatureTab({
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(10,12,16,0.10) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.86) 100%)",
+                          "linear-gradient(180deg, rgba(10,12,16,0.10) 0%, rgba(10,12,16,0.08) 42%, rgba(10,12,16,0.88) 100%)",
                       }}
                     />
                     <span className="mono-num absolute top-3 right-3 rounded-full bg-black/62 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
@@ -589,14 +683,17 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 5. NORTHERN LIGHTS — SCIENCE & LEGENDS */}
+      {/* 5. NORTHERN LIGHTS — SCIENCE & SÁMI SKY LORE */}
       {topic === "aurora" && (
         <section
           className="space-y-3"
           aria-label="Northern Lights science and legends"
         >
-          <div className="surface-card px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-            <strong className="font-semibold text-[var(--season-primary)]">
+          <div
+            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
+            style={{ borderLeftColor: "var(--season-primary)" }}
+          >
+            <strong className="font-extrabold text-[var(--season-primary)]">
               {season.shortName} sky:{" "}
             </strong>
             {activeSeason === "summer"
@@ -606,6 +703,43 @@ export function NatureTab({
                 : activeSeason === "autumn"
                   ? "Dark skies return from late August — autumn offers the rare magic of Northern Lights reflecting on ice-free Lake Torneträsk."
                   : "Peak dark-sky season — Abisko's dry Blue Hole microclimate gives some of the clearest aurora viewing odds on Earth."}
+          </div>
+
+          {/* Visual Aurora Altitude Color Guide */}
+          <div className="surface-card grid grid-cols-3 gap-2 p-3 text-center text-[11px]">
+            <div className="rounded-xl border border-rose-500/20 bg-rose-500/8 px-2 py-2.5">
+              <p className="mono-num font-extrabold text-rose-600 dark:text-rose-400">
+                200+ km
+              </p>
+              <p className="mt-0.5 font-bold text-[var(--text-primary)]">
+                Rare Red
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)]">
+                High oxygen
+              </p>
+            </div>
+            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-2 py-2.5">
+              <p className="mono-num font-extrabold text-emerald-700 dark:text-emerald-400">
+                100–150 km
+              </p>
+              <p className="mt-0.5 font-bold text-[var(--text-primary)]">
+                Classic Green
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)]">
+                Main curtain
+              </p>
+            </div>
+            <div className="rounded-xl border border-purple-500/20 bg-purple-500/8 px-2 py-2.5">
+              <p className="mono-num font-extrabold text-purple-700 dark:text-purple-400">
+                80–100 km
+              </p>
+              <p className="mt-0.5 font-bold text-[var(--text-primary)]">
+                Pink Fringe
+              </p>
+              <p className="text-[10px] text-[var(--text-muted)]">
+                Fast nitrogen
+              </p>
+            </div>
           </div>
 
           <article className="surface-card overflow-hidden">
@@ -620,15 +754,15 @@ export function NatureTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.82) 100%)",
+                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.84) 100%)",
                 }}
               />
               <div className="absolute inset-x-4 bottom-3 text-white">
-                <h2 className="font-display text-lg font-semibold text-white">
-                  Northern Lights — Science &amp; Legends
+                <h2 className="font-display text-lg font-extrabold text-white">
+                  Science, Blue Hole &amp; Guovssahas
                 </h2>
-                <p className="text-[11px] text-white/80">
-                  Solar wind physics, Abisko&apos;s Blue Hole &amp; Sámi folklore
+                <p className="text-[11px] text-white/82">
+                  Solar wind physics &amp; Sámi sky traditions in Lapland
                 </p>
               </div>
             </div>
@@ -644,18 +778,18 @@ export function NatureTab({
                       className="flex w-full items-center justify-between gap-2 text-left"
                     >
                       <div className="min-w-0">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
                           {entry.tag}
                         </span>
-                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                        <p className="mt-0.5 font-bold text-[var(--text-primary)]">
                           {entry.title}
                         </p>
                       </div>
                       <span className="shrink-0 text-[var(--text-muted)]">
                         {isOpen ? (
-                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
                         ) : (
-                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
                         )}
                       </span>
                     </button>
@@ -672,32 +806,37 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 6. SÁMI CULTURE — Highlights Matching Sámi Season(s) */}
+      {/* 6. SÁMI CULTURE & SÁPMI — Duodji Accent & 8 Sámi Seasons */}
       {topic === "sami" && (
         <section className="space-y-3.5" aria-label="Sámi culture">
           <article className="surface-card overflow-hidden">
             <div className="relative h-48 w-full overflow-hidden">
               <img
                 src="./images/nature-sami.jpg"
-                alt="Traditional Sámi goahti"
+                alt="Traditional Sámi goahti in Abisko"
                 className="night-media-filter h-full w-full object-cover"
               />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, transparent 35%, rgba(16,16,14,0.8) 100%)",
+                    "linear-gradient(180deg, transparent 30%, rgba(12,14,18,0.86) 100%)",
                 }}
               />
+              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/58 px-2.5 py-1 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
+                <SamiSunWheelIcon strokeWidth={2} className="h-3.5 w-3.5 text-amber-300" />
+                <span>Ábeskovvu · Sápmi</span>
+              </span>
               <div className="absolute inset-x-4 bottom-3 text-white">
-                <h2 className="text-base font-bold text-white">
+                <h2 className="text-lg font-extrabold text-white">
                   Sámi Heritage in Abisko
                 </h2>
-                <p className="text-[11px] text-white/80">
+                <p className="text-[11.5px] text-white/85">
                   Gabna &amp; Laevas reindeer-herding lands
                 </p>
               </div>
             </div>
+            <SamiDuodjiRibbon />
 
             <div className="divide-y divide-[var(--border-subtle)] px-4">
               {SAMI_TRADITIONS.map((item) => {
@@ -709,11 +848,16 @@ export function NatureTab({
                       onClick={() => toggleExpand(item.title)}
                       className="flex w-full items-center justify-between gap-2 text-left"
                     >
-                      <span className="font-semibold text-[var(--text-primary)]">
+                      <span className="font-bold text-[var(--text-primary)]">
                         {item.title}
                       </span>
-                      <span className="mono-num shrink-0 text-[11px] text-[var(--season-primary)]">
-                        {item.samiTerm}
+                      <span className="mono-num inline-flex shrink-0 items-center gap-1 text-[11px] font-bold text-[var(--season-primary)]">
+                        <span>{item.samiTerm}</span>
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2} className="h-3.5 w-3.5" />
+                        ) : (
+                          <ChevronDown strokeWidth={2} className="h-3.5 w-3.5" />
+                        )}
                       </span>
                     </button>
                     {isOpen && (
@@ -728,10 +872,10 @@ export function NatureTab({
           </article>
 
           <article className="surface-card overflow-hidden">
-            <div className="relative h-36 w-full overflow-hidden">
+            <div className="relative h-38 w-full overflow-hidden">
               <img
                 src="./images/nature-reindeer.jpg"
-                alt="Reindeer herd"
+                alt="Reindeer herd in Swedish Lapland"
                 loading="lazy"
                 className="night-media-filter h-full w-full object-cover"
               />
@@ -739,15 +883,15 @@ export function NatureTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, transparent 30%, rgba(16,16,14,0.8) 100%)",
+                    "linear-gradient(180deg, transparent 28%, rgba(12,14,18,0.86) 100%)",
                 }}
               />
               <div className="absolute inset-x-4 bottom-3 text-white">
-                <p className="text-sm font-bold text-white">
+                <p className="text-base font-extrabold text-white">
                   The Eight Sámi Seasons
                 </p>
-                <p className="text-[11px] text-white/80">
-                  Highlighted for {season.shortName} · tap any to read
+                <p className="text-[11px] text-white/85">
+                  Highlighted for {season.shortName} · tap any season for reindeer life
                 </p>
               </div>
             </div>
@@ -761,30 +905,34 @@ export function NatureTab({
                     key={s.sami}
                     type="button"
                     onClick={() => toggleExpand(`sami-${s.sami}`)}
-                    className="surface-elevated rounded-2xl p-2.5 text-left transition-colors"
+                    className="rounded-2xl border p-2.5 text-left transition-colors"
                     style={{
-                      border: matchesSeason
-                        ? "1.5px solid var(--season-primary)"
-                        : "1px solid transparent",
+                      background: matchesSeason
+                        ? "var(--season-primary-soft)"
+                        : "var(--bg-surface-subtle)",
+                      borderColor: matchesSeason
+                        ? "var(--season-primary)"
+                        : "var(--border-subtle)",
+                      borderWidth: matchesSeason ? "1.5px" : "1px",
                     }}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <p className="font-semibold text-[var(--text-primary)]">
+                      <p className="font-extrabold text-[var(--text-primary)]">
                         {s.sami}
                       </p>
                       {matchesSeason && (
                         <span
-                          className="rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                          className="rounded-full px-1.5 py-0.5 text-[9px] font-extrabold uppercase"
                           style={{
-                            background: "var(--season-primary-soft)",
-                            color: "var(--season-primary)",
+                            background: "var(--season-primary)",
+                            color: "var(--season-ink)",
                           }}
                         >
                           {season.shortName}
                         </span>
                       )}
                     </div>
-                    <p className="text-[10.5px] text-[var(--text-muted)]">
+                    <p className="mt-0.5 text-[10.5px] font-medium text-[var(--text-secondary)]">
                       {s.english} · {s.months}
                     </p>
                     {isOpen && (
@@ -800,58 +948,193 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 7. PARK RULES */}
+      {/* 7. ABISKO NATIONAL PARK (Story, Landmarks, naturum & Official Rules) */}
       {topic === "rules" && (
-        <article className="surface-card overflow-hidden">
-          <div className="relative h-36 w-full overflow-hidden">
-            <img
-              src="./images/place-abisko-park.jpg"
-              alt="Abisko National Park"
-              className="night-media-filter h-full w-full object-cover"
-            />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(180deg, transparent 30%, rgba(16,16,14,0.8) 100%)",
-              }}
-            />
-            <div className="absolute inset-x-4 bottom-3 text-white">
-              <h2 className="text-base font-bold text-white">
-                Abisko National Park Rules (Est. 1909)
-              </h2>
-            </div>
-          </div>
-
-          <div className="divide-y divide-[var(--border-subtle)] px-4 py-1">
-            {PARK_RULES.map((rule) => (
+        <section
+          className="space-y-3.5"
+          aria-label="Abisko National Park overview and rules"
+        >
+          {/* 1. National Park Overview, History (1909) & 4 Stats */}
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-48 w-full overflow-hidden">
+              <img
+                src="./images/place-abisko-park.jpg"
+                alt="Abisko National Park valley, birch forest, and mountains"
+                className="night-media-filter h-full w-full object-cover"
+              />
               <div
-                key={rule.id}
-                className="flex items-start gap-2.5 py-3 text-xs"
-              >
-                {rule.allowed ? (
-                  <CheckCircle2
-                    strokeWidth={1.8}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-go)]"
-                  />
-                ) : (
-                  <XCircle
-                    strokeWidth={1.8}
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-stop)]"
-                  />
-                )}
-                <div>
-                  <p className="font-semibold text-[var(--text-primary)]">
-                    {rule.title}
-                  </p>
-                  <p className="mt-0.5 text-[var(--text-muted)]">
-                    {rule.detail}
-                  </p>
-                </div>
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(10,14,20,0.14) 0%, rgba(10,14,20,0.18) 38%, rgba(10,14,20,0.88) 100%)",
+                }}
+              />
+              <span className="mono-num absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/58 px-2.5 py-1 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
+                <StfCabinIcon strokeWidth={2} className="h-3.5 w-3.5 text-amber-300" />
+                <span>Sweden&apos;s First National Parks · 1909</span>
+              </span>
+              <div className="absolute inset-x-4 bottom-3.5 text-white">
+                <h2 className="font-display text-xl leading-tight font-extrabold text-white">
+                  Abisko National Park
+                </h2>
+                <p className="mt-0.5 text-[11.5px] font-medium text-white/86">
+                  77 km² alpine valley · Lake Torneträsk to Mt. Njullá
+                </p>
               </div>
-            ))}
-          </div>
-        </article>
+            </div>
+            <SamiDuodjiRibbon />
+
+            <div className="space-y-3.5 p-4 text-xs">
+              <div className="grid grid-cols-4 gap-1.5 text-center">
+                {ABISKO_PARK_STATS.map((st) => (
+                  <div
+                    key={st.label}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2.5"
+                  >
+                    <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
+                      {st.value}
+                    </div>
+                    <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                      {st.label}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                Established in{" "}
+                <strong className="text-[var(--text-primary)]">1909</strong> —
+                the same year Sweden became the first country in Europe to create
+                national parks — Abisko protects a sunlit sub-Arctic valley
+                extending 15 km south from Lake Torneträsk along the roaring
+                Abiskojåkka river. Famous for its rain-shadow{" "}
+                <strong className="text-[var(--text-primary)]">Blue Hole</strong>
+                , rare alpine orchids, marble canyon, and Kungsleden trailhead,
+                the park is also living reindeer-herding homeland for{" "}
+                <strong className="text-[var(--text-primary)]">
+                  Gabna Sámi village
+                </strong>
+                .
+              </p>
+
+              <a
+                href="https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold transition-transform active:scale-95"
+                style={{
+                  background: "var(--season-primary-soft)",
+                  color: "var(--season-primary)",
+                }}
+              >
+                <span>Official Park Website (Sveriges Nationalparker)</span>
+                <ExternalLink strokeWidth={1.9} className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </article>
+
+          {/* 2. Key Landmarks & naturum Visitor Center Inside the Park */}
+          <article className="surface-card overflow-hidden">
+            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <KungsledenGateIcon strokeWidth={2} className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h3 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Highlights Inside the Park
+                </h3>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  naturum visitor center, Kungsleden Mile 0, canyon &amp; delta
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {ABISKO_PARK_LANDMARKS.map((lm) => {
+                const isOpen = expandedId === `lm-${lm.id}`;
+                return (
+                  <div key={lm.id} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(`lm-${lm.id}`)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
+                          {lm.tag}
+                        </span>
+                        <p className="mt-0.5 font-extrabold text-[var(--text-primary)]">
+                          {lm.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {lm.summary}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          {/* 3. Official National Park Rules (Kept Clean & Complete Below!) */}
+          <article className="surface-card overflow-hidden">
+            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/14 text-amber-700 dark:text-amber-400">
+                <ShieldAlert strokeWidth={2} className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h3 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  National Park Rules
+                </h3>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Special rules override Sweden&apos;s general Right of Public Access
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4 py-1">
+              {PARK_RULES.map((rule) => (
+                <div
+                  key={rule.id}
+                  className="flex items-start gap-2.5 py-3 text-xs"
+                >
+                  {rule.allowed ? (
+                    <CheckCircle2
+                      strokeWidth={2}
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-go)]"
+                    />
+                  ) : (
+                    <XCircle
+                      strokeWidth={2}
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-stop)]"
+                    />
+                  )}
+                  <div>
+                    <p className="font-bold text-[var(--text-primary)]">
+                      {rule.title}
+                    </p>
+                    <p className="mt-0.5 leading-relaxed text-[var(--text-secondary)]">
+                      {rule.detail}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+        </section>
       )}
     </div>
   );

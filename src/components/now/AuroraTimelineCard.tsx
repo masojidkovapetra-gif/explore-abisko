@@ -8,6 +8,7 @@ import {
   Compass,
   Minus,
   MoonStar,
+  RefreshCw,
   Sparkles,
   Sun,
   Thermometer,
@@ -30,14 +31,20 @@ interface AuroraTimelineCardProps {
   verdict: VerdictResult;
   weather: WeatherSnapshot;
   onOpenSpots: () => void;
+  isRefreshing?: boolean;
+  onRefreshLive?: () => void;
 }
 
 function LivingLapportenSky({
   mode,
   weather,
+  isRefreshing,
+  onRefreshLive,
 }: {
   mode: SkyVisualMode;
   weather: WeatherSnapshot;
+  isRefreshing?: boolean;
+  onRefreshLive?: () => void;
 }) {
   const isDaylight = mode === "daylight";
   const isCloudy = mode === "cloudy";
@@ -201,25 +208,44 @@ function LivingLapportenSky({
         )}
       </svg>
 
-      {/* Top overlay: Lapporten Coordinate Tag + Live Temp/Wind Pill */}
-      <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
-        <span className="mono-num inline-flex items-center gap-1.5 rounded-full bg-black/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white/90 ring-1 ring-white/15 backdrop-blur-md">
-          <AuroraCurtainIcon strokeWidth={2} className="h-3.5 w-3.5 text-emerald-300" />
-          <span>Abisko · 68.35° N</span>
+      {/* Top overlay: Lapporten Coordinate Tag + Live Temp/Wind Pill + Discreet Sync */}
+      <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-1.5">
+        <span className="mono-num inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full bg-black/50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-white/90 ring-1 ring-white/15 backdrop-blur-md">
+          <AuroraCurtainIcon strokeWidth={2} className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
+          <span>Abisko · 68.35°N</span>
         </span>
 
-        <div className="mono-num flex items-center gap-2 rounded-full bg-black/52 px-2.5 py-1 text-[11px] font-semibold text-white/92 ring-1 ring-white/15 backdrop-blur-md">
-          <span className="inline-flex items-center gap-1">
-            <Thermometer className="h-3 w-3 text-sky-300" />
-            {weather.temperatureC > 0
-              ? `+${weather.temperatureC}`
-              : weather.temperatureC}
-            °C
-          </span>
-          <span className="inline-flex items-center gap-1">
-            <Wind className="h-3 w-3 text-sky-200" />
-            {weather.windSpeedMs.toFixed(1)} m/s
-          </span>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="mono-num flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/52 px-2.5 py-1 text-[10.5px] font-semibold text-white/92 ring-1 ring-white/15 backdrop-blur-md">
+            <span className="inline-flex items-center gap-0.5">
+              <Thermometer className="h-3 w-3 shrink-0 text-sky-300" />
+              {weather.temperatureC > 0
+                ? `+${weather.temperatureC}`
+                : weather.temperatureC}
+              °C
+            </span>
+            <span className="inline-flex items-center gap-0.5">
+              <Wind className="h-3 w-3 shrink-0 text-sky-200" />
+              {weather.windSpeedMs.toFixed(1)}m/s
+            </span>
+          </div>
+
+          {onRefreshLive && (
+            <button
+              id="live-refresh-btn"
+              type="button"
+              onClick={onRefreshLive}
+              disabled={isRefreshing}
+              aria-label="Sync live aurora and weather forecast"
+              title="Sync live forecast"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-black/52 text-white/85 ring-1 ring-white/15 backdrop-blur-md transition-transform hover:text-white active:scale-95 disabled:opacity-60"
+            >
+              <RefreshCw
+                strokeWidth={2}
+                className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
+              />
+            </button>
+          )}
         </div>
       </div>
 
@@ -305,6 +331,8 @@ export function AuroraTimelineCard({
   verdict,
   weather,
   onOpenSpots,
+  isRefreshing,
+  onRefreshLive,
 }: AuroraTimelineCardProps) {
   const [selectedIdx, setSelectedIdx] = useState<number>(plan.bestSlotIndex);
 
@@ -343,7 +371,12 @@ export function AuroraTimelineCard({
       className="surface-card overflow-hidden"
     >
       {/* 1. Atmospheric Live Lapporten Sky Visual */}
-      <LivingLapportenSky mode={verdict.skyVisual} weather={weather} />
+      <LivingLapportenSky
+        mode={verdict.skyVisual}
+        weather={weather}
+        isRefreshing={isRefreshing}
+        onRefreshLive={onRefreshLive}
+      />
 
       <div className="relative -mt-5 space-y-4 px-4 pb-5 sm:px-5">
         {/* 2. Clear 1-Second Verdict + Best Window Headline */}

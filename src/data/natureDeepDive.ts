@@ -589,3 +589,56 @@ export const SAMI_TRADITIONS: SamiTradition[] = [
       "High above Abisko Östra overlooking Lapporten stands Paddus, a historic Sámi sacrificial rock. Visit with quiet respect, never build cairns, and leave every stone undisturbed.",
   },
 ];
+
+export interface NationalParkLandmark {
+  id: string;
+  tag: string;
+  title: string;
+  summary: string;
+}
+
+export const ABISKO_PARK_STATS: { value: string; label: string }[] = [
+  { value: "1909", label: "Founded" },
+  { value: "77 km²", label: "Area" },
+  { value: "1,169 m", label: "Mt. Njullá" },
+  { value: "Free", label: "Naturum" },
+];
+
+export const ABISKO_PARK_LANDMARKS: NationalParkLandmark[] = [
+  {
+    id: "naturum",
+    tag: "Visitor Center · Free Entry",
+    title: "naturum Abisko (Next to STF)",
+    summary:
+      "The official gateway to Abisko National Park with hands-on exhibits on Sámi culture, Arctic wildlife, Lapporten geology, and helpful rangers sharing daily trail & snow advice.",
+  },
+  {
+    id: "kungsleden-start",
+    tag: "Swedish Mountain Heritage · Since 1902",
+    title: "Kungsleden Portal & STF Turiststation",
+    summary:
+      "Just after the Malmbanan railway arrived in 1902, Svenska Turistföreningen (STF) opened Abisko Turiststation — today Mile 0 of the 440 km King's Trail winding south through Swedish Lapland.",
+  },
+  {
+    id: "canyon-gorge",
+    tag: "20 m Marble & Slate Gorge",
+    title: "Abiskojåkka Canyon",
+    summary:
+      "Carved by post-Ice-Age meltwater straight through layered slate and pale dolomite marble, featuring viewing bridges, frozen turquoise winter ice falls, and a historic 1900 rail tunnel.",
+  },
+  {
+    id: "njulla-flora",
+    tag: "Scandinavia's Richest Flower Mountain",
+    title: "Mt. Njullá & Ridonjira Slopes",
+    summary:
+      "Lime-rich bedrock nourishes rare Arctic orchids like Lappfela (Lapland Alpine Orchid), Mountain Avens (Lapland's provincial flower), and cushions of purple saxifrage.",
+  },
+  {
+    id: "bird-delta",
+    tag: "Sanctuary Closed 1 May – 31 July",
+    title: "Abiskojåkka Bird Delta & Torneträsk Shore",
+    summary:
+      "Where emerald river channels fan into Lake Torneträsk — a vital Arctic nesting sanctuary for waders, Arctic terns, and golden plovers each spring and early summer.",
+  },
+];
+

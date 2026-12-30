@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
-  RefreshCw,
   SlidersHorizontal,
   Sparkles,
   Sun,
@@ -23,7 +22,6 @@ import { CompassDial } from "./CompassDial";
 import { CloudLayers } from "./CloudLayers";
 import { MoonCard } from "./MoonCard";
 import { TechDrawer } from "./TechDrawer";
-import { AuroraAlertCard } from "./AuroraAlertCard";
 import { LiveWebcamCard } from "./LiveWebcamCard";
 
 interface NowTabProps {
@@ -57,15 +55,10 @@ export function NowTab({
   const [showSkyDetails, setShowSkyDetails] = useState(false);
 
   const isLive = dataMode === "live";
-  const weatherLive = weather.source === "live";
-  const auroraLive = aurora.source === "live";
-  const hasFallback = isLive && (!weatherLive || !auroraLive);
 
   const isSummerMode = activeSeason === "summer" || astronomy.isMidnightSun;
   const isBrightAllNight = isLive && (isSummerMode || !astronomy.hasDarkNightTonight);
   const isDarkNow = !isLive || (astronomy.isDarkEnough && !isSummerMode);
-  const isDaylightBeforeDark =
-    isLive && !isDarkNow && !isBrightAllNight && astronomy.hasDarkNightTonight;
 
   const tonightPlan = useMemo(
     () => buildAuroraTonightPlan(weather, aurora, astronomy, verdict, isLive),
@@ -79,80 +72,29 @@ export function NowTab({
     return `Updated ${formatAbiskoTime(d)} CET`;
   })();
 
-  const liveStatusText = (() => {
-    if (!isLive) {
-      return `Night Preview · ${DEMO_SCENARIO_LIST.find((s) => s.id === dataMode)?.name ?? "Demo"}`;
-    }
-    if (isBrightAllNight) {
-      return isSummerMode
-        ? "Midnight Sun · Too bright for aurora"
-        : `Bright polar nights (min ${astronomy.minSunAltitudeDeg}°)`;
-    }
-    if (isDaylightBeforeDark) {
-      return `Dark ${astronomy.darkStartsAt ? `from ${astronomy.darkStartsAt} CET` : "later"} · ${syncedLabel}`;
-    }
-    if (weatherLive && auroraLive) {
-      return `Live · MET & NOAA · ${syncedLabel}`;
-    }
-    if (weatherLive && !auroraLive) {
-      return "Live MET Weather · Solar feed retrying";
-    }
-    if (!weatherLive && auroraLive) {
-      return "Live NOAA Solar · Weather retrying";
-    }
-    return "Offline · Fallback estimate";
-  })();
-
   const kpSummary = aurora.kp !== null ? `Kp ${aurora.kp.toFixed(1)}` : "Kp —";
 
   return (
     <div className="space-y-4">
-      {/* Quiet Live / Demo Status Strip */}
-      <div className="flex items-center justify-between gap-2 px-1">
-        <div className="flex min-w-0 items-center gap-2 text-xs text-[var(--text-secondary)]">
-          <span
-            className="h-1.5 w-1.5 shrink-0 rounded-full"
-            style={{
-              background: !isLive
-                ? "var(--accent-sky)"
-                : isBrightAllNight
-                  ? "var(--text-muted)"
-                  : isDaylightBeforeDark
-                    ? "var(--accent-wait)"
-                    : hasFallback
-                      ? "var(--accent-wait)"
-                      : "var(--accent-go)",
-            }}
-          />
-          <span className="truncate">{liveStatusText}</span>
-        </div>
-
-        {isLive ? (
-          <button
-            id="live-refresh-btn"
-            type="button"
-            onClick={onRefreshLive}
-            disabled={isRefreshing}
-            aria-label="Refresh live weather and solar wind data"
-            className="inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:opacity-60"
-          >
-            <RefreshCw
-              strokeWidth={1.85}
-              className={`h-3 w-3 ${isRefreshing ? "animate-spin" : ""}`}
-            />
-            <span>{isRefreshing ? "Syncing" : "Refresh"}</span>
-          </button>
-        ) : (
+      {/* Only show a compact notice if user explicitly switched into a Demo Preview scenario */}
+      {!isLive && (
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3.5 py-2 text-xs">
+          <span className="truncate font-medium text-[var(--text-secondary)]">
+            Preview:{" "}
+            <strong className="text-[var(--text-primary)]">
+              {DEMO_SCENARIO_LIST.find((s) => s.id === dataMode)?.name ?? "Demo"}
+            </strong>
+          </span>
           <button
             id="return-to-live-btn"
             type="button"
             onClick={() => onSelectDataMode("live")}
-            className="inline-flex min-h-8 shrink-0 items-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 text-[11px] font-semibold text-[var(--text-primary)]"
+            className="shrink-0 rounded-full bg-[var(--accent-go-soft)] px-3 py-1 text-[11px] font-bold text-[var(--accent-go)]"
           >
             Back to Live
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Midnight Sun / Bright Summer Nights OR Unified Aurora Forecast */}
       {isBrightAllNight ? (
@@ -208,25 +150,23 @@ export function NowTab({
           </section>
 
           <LiveWebcamCard />
-          <AuroraAlertCard />
         </>
       ) : (
         <>
-          {/* 1. ONE Unified Hero Card: Live Lapporten Sky + Verdict + 3-Check Gate + 12h Timeline + Spots */}
+          {/* 1. Unified Hero Card: Live Lapporten Sky + Verdict + 3-Check Gate + 12h Timeline + Spots */}
           <AuroraTimelineCard
             plan={tonightPlan}
             verdict={verdict}
             weather={weather}
             onOpenSpots={onOpenSpots}
+            isRefreshing={isRefreshing}
+            onRefreshLive={isLive ? onRefreshLive : undefined}
           />
 
           {/* 2. Live Sky Webcams (IRF All-Sky + Björkliden Video + Lights Over Lapland) */}
           <LiveWebcamCard />
 
-          {/* 3. Strong Aurora Lock-Screen Push Alerts */}
-          <AuroraAlertCard />
-
-          {/* 4. Clean Collapsible Sky Details Drawer (keeps main screen calm & un-chaotic) */}
+          {/* 3. Clean Collapsible Sky Details Drawer (hides technical MET/NOAA feed metadata & telemetry by default) */}
           <section
             aria-label="Detailed clouds, moon, and solar wind telemetry"
             className="space-y-3"
@@ -272,49 +212,56 @@ export function NowTab({
                 <CloudLayers weather={weather} />
                 <MoonCard astronomy={astronomy} />
                 <TechDrawer aurora={aurora} />
+
+                {/* Tucked-away Feed Status & Scenario Simulator */}
+                <div className="surface-card space-y-2.5 p-3.5 text-center text-[11px] text-[var(--text-muted)]">
+                  <p className="mono-num">
+                    Live sources: MET Norway &amp; NOAA SWPC · {syncedLabel}
+                  </p>
+                  <div className="inline-flex flex-wrap items-center justify-center gap-1.5">
+                    <span>Simulate sky:</span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectDataMode("live")}
+                      className="rounded-full px-2.5 py-1 font-medium transition-colors"
+                      style={{
+                        background: isLive
+                          ? "var(--bg-surface-elevated)"
+                          : "transparent",
+                        color: isLive
+                          ? "var(--text-primary)"
+                          : "var(--text-muted)",
+                      }}
+                    >
+                      Live
+                    </button>
+                    {DEMO_SCENARIO_LIST.map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => onSelectDataMode(s.id)}
+                        className="rounded-full px-2.5 py-1 font-medium transition-colors"
+                        style={{
+                          background:
+                            dataMode === s.id
+                              ? "var(--bg-surface-elevated)"
+                              : "transparent",
+                          color:
+                            dataMode === s.id
+                              ? "var(--text-primary)"
+                              : "var(--text-muted)",
+                        }}
+                      >
+                        {s.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
           </section>
         </>
       )}
-
-      {/* Subtle footer scenario switcher */}
-      <div className="px-1 pt-1 text-center">
-        <div className="inline-flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-          <span>Preview:</span>
-          <button
-            type="button"
-            onClick={() => onSelectDataMode("live")}
-            className="rounded-full px-2.5 py-1 font-medium transition-colors"
-            style={{
-              background: isLive ? "var(--bg-surface-elevated)" : "transparent",
-              color: isLive ? "var(--text-primary)" : "var(--text-muted)",
-            }}
-          >
-            Live
-          </button>
-          {DEMO_SCENARIO_LIST.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => onSelectDataMode(s.id)}
-              className="rounded-full px-2.5 py-1 font-medium transition-colors"
-              style={{
-                background:
-                  dataMode === s.id
-                    ? "var(--bg-surface-elevated)"
-                    : "transparent",
-                color:
-                  dataMode === s.id
-                    ? "var(--text-primary)"
-                    : "var(--text-muted)",
-              }}
-            >
-              {s.shortLabel}
-            </button>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

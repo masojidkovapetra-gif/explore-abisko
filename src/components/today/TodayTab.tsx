@@ -27,7 +27,6 @@ import {
   Thermometer,
   TrainFront,
   Umbrella,
-  Utensils,
   Video,
   Wind,
   X,
@@ -48,8 +47,10 @@ import { HIKES } from "@/data/hikes";
 import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import {
+  CloudberryIcon,
   KungsledenGateIcon,
   LapportenIcon,
+  StfCabinIcon,
   WinterCrossIcon,
 } from "@/components/icons/AbiskoIcons";
 import { TripPlannerCard } from "./TripPlannerCard";
@@ -57,8 +58,9 @@ import { InstallAppCard } from "./InstallAppCard";
 import {
   AuroraCurtainSvg,
   ExploreBannerGraphic,
+  LaplandHeritageGraphicSvg,
+  SamiDuodjiRibbon,
   SunArcGraphicSvg,
-  TopoContoursSvg,
   WeatherGraphicSvg,
 } from "./ArcticGraphics";
 
@@ -204,6 +206,16 @@ interface TodayTabProps {
   onOpenTab: (tab: MainTabId) => void;
   onOpenLiveCam: () => void;
   onOpenExplore: (sub: ExploreSubTabId, itemId?: string) => void;
+  onOpenNatureTopic: (
+    topic:
+      | "rules"
+      | "animals"
+      | "flowers"
+      | "mountains"
+      | "water"
+      | "sami"
+      | "aurora"
+  ) => void;
   onLocateOnMap: (pinId?: string) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
@@ -521,6 +533,7 @@ export function TodayTab({
   onOpenTab,
   onOpenLiveCam,
   onOpenExplore,
+  onOpenNatureTopic,
   onLocateOnMap,
   savedIds,
   onToggleSave,
@@ -1146,7 +1159,7 @@ export function TodayTab({
             </p>
           </button>
 
-          {/* 4. What to Wear Card — Deep Arctic Teal / Ruska / Pine + Topographic Contours */}
+          {/* 4. What to Wear Card — Swedish Lapland Reindeer & Ledkryss Motif (details hidden until tapped) */}
           <button
             type="button"
             id="today-wear-toggle"
@@ -1161,7 +1174,7 @@ export function TodayTab({
                   : "0 8px 20px -12px rgba(10, 58, 61, 0.55)",
             }}
           >
-            <TopoContoursSvg opacity={0.22} />
+            <LaplandHeritageGraphicSvg />
 
             <div className="relative flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
@@ -1185,20 +1198,13 @@ export function TodayTab({
               )}
             </div>
 
-            <p className="relative mt-2.5 line-clamp-2 text-[13.5px] leading-snug font-extrabold text-white drop-shadow-xs">
+            <p className="relative mt-2.5 text-[15.5px] leading-snug font-extrabold tracking-tight text-white drop-shadow-xs">
               {layering.headline}
             </p>
 
-            <div className="relative mt-2 flex flex-wrap gap-1">
-              {wearDisplay.chips.slice(0, 2).map((chip) => (
-                <span
-                  key={chip}
-                  className="max-w-full truncate rounded-full bg-black/32 px-2 py-0.5 text-[9.5px] font-bold text-white/95 ring-1 ring-white/20 backdrop-blur-xs"
-                >
-                  {chip}
-                </span>
-              ))}
-            </div>
+            <p className="relative mt-1.5 text-[10.5px] leading-snug font-semibold text-white/85">
+              {layering.shortHint}
+            </p>
           </button>
         </div>
 
@@ -1880,14 +1886,14 @@ export function TodayTab({
                 background: "linear-gradient(135deg, #9A3412 0%, #D97706 100%)",
               }}
             >
-              <Utensils strokeWidth={2.1} className="h-4.5 w-4.5" />
+              <CloudberryIcon strokeWidth={2} className="h-5 w-5" />
             </span>
             <div>
               <h2 className="font-display text-[20px] leading-tight font-extrabold text-[var(--text-primary)]">
                 Are you hungry?
               </h2>
               <p className="mt-0.5 text-[11.5px] font-medium text-[var(--text-secondary)]">
-                Restaurants, cafés &amp; mountain dining
+                Lapland dining, STF fika &amp; groceries
               </p>
             </div>
           </div>
@@ -1950,22 +1956,24 @@ export function TodayTab({
           <div className="relative flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
-                <LapportenIcon strokeWidth={2} className="h-5 w-5" />
+                <StfCabinIcon strokeWidth={2} className="h-5 w-5" />
               </span>
               <div>
                 <h2 className="font-display text-[17px] leading-tight font-extrabold text-white">
                   Good to Know in Abisko
                 </h2>
                 <p className="text-[11px] font-medium text-white/82">
-                  Gear rentals, valley transfers &amp; park etiquette
+                  STF gear rentals, A→B transfers &amp; National Park
                 </p>
               </div>
             </div>
-            <span className="mono-num hidden rounded-full bg-white/16 px-2.5 py-0.5 text-[10px] font-bold text-white/90 ring-1 ring-white/20 sm:inline-flex">
-              Est. 1909
+            <span className="mono-num inline-flex items-center gap-1 rounded-full bg-white/16 px-2.5 py-0.5 text-[10px] font-bold text-white/92 ring-1 ring-white/20">
+              <LapportenIcon strokeWidth={2} className="h-3 w-3" />
+              <span>Sápmi</span>
             </span>
           </div>
         </div>
+        <SamiDuodjiRibbon />
 
         <div className="space-y-2.5 p-3.5">
           <div className="grid grid-cols-2 gap-2.5">
@@ -2034,7 +2042,7 @@ export function TodayTab({
 
           <button
             type="button"
-            onClick={() => onOpenTab("nature")}
+            onClick={() => onOpenNatureTopic("rules")}
             className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--border-strong)]"
           >
             <div className="flex min-w-0 items-center gap-2.5">

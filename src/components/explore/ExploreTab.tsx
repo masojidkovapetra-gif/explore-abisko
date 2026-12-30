@@ -2,9 +2,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Backpack,
-  BedDouble,
   Bookmark,
-  BookOpen,
   ChevronDown,
   ChevronUp,
   Compass,
@@ -15,7 +13,6 @@ import {
   ShieldAlert,
   Snowflake,
   TrainFront,
-  Utensils,
 } from "lucide-react";
 import type {
   ExploreSubTabId,
@@ -28,10 +25,17 @@ import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
 import { getSeasonProfile } from "@/lib/seasons";
 import { GuideTab } from "@/components/guide/GuideTab";
 import {
+  CloudberryIcon,
   KungsledenGateIcon,
+  LapportenIcon,
+  StfCabinIcon,
   WinterCrossIcon,
+  type AbiskoIconComponent,
 } from "@/components/icons/AbiskoIcons";
-import { ExploreBannerGraphic } from "@/components/today/ArcticGraphics";
+import {
+  ExploreBannerGraphic,
+  SamiDuodjiRibbon,
+} from "@/components/today/ArcticGraphics";
 
 interface ExploreTabProps {
   subTab: ExploreSubTabId;
@@ -155,13 +159,13 @@ export function ExploreTab({
   const guideSubTabs: {
     id: GuideSubTabId;
     label: string;
-    Icon: typeof BedDouble;
+    Icon: AbiskoIconComponent;
   }[] = [
-    { id: "stay", label: "Stay", Icon: BedDouble },
-    { id: "eat", label: "Eat", Icon: Utensils },
+    { id: "stay", label: "Stay", Icon: StfCabinIcon },
+    { id: "eat", label: "Eat", Icon: CloudberryIcon },
     { id: "transport", label: "Travel", Icon: TrainFront },
     { id: "seasons", label: "Practical", Icon: Backpack },
-    { id: "stories", label: "About", Icon: BookOpen },
+    { id: "stories", label: "About", Icon: LapportenIcon },
   ];
 
   const handleSelectSubTab = (next: ExploreSubTabId) => {
@@ -220,7 +224,7 @@ export function ExploreTab({
                   Explore Abisko
                 </h1>
                 <p className="mt-0.5 text-[11.5px] font-medium text-white/84">
-                  Trails, ski, tours, stays, dining &amp; valley travel
+                  Kungsleden, ski, tours, STF stays &amp; A→B travel
                 </p>
               </div>
             </div>
@@ -229,6 +233,7 @@ export function ExploreTab({
             </span>
           </div>
         </div>
+        <SamiDuodjiRibbon />
 
         <div className="space-y-2 p-3">
           {/* 2-Group Switcher */}
@@ -276,7 +281,7 @@ export function ExploreTab({
                   : "var(--text-secondary)",
               }}
             >
-              <BedDouble strokeWidth={2} className="h-3.5 w-3.5" />
+              <StfCabinIcon strokeWidth={2} className="h-3.5 w-3.5" />
               <span>Stay &amp; Guide</span>
             </button>
           </div>

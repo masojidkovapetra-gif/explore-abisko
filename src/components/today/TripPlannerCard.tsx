@@ -33,7 +33,10 @@ import {
 import type { TransportCategory, TransportRouteId } from "@/data/natureAndPlan";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
 import { getSeasonProfile } from "@/lib/seasons";
-import { LapportenPlannerGraphic } from "./ArcticGraphics";
+import {
+  LapportenPlannerGraphic,
+  SamiDuodjiRibbon,
+} from "./ArcticGraphics";
 
 interface TripPlannerCardProps {
   activeSeason: SeasonId;
@@ -398,6 +401,7 @@ export function TripPlannerCard({
             )}
           </div>
         </div>
+        <SamiDuodjiRibbon />
 
         <div className="space-y-3.5 p-4">
 

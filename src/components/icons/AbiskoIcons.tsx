@@ -227,3 +227,99 @@ export function LavvuSamiIcon({
     </svg>
   );
 }
+
+/**
+ * Arctic Cloudberry (Hjortron / Luomi) — "Lapland's Gold" 5-drupelet berry & twin leaves.
+ */
+export function CloudberryIcon({
+  className = "h-4 w-4",
+  strokeWidth = 1.85,
+  style,
+}: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      {/* Plump cloudberry drupelets */}
+      <circle cx="12" cy="6.8" r="2.3" />
+      <circle cx="9.2" cy="9.6" r="2.3" />
+      <circle cx="14.8" cy="9.6" r="2.3" />
+      <circle cx="10.4" cy="12.6" r="2.1" />
+      <circle cx="13.6" cy="12.6" r="2.1" />
+      {/* Calyx stem & twin Lapland tundra leaves */}
+      <path d="M12 14.7v5.3" />
+      <path d="M12 17.5c-2.6-2.2-5.8-2-7.2.4 2.1 1.4 5.1 1.2 7.2-.4Z" />
+      <path d="M12 17.5c2.6-2.2 5.8-2 7.2.4-2.1 1.4-5.1 1.2-7.2-.4Z" />
+    </svg>
+  );
+}
+
+/**
+ * STF Fjällstation / Swedish Mountain Cabin with chimney & mountain backdrop.
+ */
+export function StfCabinIcon({
+  className = "h-4 w-4",
+  strokeWidth = 1.9,
+  style,
+}: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      {/* Timber gable cabin & chimney */}
+      <path d="M3 11.5 12 4.5l9 7" />
+      <path d="M16.5 5v3" />
+      <path d="M5.5 10v9.5h13V10" />
+      {/* Warm mountain hut doorway & window */}
+      <path d="M10.2 19.5v-4.8h3.6v4.8" />
+      <path d="M3 19.5h18" />
+    </svg>
+  );
+}
+
+/**
+ * Traditional Sámi Beaivi (Sun Wheel) diamond-octagon motif representing Sápmi heritage.
+ */
+export function SamiSunWheelIcon({
+  className = "h-4 w-4",
+  strokeWidth = 1.85,
+  style,
+}: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      style={style}
+      aria-hidden="true"
+    >
+      <polygon points="12,5.5 18.5,12 12,18.5 5.5,12" />
+      <path d="M12 2.5v3" />
+      <path d="M12 18.5v3" />
+      <path d="M2.5 12h3" />
+      <path d="M18.5 12h3" />
+      <circle cx="12" cy="12" r="1.6" />
+    </svg>
+  );
+}
+

@@ -1,8 +1,11 @@
-
 import { useState, useMemo } from "react";
-import { Sparkles, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, MapPin } from "lucide-react";
 import type { AuroraSnapshot, WeatherSnapshot } from "@/lib/types";
 import { ABISKO_SPOTS } from "@/data/spots";
+import {
+  AuroraSubpageBannerGraphic,
+  SamiDuodjiRibbon,
+} from "@/components/today/ArcticGraphics";
 import { AbiskoMap } from "./AbiskoMap";
 import { SpotFilters, type SpotFilterValue } from "./SpotFilters";
 import { SpotList } from "./SpotList";
@@ -94,14 +97,31 @@ export function SpotsTab({ weather, aurora }: SpotsTabProps) {
 
   return (
     <div className="space-y-4">
-      <div className="px-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-          Easy Walking Spots
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          8 safe viewpoints &amp; local knolls reachable in regular winter boots.
-        </p>
-      </div>
+      <section className="surface-card overflow-hidden">
+        <div
+          className="today-vivid-card relative overflow-hidden px-4 py-4 text-white"
+          style={{
+            background:
+              "linear-gradient(145deg, #071E1B 0%, #0D3C36 52%, #132C4A 100%)",
+          }}
+        >
+          <AuroraSubpageBannerGraphic />
+          <div className="relative flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-400/18 text-emerald-300 ring-1 ring-emerald-300/35 backdrop-blur-xs">
+              <MapPin strokeWidth={2} className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="font-display text-[21px] leading-tight font-extrabold text-white">
+                Easy Aurora Spots
+              </h1>
+              <p className="mt-0.5 text-[11.5px] font-medium text-white/82">
+                8 safe viewpoints near STF &amp; Abisko Östra
+              </p>
+            </div>
+          </div>
+        </div>
+        <SamiDuodjiRibbon />
+      </section>
 
       {/* Smart "Best Pick Tonight" Card */}
       <button

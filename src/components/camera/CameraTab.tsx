@@ -1,7 +1,10 @@
-
 import { useState } from "react";
-import { ZapOff, Timer, Focus, Shield } from "lucide-react";
+import { Camera, ZapOff, Timer, Focus, Shield } from "lucide-react";
 import type { DeviceId } from "@/data/cameraGuides";
+import {
+  AuroraSubpageBannerGraphic,
+  SamiDuodjiRibbon,
+} from "@/components/today/ArcticGraphics";
 import { DeviceSwitcher } from "./DeviceSwitcher";
 import { ShootChecklist } from "./ShootChecklist";
 import { ShutterGuide } from "./ShutterGuide";
@@ -43,14 +46,31 @@ export function CameraTab() {
 
   return (
     <div className="space-y-4">
-      <div className="px-1">
-        <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-          Easy Photo Guide
-        </h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          No camera experience needed — just follow the pictures below.
-        </p>
-      </div>
+      <section className="surface-card overflow-hidden">
+        <div
+          className="today-vivid-card relative overflow-hidden px-4 py-4 text-white"
+          style={{
+            background:
+              "linear-gradient(145deg, #09172E 0%, #16335A 54%, #1A4E5A 100%)",
+          }}
+        >
+          <AuroraSubpageBannerGraphic />
+          <div className="relative flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-sky-400/18 text-sky-200 ring-1 ring-sky-300/35 backdrop-blur-xs">
+              <Camera strokeWidth={2} className="h-5 w-5" />
+            </span>
+            <div>
+              <h1 className="font-display text-[21px] leading-tight font-extrabold text-white">
+                Aurora Photo Guide
+              </h1>
+              <p className="mt-0.5 text-[11.5px] font-medium text-white/82">
+                iPhone, Android &amp; mirrorless settings for Lapporten nights
+              </p>
+            </div>
+          </div>
+        </div>
+        <SamiDuodjiRibbon />
+      </section>
 
       {/* 4 Visual Golden Rules Picture Grid */}
       <section aria-label="4 golden rules for aurora photos" className="surface-card p-5">
