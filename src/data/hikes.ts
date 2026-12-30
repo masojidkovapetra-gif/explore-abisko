@@ -737,5 +737,76 @@ export const HIKES: HikeTrail[] = [
     coordinates: { lat: 68.20418, lng: 18.1855 },
     mapPointId: "map-unna-allakas-trail",
   },
+  {
+    id: "rallarkyrkogarden-loop",
+    name: "Rallarkyrkogården (Navvy Cemetery) Walk",
+    winterName: "Rallarkyrkogården Winter History Walk",
+    subtitle: "Birch-shaded historic railway builders' cemetery & Svarta Björn memorial",
+    tag: "Small Hike & Lake",
+    image: "./images/bjorkliden-rallarkyrkogarden.jpg",
+    hub: "bjorkliden",
+    trailhead: "Hotell Fjället (Björkliden) or Tornehamn parking",
+    distanceKm: "9 km RT from Björkliden (or 1.5 km from Tornehamn)",
+    duration: "2.5 – 3 h (30 min from Tornehamn)",
+    elevationGainM: 110,
+    difficulty: "Easy",
+    seasons: ["spring", "summer", "autumn"],
+    gearBySeason: {
+      spring: "Waterproof boots, warm layers & sunglasses (snow persists into May)",
+      summer: "Walking shoes · Windproof shell & water",
+      autumn: "Sturdy shoes · Camera for golden ruska birch foliage",
+    },
+    winterNote:
+      "In winter, reach the cemetery via Björkliden's red cross-country ski track past Rallarvägen — walk only on packed sections and keep off groomed ski tracks.",
+    noCarNeeded: true,
+    under2h: true,
+    familyFriendly: true,
+    highlights: [
+      "Resting place of 1899 railway workers & 'Svarta Björn'",
+      "Stone walls, white crosses & golden birch canopy",
+      "Historic timber banvaktsstuga (railway keeper's cabin)",
+    ],
+    summary:
+      "One of Swedish Lapland's most atmospheric historic walks. Follow the marked hillside path west from Björkliden to the peaceful stone-walled cemetery holding the workers who built the Iron Ore Railway over the Arctic mountains around 1900.",
+    localTip:
+      "Visit in mid-September during peak ruska when blazing gold and crimson birches frame the white crosses and wrought-iron gate.",
+    coordinates: { lat: 68.42873, lng: 18.65031 },
+    mapPointId: "map-rallarkyrkogarden",
+  },
+  {
+    id: "kappasjokk-cave-hike",
+    name: "Kåppasjokk Canyon & Karst Caves Trail",
+    winterName: "Kåppasjokk Gorge Approach (Guided Cave Only)",
+    subtitle: "Subterranean limestone stream, dramatic rock arches & waterfall gorge",
+    tag: "Small Hike & Lake",
+    image: "./images/bjorkliden-cave.jpg",
+    hub: "bjorkliden",
+    trailhead: "Björkliden Fjällby (west side of Kåppasjokk stream)",
+    distanceKm: "3.5 km RT",
+    duration: "1.5 – 2 h (4 h with guided cave tour)",
+    elevationGainM: 140,
+    difficulty: "Moderate",
+    seasons: ["summer", "autumn"],
+    gearBySeason: {
+      summer: "Sturdy waterproof hiking boots · Warm layer (cool limestone air)",
+      autumn: "Grippy waterproof boots · Watch for wet slate & early frost",
+    },
+    winterNote:
+      "Kåppashålsgrottan limestone cave system is strictly accessible by guided tour only (gear, helmet & headlamp required) due to cold subterranean water and labyrinth passages.",
+    noCarNeeded: true,
+    under2h: true,
+    familyFriendly: false,
+    highlights: [
+      "Kåppashålsgrottan — one of Sweden's longest karst caves",
+      "Clear glacial stream disappearing into dark slate rock",
+      "Guided 4-hour subterranean cave tours available",
+    ],
+    summary:
+      "Explore the fascinating karst geology right above Björkliden where the Kåppasjokk mountain stream carves straight through soluble limestone bedrock, creating echoing underground chambers and moss-lined canyon arches.",
+    localTip:
+      "Stick to the outside canyon trail if self-guided, and book Björkliden's 4-hour guided Cave Adventure to safely crawl and climb inside the cave system.",
+    coordinates: { lat: 68.3992, lng: 18.6535 },
+    mapPointId: "map-kappasjokk-cave",
+  },
 ];
 

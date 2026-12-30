@@ -389,6 +389,32 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
       "Arctic helicopter base south of Abisko Mountain Lodge offering scenic Lapporten flights, Kebnekaise transfers, and spring backcountry heli-skiing drops (outside National Park).",
     note: "Flights are strictly weather-dependent and must be arranged ahead.",
   },
+  "map-bjorkliden-golf": {
+    image: "./images/bjorkliden-lapporten-summer.jpg",
+    badges: [
+      { label: "18-Hole Golf", tone: "accent" },
+      { label: "Midnight Sun", tone: "easy" },
+      { label: "Summer Only", tone: "neutral" },
+    ],
+    about:
+      "Sweden's northernmost 18-hole golf course perched above Lake Torneträsk with Lapporten framing the fairways under 24-hour summer light. Disc golf, mini golf, and boules also available nearby.",
+    note: "Season typically runs mid-June to mid-September.",
+    actionUrl: "https://bjorkliden.com/en/summer-home-page/",
+    actionLabel: "Björkliden Golf",
+  },
+  "map-bjorkliden-sportshop": {
+    image: "./images/bjorkliden-xc-lapporten.jpg",
+    badges: [
+      { label: "Ski & Gear Rental", tone: "accent" },
+      { label: "Ski School", tone: "easy" },
+      { label: "Hotell Fjället", tone: "neutral" },
+    ],
+    about:
+      "Björkliden's full-service rental shop and tour desk offering alpine skis, snowboards, cross-country sets, backcountry touring gear, snowshoes, helmets, and lift passes (including linked Riksgränsen passes).",
+    note: "Pre-book ski rentals and guided tours during peak Feb–Apr weeks.",
+    actionUrl: "https://bjorkliden.com/en/experiences/skiing-trails/",
+    actionLabel: "Sportshopen Info",
+  },
 };
 
 export function getMapPinDetail(
@@ -477,11 +503,13 @@ export function getMapPinDetail(
     const actionUrl =
       eat.id === "brasserie-fjallkoket"
         ? "https://abiskomountainlodge.se/"
-        : eat.id === "restaurant-kungsleden" ||
-            eat.id === "bistro-storstugan" ||
-            eat.id === "aurora-sky-station-cafe"
-          ? "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/"
-          : undefined;
+        : eat.hub === "bjorkliden"
+          ? "https://bjorkliden.com/en/experiences/food-fun/restaurants/"
+          : eat.id === "restaurant-kungsleden" ||
+              eat.id === "bistro-storstugan" ||
+              eat.id === "aurora-sky-station-cafe"
+            ? "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/"
+            : undefined;
 
     return {
       title: eat.name,

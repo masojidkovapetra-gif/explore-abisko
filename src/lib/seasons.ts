@@ -272,10 +272,34 @@ const GLOBAL_SEASONAL_PHOTOS: Record<
     autumn: "./images/place-njulla.jpg",
   },
   "./images/place-bjorkliden.jpg": {
-    winter: "./images/place-bjorkliden.jpg",
-    spring: "./images/place-bjorkliden.jpg",
-    summer: "./images/place-silverfallet.jpg",
-    autumn: "./images/place-silverfallet.jpg",
+    winter: "./images/bjorkliden-xc-lapporten.jpg",
+    spring: "./images/bjorkliden-xc-lapporten.jpg",
+    summer: "./images/bjorkliden-lapporten-summer.jpg",
+    autumn: "./images/bjorkliden-rallarkyrkogarden.jpg",
+  },
+  "./images/stay-hotell-fjallet.jpg": {
+    winter: "./images/stay-hotell-fjallet.jpg",
+    spring: "./images/stay-hotell-fjallet.jpg",
+    summer: "./images/bjorkliden-lapporten-summer.jpg",
+    autumn: "./images/bjorkliden-rallarkyrkogarden.jpg",
+  },
+  "./images/eat-lapporten.jpg": {
+    winter: "./images/eat-lapporten.jpg",
+    spring: "./images/eat-lapporten.jpg",
+    summer: "./images/bjorkliden-lapporten-summer.jpg",
+    autumn: "./images/bjorkliden-lapporten-summer.jpg",
+  },
+  "./images/bjorkliden-rallarkyrkogarden.jpg": {
+    winter: "./images/bjorkliden-xc-lapporten.jpg",
+    spring: "./images/bjorkliden-xc-lapporten.jpg",
+    summer: "./images/bjorkliden-rallarkyrkogarden.jpg",
+    autumn: "./images/bjorkliden-rallarkyrkogarden.jpg",
+  },
+  "./images/bjorkliden-cave.jpg": {
+    winter: "./images/nature-canyon-winter.jpg",
+    spring: "./images/nature-canyon-winter.jpg",
+    summer: "./images/bjorkliden-cave.jpg",
+    autumn: "./images/bjorkliden-cave.jpg",
   },
   "./images/place-karsafallen.jpg": {
     winter: "./images/place-abiskojaure-winter.jpg",

@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v32";
-const API_CACHE = "explore-abisko-api-v32";
+const STATIC_CACHE = "explore-abisko-pwa-v33";
+const API_CACHE = "explore-abisko-api-v33";
 
 const PRECACHE_URLS = [
   "./",
@@ -50,6 +50,14 @@ const PRECACHE_URLS = [
   "./images/place-njulla.jpg",
   "./images/place-njulla-winter.jpg",
   "./images/place-bjorkliden.jpg",
+  "./images/bjorkliden-cave.jpg",
+  "./images/bjorkliden-gammelgarden-pizza.jpg",
+  "./images/bjorkliden-lapporten-summer.jpg",
+  "./images/bjorkliden-offpiste.jpg",
+  "./images/bjorkliden-rakkasjohka.jpg",
+  "./images/bjorkliden-rallarkyrkogarden.jpg",
+  "./images/bjorkliden-ski-tour.jpg",
+  "./images/bjorkliden-xc-lapporten.jpg",
   "./images/place-trollsjon.jpg",
   "./images/place-karsafallen.jpg",
   "./images/place-silverfallet.jpg",
