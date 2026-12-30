@@ -212,3 +212,196 @@ export function getLayeringAdvice(
       "Light wool base + windproof shell for walking, plus a warm down jacket in your pack for dusk or lake breezes.",
   };
 }
+
+const GLOBAL_SEASONAL_PHOTOS: Record<
+  string,
+  Partial<Record<SeasonId, string>>
+> = {
+  "./images/place-kungsleden.jpg": {
+    winter: "./images/place-kungsleden-winter.jpg",
+    spring: "./images/place-kungsleden-winter.jpg",
+    summer: "./images/place-kungsleden.jpg",
+    autumn: "./images/place-kungsleden-autumn.jpg",
+  },
+  "./images/nature-canyon.jpg": {
+    winter: "./images/nature-canyon-winter.jpg",
+    spring: "./images/nature-canyon-winter.jpg",
+    summer: "./images/nature-canyon.jpg",
+    autumn: "./images/nature-canyon-autumn.jpg",
+  },
+  "./images/place-abisko-park.jpg": {
+    winter: "./images/place-abisko-park-winter.jpg",
+    spring: "./images/place-abisko-park-winter.jpg",
+    summer: "./images/place-abisko-park.jpg",
+    autumn: "./images/season-autumn.jpg",
+  },
+  "./images/place-abiskojaure.jpg": {
+    winter: "./images/place-abiskojaure-winter.jpg",
+    spring: "./images/place-abiskojaure-winter.jpg",
+    summer: "./images/place-abiskojaure.jpg",
+    autumn: "./images/place-abiskojaure.jpg",
+  },
+  "./images/place-abisko-village.jpg": {
+    winter: "./images/place-abisko-village-winter.jpg",
+    spring: "./images/place-abisko-village-winter.jpg",
+    summer: "./images/place-abisko-village.jpg",
+    autumn: "./images/place-abisko-village.jpg",
+  },
+  "./images/place-stornabben.jpg": {
+    winter: "./images/place-stornabben.jpg",
+    spring: "./images/place-stornabben.jpg",
+    summer: "./images/place-stornabben-summer.jpg",
+    autumn: "./images/season-autumn.jpg",
+  },
+  "./images/nature-tornetrask.jpg": {
+    winter: "./images/nature-tornetrask.jpg",
+    spring: "./images/season-spring.jpg",
+    summer: "./images/nature-tornetrask-summer.jpg",
+    autumn: "./images/season-autumn.jpg",
+  },
+  "./images/nature-sami.jpg": {
+    winter: "./images/nature-sami-winter.jpg",
+    spring: "./images/nature-sami-winter.jpg",
+    summer: "./images/nature-sami.jpg",
+    autumn: "./images/nature-sami.jpg",
+  },
+  "./images/place-njulla.jpg": {
+    winter: "./images/place-njulla-winter.jpg",
+    spring: "./images/place-njulla-winter.jpg",
+    summer: "./images/place-njulla.jpg",
+    autumn: "./images/place-njulla.jpg",
+  },
+  "./images/place-bjorkliden.jpg": {
+    winter: "./images/place-bjorkliden.jpg",
+    spring: "./images/place-bjorkliden.jpg",
+    summer: "./images/place-silverfallet.jpg",
+    autumn: "./images/place-silverfallet.jpg",
+  },
+  "./images/place-karsafallen.jpg": {
+    winter: "./images/place-abiskojaure-winter.jpg",
+    spring: "./images/place-abiskojaure-winter.jpg",
+    summer: "./images/place-karsafallen.jpg",
+    autumn: "./images/nature-canyon-autumn.jpg",
+  },
+  "./images/place-nissunjakka.jpg": {
+    winter: "./images/place-abisko-park-winter.jpg",
+    spring: "./images/place-abisko-park-winter.jpg",
+    summer: "./images/place-nissunjakka.jpg",
+    autumn: "./images/nature-canyon-autumn.jpg",
+  },
+  "./images/place-marmorbrottet.jpg": {
+    winter: "./images/nature-canyon-winter.jpg",
+    spring: "./images/nature-canyon-winter.jpg",
+    summer: "./images/place-marmorbrottet.jpg",
+    autumn: "./images/place-marmorbrottet.jpg",
+  },
+  "./images/place-stf.jpg": {
+    winter: "./images/stay-stf-winter.jpg",
+    spring: "./images/stay-stf-winter.jpg",
+    summer: "./images/place-stf.jpg",
+    autumn: "./images/place-stf.jpg",
+  },
+  "./images/stay-stf.jpg": {
+    winter: "./images/stay-stf-winter.jpg",
+    spring: "./images/stay-stf-winter.jpg",
+    summer: "./images/place-stf.jpg",
+    autumn: "./images/stay-stf.jpg",
+  },
+  "./images/nature-wildlife.jpg": {
+    winter: "./images/animal-moose-winter.jpg",
+    spring: "./images/animal-moose-winter.jpg",
+    summer: "./images/nature-wildlife.jpg",
+    autumn: "./images/nature-wildlife.jpg",
+  },
+  "./images/nature-ptarmigan.jpg": {
+    winter: "./images/animal-ptarmigan-winter.jpg",
+    spring: "./images/nature-ptarmigan.jpg",
+    summer: "./images/nature-ptarmigan.jpg",
+    autumn: "./images/nature-ptarmigan.jpg",
+  },
+  "./images/animal-arctic-fox.jpg": {
+    winter: "./images/animal-arctic-fox-winter.jpg",
+    spring: "./images/animal-arctic-fox-winter.jpg",
+    summer: "./images/animal-arctic-fox.jpg",
+    autumn: "./images/animal-arctic-fox.jpg",
+  },
+  "./images/nature-reindeer.jpg": {
+    winter: "./images/nature-reindeer.jpg",
+    spring: "./images/nature-reindeer.jpg",
+    summer: "./images/animal-reindeer-summer.jpg",
+    autumn: "./images/animal-reindeer-summer.jpg",
+  },
+  "./images/flower-birch.jpg": {
+    winter: "./images/flora-birch-winter.jpg",
+    spring: "./images/flora-birch-winter.jpg",
+    summer: "./images/flower-birch.jpg",
+    autumn: "./images/season-autumn.jpg",
+  },
+  "./images/hut-abiskojaure.jpg": {
+    winter: "./images/place-abiskojaure-winter.jpg",
+    spring: "./images/place-abiskojaure-winter.jpg",
+    summer: "./images/hut-abiskojaure.jpg",
+    autumn: "./images/hut-abiskojaure.jpg",
+  },
+  "./images/hut-alesjaure.jpg": {
+    winter: "./images/place-kungsleden-winter.jpg",
+    spring: "./images/place-kungsleden-winter.jpg",
+    summer: "./images/hut-alesjaure.jpg",
+    autumn: "./images/hut-alesjaure.jpg",
+  },
+  "./images/hut-karsavagge.jpg": {
+    winter: "./images/place-njulla-winter.jpg",
+    spring: "./images/place-njulla-winter.jpg",
+    summer: "./images/hut-karsavagge.jpg",
+    autumn: "./images/hut-karsavagge.jpg",
+  },
+  "./images/hut-laktatjakko.jpg": {
+    winter: "./images/hut-laktatjakko.jpg",
+    spring: "./images/hut-laktatjakko.jpg",
+    summer: "./images/place-kratersjon.jpg",
+    autumn: "./images/place-kratersjon.jpg",
+  },
+  "./images/hut-tjaktja.jpg": {
+    winter: "./images/place-kungsleden-winter.jpg",
+    spring: "./images/place-kungsleden-winter.jpg",
+    summer: "./images/hut-tjaktja.jpg",
+    autumn: "./images/hut-tjaktja.jpg",
+  },
+  "./images/hut-unna-allakas.jpg": {
+    winter: "./images/place-njulla-winter.jpg",
+    spring: "./images/place-njulla-winter.jpg",
+    summer: "./images/hut-unna-allakas.jpg",
+    autumn: "./images/hut-unna-allakas.jpg",
+  },
+  "./images/hut-vistas.jpg": {
+    winter: "./images/place-abisko-park-winter.jpg",
+    spring: "./images/place-abisko-park-winter.jpg",
+    summer: "./images/hut-vistas.jpg",
+    autumn: "./images/hut-vistas.jpg",
+  },
+};
+
+/**
+ * Resolves a season-matched real photograph for any place, trail, hut, wildlife, or water card.
+ */
+export function getSeasonalPhoto(
+  baseImage: string,
+  seasonId: SeasonId,
+  overrides?: Partial<Record<SeasonId, string>>
+): string {
+  if (overrides) {
+    const direct = overrides[seasonId];
+    if (direct) return direct;
+    if (seasonId === "spring" && overrides.winter) return overrides.winter;
+    if (seasonId === "autumn" && overrides.summer) return overrides.summer;
+  }
+  const mapped = GLOBAL_SEASONAL_PHOTOS[baseImage];
+  if (mapped) {
+    const direct = mapped[seasonId];
+    if (direct) return direct;
+    if (seasonId === "spring" && mapped.winter) return mapped.winter;
+    if (seasonId === "autumn" && mapped.summer) return mapped.summer;
+  }
+  return baseImage;
+}
+

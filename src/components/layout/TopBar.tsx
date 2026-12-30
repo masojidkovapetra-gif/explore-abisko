@@ -46,8 +46,12 @@ export function TopBar({
   detectedSeason,
   onSelectSeason,
 }: TopBarProps) {
-  const themeTitle =
-    themePref === "auto"
+  const isAurora = activeTab === "aurora";
+  const themeTitle = isAurora
+    ? themePref === "red-night"
+      ? "Red Night Vision — tap for Dark Sky mode"
+      : "Aurora Dark Sky mode — tap for Red Night Vision"
+    : themePref === "auto"
       ? "Theme: Auto — tap for Dark"
       : themePref === "dark"
         ? "Theme: Dark — tap for Red Night Vision"
@@ -219,7 +223,7 @@ export function TopBar({
               strokeWidth={1.8}
               className="h-3.5 w-3.5 text-[var(--accent-go)]"
             />
-          ) : themePref === "dark" ? (
+          ) : isAurora || themePref === "dark" ? (
             <Moon
               strokeWidth={1.8}
               className="h-3.5 w-3.5 text-[var(--season-primary)]"

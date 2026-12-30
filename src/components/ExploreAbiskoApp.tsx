@@ -199,25 +199,22 @@ export function ExploreAbiskoApp() {
   );
 
   const resolvedTheme: "nordic-day" | "arctic-night" | "red-night" =
-    themePref === "red-night"
-      ? "red-night"
-      : themePref === "dark"
-        ? "arctic-night"
-        : activeTab === "aurora"
+    activeTab === "aurora"
+      ? themePref === "red-night"
+        ? "red-night"
+        : "arctic-night"
+      : themePref === "red-night"
+        ? "red-night"
+        : themePref === "dark"
           ? "arctic-night"
           : "nordic-day";
 
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-season", activeSeason);
-
-    if (resolvedTheme === "nordic-day") {
-      root.setAttribute("data-theme", "nordic-day");
-    } else if (resolvedTheme === "red-night") {
-      root.setAttribute("data-theme", "red-night");
-    } else {
-      root.removeAttribute("data-theme");
-    }
+    root.setAttribute("data-theme", resolvedTheme);
+    document.body.style.removeProperty("background-color");
+    document.body.style.removeProperty("color");
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
@@ -234,8 +231,17 @@ export function ExploreAbiskoApp() {
 
   const handleCycleTheme = useCallback(() => {
     setThemePref((prev) => {
+      // On Aurora page, keep strictly dark — toggle only between Obsidian Dark and Red Night Vision
       const next: ThemePreference =
-        prev === "auto" ? "dark" : prev === "dark" ? "red-night" : "auto";
+        navViewRef.current.tab === "aurora"
+          ? prev === "red-night"
+            ? "auto"
+            : "red-night"
+          : prev === "auto"
+            ? "dark"
+            : prev === "dark"
+              ? "red-night"
+              : "auto";
       try {
         localStorage.setItem(THEME_STORAGE_KEY, next);
       } catch {
@@ -595,6 +601,7 @@ export function ExploreAbiskoApp() {
             onSelectPin={setSelectedMapPinId}
             defaultLayer="all"
             fullBleed
+            activeSeason={activeSeason}
           />
         )}
 

@@ -1,4 +1,5 @@
 import type { ExploreSubTabId, MainTabId, SeasonId } from "@/lib/types";
+import { getSeasonalPhoto } from "@/lib/seasons";
 import { HIKES } from "./hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "./skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "./stayAndEat";
@@ -192,7 +193,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       subtitle: h.subtitle,
       fullSummary: h.summary,
       details: h.highlights,
-      image: h.image,
+      image: getSeasonalPhoto(h.image, activeSeason, h.seasonalImages),
       badge: `Self-guided · ${h.distanceKm}`,
       operator: isStf ? "Starts at STF Turiststation" : h.trailhead,
       timeLabel: h.duration,
@@ -281,7 +282,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       title: act.name,
       subtitle: act.provider ?? act.summary,
       fullSummary: act.summary,
-      image: act.image,
+      image: getSeasonalPhoto(act.image, activeSeason, act.seasonalImages),
       badge: isSaunaOrLift ? "Experience" : "Guided",
       operator: act.provider,
       timeLabel: act.duration,
@@ -360,7 +361,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       title: s.name,
       subtitle: `${s.style} · ${s.level}`,
       fullSummary: s.summary,
-      image: s.image,
+      image: getSeasonalPhoto(s.image, activeSeason, s.seasonalImages),
       badge: `Ski · ${s.style}`,
       operator: isStf ? "STF Abisko · Shop Fjällboden" : s.location,
       timeLabel: s.id === "abisko-xc" ? "1.5 – 3 h" : "Half / Full day",
@@ -407,9 +408,9 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
     });
   }
 
-  // 4. Stays (NO difficulty / NO activity duration!)
+  // 4. Stays & STF Mountain Huts (NO difficulty / NO activity duration!)
   for (const st of STAY_PLACES) {
-    const isStf = hasWord(`${st.name} ${st.summary}`, ["stf"]);
+    const isStf = hasWord(`${st.name} ${st.summary} ${st.type}`, ["stf"]);
     items.push({
       id: `stay-${st.id}`,
       rawId: st.id,
@@ -421,10 +422,13 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       title: st.name,
       subtitle: `${st.type} · ${st.hubLabel}`,
       fullSummary: st.summary,
-      image: st.image,
-      badge: `Stay · ${st.priceTier}`,
-      operator: st.walkToTrain,
+      image: getSeasonalPhoto(st.image, activeSeason, st.seasonalImages),
+      badge: st.isMountainHut
+        ? `STF Mountain Hut · ${st.elevationM ?? ""} m`
+        : `Stay · ${st.priceTier}`,
+      operator: st.seasonOpen ?? st.walkToTrain,
       durationOrPrice: [
+        st.beds ? st.beds.split("·")[0].trim() : "",
         st.hasSauna ? "Sauna" : "",
         st.hasRestaurant ? "Dining" : "",
         st.hasKitchen ? "Kitchen" : "",
@@ -445,7 +449,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       targetTab: "explore",
       targetExploreSub: "stay",
       externalUrl: st.url,
-      bookingLabel: "Book / Website",
+      bookingLabel: st.isMountainHut ? "STF Cabin / Book" : "Book / Website",
       searchText: normalizeSearchText(
         [
           st.name,
@@ -454,10 +458,13 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
           st.vibe,
           st.summary,
           st.bestFor,
+          st.beds ?? "",
+          st.seasonOpen ?? "",
           "stay hotel hostel cabin lodge sleep accommodation",
+          st.isMountainHut ? "hut fjallstuga stuga mountain hut backcountry kungsleden" : "",
           st.hasSauna ? "sauna" : "",
           st.hasKitchen ? "kitchen self-catering" : "",
-          st.hasRestaurant ? "restaurant dinner" : "",
+          st.hasRestaurant ? "restaurant dinner waffles" : "",
           isStf ? "stf" : "",
         ].join(" ")
       ),
@@ -501,7 +508,7 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       title: eat.name,
       subtitle: `${eat.kind} · ${eat.hubLabel}`,
       fullSummary: eat.summary,
-      image: eat.image,
+      image: getSeasonalPhoto(eat.image, activeSeason, eat.seasonalImages),
       badge: `${eat.kind} · ${eat.booking}`,
       operator: eat.hoursNote,
       durationOrPrice: `${eat.hubLabel} · ${eat.booking}`,
@@ -549,10 +556,12 @@ export function buildPlannerCatalog(activeSeason: SeasonId): PlannerItem[] {
       subtitle: `${t.mode} · ${t.duration}`,
       fullSummary: t.summary,
       details: t.details,
-      image:
+      image: getSeasonalPhoto(
         t.category === "train"
           ? "./images/place-stf.jpg"
           : "./images/place-abisko-village.jpg",
+        activeSeason
+      ),
       badge: t.mode,
       operator: t.priceHint ?? t.frequency,
       durationOrPrice: t.duration,

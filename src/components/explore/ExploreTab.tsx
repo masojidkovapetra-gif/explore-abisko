@@ -22,7 +22,7 @@ import type {
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "@/data/skiAndActivities";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
-import { getSeasonProfile } from "@/lib/seasons";
+import { getSeasonalPhoto, getSeasonProfile } from "@/lib/seasons";
 import { GuideTab } from "@/components/guide/GuideTab";
 import {
   CloudberryIcon,
@@ -98,9 +98,9 @@ export function ExploreTab({
   onLocateOnMap,
   focusItemId,
 }: ExploreTabProps) {
-  const [hikeFilter, setHikeFilter] = useState<"season" | "short" | "no-car">(
-    "season"
-  );
+  const [hikeFilter, setHikeFilter] = useState<
+    "season" | "short" | "stf-huts" | "no-car"
+  >("season");
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
@@ -184,6 +184,9 @@ export function ExploreTab({
 
   const filteredHikes = seasonalHikes.filter((h) => {
     if (hikeFilter === "short") return h.under2h;
+    if (hikeFilter === "stf-huts") {
+      return h.tag === "Kungsleden" || h.tag === "STF Hut Trail";
+    }
     if (hikeFilter === "no-car") return h.noCarNeeded;
     return true;
   });
@@ -412,6 +415,7 @@ export function ExploreTab({
                   label: `${season.shortName} (${seasonalHikes.length})`,
                 },
                 { id: "short", label: "Short (< 2h)" },
+                { id: "stf-huts", label: "Kungsleden & STF Huts" },
                 { id: "no-car", label: "No Car" },
               ] as const
             ).map((f) => {
@@ -438,7 +442,8 @@ export function ExploreTab({
           {filteredHikes.map((hike) => {
             const isOpen = expandedId === hike.id;
             const isSaved = savedIds.includes(hike.id);
-            const isKungsleden = hike.tag === "Kungsleden";
+            const isKungsleden =
+              hike.tag === "Kungsleden" || hike.tag === "STF Hut Trail";
             const displayTitle =
               isSnowSeason && hike.winterName ? hike.winterName : hike.name;
             const gearLine =
@@ -453,7 +458,11 @@ export function ExploreTab({
               >
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
-                    src={hike.image}
+                    src={getSeasonalPhoto(
+                      hike.image,
+                      activeSeason,
+                      hike.seasonalImages
+                    )}
                     alt={displayTitle}
                     loading="lazy"
                     className="night-media-filter animate-photo-reveal h-full w-full object-cover"
@@ -476,9 +485,11 @@ export function ExploreTab({
                         color: "#ffffff",
                       }}
                     >
-                      {isKungsleden && isSnowSeason
+                      {hike.tag === "Kungsleden" && isSnowSeason
                         ? "Kungsleden · Skis / Snowshoes"
-                        : hike.tag}
+                        : hike.tag === "STF Hut Trail" && isSnowSeason
+                          ? "STF Hut Route · Touring Skis"
+                          : hike.tag}
                     </span>
 
                     <button
@@ -589,10 +600,10 @@ export function ExploreTab({
                               background: "var(--season-primary)",
                               color: "var(--season-ink)",
                             }}
-                            title={`Download ${route.name} GPX file`}
+                            title={`Download 3D GPX (${route.points.length} GPS pts · ${route.minEleM}–${route.maxEleM} m)`}
                           >
                             <Download strokeWidth={1.9} className="h-3.5 w-3.5" />
-                            GPX
+                            GPX ({route.points.length} pts)
                           </button>
                         );
                       })()}
@@ -620,7 +631,7 @@ export function ExploreTab({
                 className="surface-card flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-xs text-[var(--text-muted)]"
               >
                 <span>
-                  {offSeasonHikes.length} summer / autumn-only routes (not for{" "}
+                  {offSeasonHikes.length} other-season routes (not for{" "}
                   {season.shortName.toLowerCase()})
                 </span>
                 {showOffSeasonHikes ? (
@@ -638,7 +649,11 @@ export function ExploreTab({
                       className="surface-card flex items-center gap-3 p-3 opacity-75"
                     >
                       <img
-                        src={hike.image}
+                        src={getSeasonalPhoto(
+                          hike.image,
+                          hike.seasons[0] ?? activeSeason,
+                          hike.seasonalImages
+                        )}
                         alt={hike.name}
                         loading="lazy"
                         className="night-media-filter h-14 w-14 shrink-0 rounded-xl object-cover grayscale-[40%]"
@@ -717,6 +732,7 @@ export function ExploreTab({
 
               {SKI_OPTIONS.map((ski) => {
                 const isOpen = expandedId === ski.id;
+                const skiSeasonForPhoto = isSkiSeason ? activeSeason : "winter";
                 return (
                   <article
                     key={ski.id}
@@ -730,7 +746,11 @@ export function ExploreTab({
                     >
                       <div className="relative h-40 w-full overflow-hidden">
                         <img
-                          src={ski.image}
+                          src={getSeasonalPhoto(
+                            ski.image,
+                            skiSeasonForPhoto,
+                            ski.seasonalImages
+                          )}
                           alt={ski.name}
                           loading="lazy"
                           className="night-media-filter animate-photo-reveal h-full w-full object-cover"
@@ -835,6 +855,9 @@ export function ExploreTab({
           {filteredActivities.map((act) => {
             const isOpen = expandedId === act.id;
             const inSeason = act.seasons.includes(activeSeason);
+            const photoSeason = inSeason
+              ? activeSeason
+              : (act.seasons[0] ?? activeSeason);
             return (
               <article
                 key={act.id}
@@ -848,7 +871,11 @@ export function ExploreTab({
                 >
                   <div className="relative h-40 w-full overflow-hidden">
                     <img
-                      src={act.image}
+                      src={getSeasonalPhoto(
+                        act.image,
+                        photoSeason,
+                        act.seasonalImages
+                      )}
                       alt={act.name}
                       loading="lazy"
                       className="night-media-filter animate-photo-reveal h-full w-full object-cover"

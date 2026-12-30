@@ -42,7 +42,11 @@ import type {
 } from "@/lib/types";
 import { computeFeelsLikeC, windCompassLabel } from "@/lib/liveFeeds";
 import { buildAuroraTonightPlan } from "@/lib/auroraTimeline";
-import { getLayeringAdvice, getSeasonProfile } from "@/lib/seasons";
+import {
+  getLayeringAdvice,
+  getSeasonalPhoto,
+  getSeasonProfile,
+} from "@/lib/seasons";
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES } from "@/data/skiAndActivities";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
@@ -877,7 +881,7 @@ export function TodayTab({
         <div className="relative h-[410px] w-full overflow-hidden sm:h-[445px]">
           <img
             key={`${season.id}-${heroScene.image}`}
-            src={heroScene.image}
+            src={getSeasonalPhoto(heroScene.image, activeSeason)}
             alt={heroScene.alt}
             className="night-media-filter animate-photo-reveal h-full w-full object-cover"
           />
@@ -1735,7 +1739,7 @@ export function TodayTab({
               className="surface-card group relative block h-60 w-full overflow-hidden text-left shadow-md transition-transform active:scale-[0.99]"
             >
               <img
-                src={leadIdea.image}
+                src={getSeasonalPhoto(leadIdea.image, activeSeason)}
                 alt={leadIdea.title}
                 loading="lazy"
                 className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -1777,7 +1781,7 @@ export function TodayTab({
                   className="surface-card group relative block h-44 w-full overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
                 >
                   <img
-                    src={idea.image}
+                    src={getSeasonalPhoto(idea.image, activeSeason)}
                     alt={idea.title}
                     loading="lazy"
                     className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -1846,7 +1850,7 @@ export function TodayTab({
               className="surface-card group relative h-56 w-44 shrink-0 overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
             >
               <img
-                src={tour.image}
+                src={getSeasonalPhoto(tour.image, activeSeason, tour.seasonalImages)}
                 alt={tour.name}
                 loading="lazy"
                 className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -1915,7 +1919,7 @@ export function TodayTab({
               className="surface-card group relative h-38 overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
             >
               <img
-                src={place.image}
+                src={getSeasonalPhoto(place.image, activeSeason, place.seasonalImages)}
                 alt={place.name}
                 loading="lazy"
                 className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"

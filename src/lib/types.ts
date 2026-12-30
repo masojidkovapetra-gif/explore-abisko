@@ -180,8 +180,15 @@ export interface HikeTrail {
   name: string;
   winterName?: string;
   subtitle: string;
-  tag: "Kungsleden" | "Small Hike & Lake" | "Classic Day Hike" | "Waterfall & Gorge" | "Summit";
+  tag:
+    | "Kungsleden"
+    | "Small Hike & Lake"
+    | "Classic Day Hike"
+    | "Waterfall & Gorge"
+    | "Summit"
+    | "STF Hut Trail";
   image: string;
+  seasonalImages?: Partial<Record<SeasonId, string>>;
   hub: HubId;
   trailhead: string;
   distanceKm: string;
@@ -205,6 +212,7 @@ export interface SkiOption {
   id: string;
   name: string;
   image: string;
+  seasonalImages?: Partial<Record<SeasonId, string>>;
   style: "Off-Piste" | "Cross-Country" | "Downhill Resort" | "Spring Freeride";
   location: string;
   distanceFromAbisko: string;
@@ -221,6 +229,7 @@ export interface ActivityItem {
   id: string;
   name: string;
   image: string;
+  seasonalImages?: Partial<Record<SeasonId, string>>;
   category: "Winter" | "Year-Round" | "Summer";
   hub: HubId;
   duration: string;
@@ -239,6 +248,7 @@ export interface StayPlace {
   id: string;
   name: string;
   image: string;
+  seasonalImages?: Partial<Record<SeasonId, string>>;
   hub: HubId;
   hubLabel: string;
   type: string;
@@ -247,6 +257,10 @@ export interface StayPlace {
   hasKitchen: boolean;
   hasRestaurant: boolean;
   hasSauna: boolean;
+  isMountainHut?: boolean;
+  elevationM?: number;
+  beds?: string;
+  seasonOpen?: string;
   vibe: string;
   summary: string;
   bestFor: string;
@@ -259,6 +273,7 @@ export interface EatPlace {
   id: string;
   name: string;
   image: string;
+  seasonalImages?: Partial<Record<SeasonId, string>>;
   hub: HubId;
   hubLabel: string;
   kind: "Restaurant" | "Bistro & Fika" | "Grocery" | "Mountain Café" | "Gear & Trail Food";

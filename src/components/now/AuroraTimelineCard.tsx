@@ -53,23 +53,23 @@ function LivingLapportenSky({
   const showAurora = mode === "aurora" || mode === "storm";
 
   const skyTop = isDaylight
-    ? "#16447A"
+    ? "#060D1A"
     : isCloudy
       ? "#0E1624"
       : isStorm
         ? "#03161E"
         : "#040C17";
   const skyMid = isDaylight
-    ? "#2E74B8"
+    ? "#0C1B33"
     : isCloudy
       ? "#192639"
       : isStorm
         ? "#072F32"
         : "#0A1B2E";
-  const skyBottom = isDaylight ? "#70AFDC" : "#0B1622";
-  const ridgeColor = isDaylight ? "#19314B" : "#08101A";
+  const skyBottom = isDaylight ? "#132946" : "#0B1622";
+  const ridgeColor = isDaylight ? "#091322" : "#08101A";
   const ridgeRim = isDaylight
-    ? "#DBEAFE"
+    ? "#64748B"
     : showAurora
       ? "#6EE7B7"
       : "#94A3B8";
@@ -116,11 +116,11 @@ function LivingLapportenSky({
         {isDaylight && (
           <ellipse
             cx="300"
-            cy="132"
-            rx="195"
-            ry="54"
-            fill="#FEF3C7"
-            fillOpacity="0.38"
+            cy="142"
+            rx="185"
+            ry="42"
+            fill="#38BDF8"
+            fillOpacity="0.14"
           />
         )}
 

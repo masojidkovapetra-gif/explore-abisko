@@ -9,7 +9,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { SeasonId } from "@/lib/types";
-import { getSeasonProfile } from "@/lib/seasons";
+import { getSeasonalPhoto, getSeasonProfile } from "@/lib/seasons";
 import { PARK_RULES } from "@/data/natureAndPlan";
 import {
   ABISKO_PARK_LANDMARKS,
@@ -99,7 +99,7 @@ export function NatureTab({
       (activeSeason === "winter" || activeSeason === "spring") &&
       plant.winterImage
         ? plant.winterImage
-        : plant.image;
+        : getSeasonalPhoto(plant.image, activeSeason);
 
     return (
       <article
@@ -306,7 +306,7 @@ export function NatureTab({
                 >
                   <div className="relative h-52 w-full overflow-hidden">
                     <img
-                      src={animal.image}
+                      src={getSeasonalPhoto(animal.image, activeSeason)}
                       alt={animal.name}
                       loading="lazy"
                       className="night-media-filter animate-photo-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -527,7 +527,7 @@ export function NatureTab({
           <article className="surface-card overflow-hidden">
             <div className="relative h-44 w-full overflow-hidden">
               <img
-                src="./images/nature-canyon.jpg"
+                src={getSeasonalPhoto("./images/nature-canyon.jpg", activeSeason)}
                 alt="Abiskojåkka Canyon slate and dolomite marble"
                 loading="lazy"
                 className="night-media-filter animate-photo-reveal h-full w-full object-cover"
@@ -629,7 +629,7 @@ export function NatureTab({
                 >
                   <div className="relative h-48 w-full overflow-hidden">
                     <img
-                      src={wf.image}
+                      src={getSeasonalPhoto(wf.image, activeSeason)}
                       alt={wf.name}
                       loading="lazy"
                       className="night-media-filter animate-photo-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -812,7 +812,7 @@ export function NatureTab({
           <article className="surface-card overflow-hidden">
             <div className="relative h-48 w-full overflow-hidden">
               <img
-                src="./images/nature-sami.jpg"
+                src={getSeasonalPhoto("./images/nature-sami.jpg", activeSeason)}
                 alt="Traditional Sámi goahti in Abisko"
                 className="night-media-filter h-full w-full object-cover"
               />
@@ -874,7 +874,7 @@ export function NatureTab({
           <article className="surface-card overflow-hidden">
             <div className="relative h-38 w-full overflow-hidden">
               <img
-                src="./images/nature-reindeer.jpg"
+                src={getSeasonalPhoto("./images/nature-reindeer.jpg", activeSeason)}
                 alt="Reindeer herd in Swedish Lapland"
                 loading="lazy"
                 className="night-media-filter h-full w-full object-cover"
@@ -958,7 +958,10 @@ export function NatureTab({
           <article className="surface-card overflow-hidden">
             <div className="relative h-48 w-full overflow-hidden">
               <img
-                src="./images/place-abisko-park.jpg"
+                src={getSeasonalPhoto(
+                  "./images/place-abisko-park.jpg",
+                  activeSeason
+                )}
                 alt="Abisko National Park valley, birch forest, and mountains"
                 className="night-media-filter h-full w-full object-cover"
               />

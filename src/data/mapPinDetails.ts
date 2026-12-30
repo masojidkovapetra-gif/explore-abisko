@@ -1,4 +1,5 @@
-import type { MapPin } from "@/lib/types";
+import type { MapPin, SeasonId } from "@/lib/types";
+import { getSeasonalPhoto } from "@/lib/seasons";
 import { HIKES } from "./hikes";
 import { EAT_PLACES, STAY_PLACES } from "./stayAndEat";
 import { SKI_OPTIONS } from "./skiAndActivities";
@@ -390,8 +391,12 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   },
 };
 
-export function getMapPinDetail(pin: MapPin): MapPinRichDetail {
+export function getMapPinDetail(
+  pin: MapPin,
+  activeSeason: SeasonId = "winter"
+): MapPinRichDetail {
   const cleanTitle = pin.label.replace(/^Train:\s*/i, "");
+  const isSnow = activeSeason === "winter" || activeSeason === "spring";
 
   // 1. Hike / Trail Pin
   if (pin.hikeId) {
@@ -405,45 +410,58 @@ export function getMapPinDetail(pin: MapPin): MapPinRichDetail {
             ? "moderate"
             : "hard";
 
+      const title = isSnow && hike.winterName ? hike.winterName : hike.name;
+      const seasonGear = hike.gearBySeason[activeSeason];
+
       return {
-        title: hike.name,
+        title,
         hub: hike.trailhead,
-        image: hike.image,
+        image: getSeasonalPhoto(hike.image, activeSeason, hike.seasonalImages),
         badges: [
           { label: hike.difficulty, tone: levelTone },
           { label: hike.duration, tone: "neutral" },
           {
-            label: `${route ? `${route.distanceKm} km` : hike.distanceKm}${hike.elevationGainM > 0 ? ` · +${hike.elevationGainM} m` : ""}`,
+            label: `${route ? `${route.isOutAndBack ? `${(route.distanceKm * 2).toFixed(1)} km RT` : `${route.distanceKm} km`}` : hike.distanceKm}${hike.elevationGainM > 0 ? ` · +${hike.elevationGainM} m` : ""}`,
             tone: "accent",
           },
         ],
         about: hike.summary,
-        note: hike.localTip,
+        note: seasonGear ?? hike.localTip,
         gpxRoute: route,
       };
     }
   }
 
-  // 2. Stay Pin
+  // 2. Stay / STF Mountain Hut Pin
   const stay = STAY_PLACES.find((s) => s.mapPointId === pin.id);
   if (stay) {
-    const badges: MapDetailBadge[] = [
-      { label: stay.priceTier, tone: "accent" },
-      { label: stay.type, tone: "neutral" },
-      { label: stay.walkToTrain, tone: "neutral" },
-    ];
+    const badges: MapDetailBadge[] = stay.isMountainHut
+      ? [
+          { label: "STF Mountain Cabin", tone: "accent" },
+          ...(stay.elevationM
+            ? [{ label: `${stay.elevationM} m`, tone: "neutral" as const }]
+            : []),
+          ...(stay.beds
+            ? [{ label: stay.beds.split("·")[0].trim(), tone: "neutral" as const }]
+            : []),
+        ]
+      : [
+          { label: stay.priceTier, tone: "accent" },
+          { label: stay.type, tone: "neutral" },
+          { label: stay.walkToTrain, tone: "neutral" },
+        ];
     if (stay.hasSauna) badges.push({ label: "Sauna", tone: "easy" });
     if (stay.hasKitchen) badges.push({ label: "Kitchen", tone: "neutral" });
 
     return {
       title: stay.name,
       hub: stay.hubLabel,
-      image: stay.image,
+      image: getSeasonalPhoto(stay.image, activeSeason, stay.seasonalImages),
       badges,
       about: stay.summary,
-      note: stay.bestFor,
+      note: stay.seasonOpen ? `Open: ${stay.seasonOpen}` : stay.bestFor,
       actionUrl: stay.url,
-      actionLabel: "Website",
+      actionLabel: stay.isMountainHut ? "STF Cabin" : "Website",
     };
   }
 
@@ -468,7 +486,7 @@ export function getMapPinDetail(pin: MapPin): MapPinRichDetail {
     return {
       title: eat.name,
       hub: eat.hubLabel,
-      image: eat.image,
+      image: getSeasonalPhoto(eat.image, activeSeason, eat.seasonalImages),
       badges: [
         { label: eat.booking, tone: bookingTone },
         { label: eat.kind, tone: "accent" },
@@ -488,18 +506,22 @@ export function getMapPinDetail(pin: MapPin): MapPinRichDetail {
       title: cleanTitle,
       hub: pin.hub,
       ...extra,
+      image: extra.image ? getSeasonalPhoto(extra.image, activeSeason) : undefined,
     };
   }
 
-  // 5. Fallback (e.g. if a ski option or generic pin is ever added)
+  // 5. Fallback
   const skiMatch = SKI_OPTIONS.find((s) =>
     pin.label.toLowerCase().includes(s.name.split(" ")[0].toLowerCase())
   );
   return {
     title: cleanTitle,
     hub: pin.hub,
-    image: skiMatch?.image,
+    image: skiMatch
+      ? getSeasonalPhoto(skiMatch.image, activeSeason, skiMatch.seasonalImages)
+      : undefined,
     badges: [{ label: pin.walkNote, tone: "neutral" }],
     about: pin.subtitle,
   };
 }
+

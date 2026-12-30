@@ -33,7 +33,7 @@ import {
   Waves,
   X,
 } from "lucide-react";
-import type { MapLayerId, MapPin, MapPinIcon } from "@/lib/types";
+import type { MapLayerId, MapPin, MapPinIcon, SeasonId } from "@/lib/types";
 import {
   EXPLORE_MAP_PINS,
   TRAIL_ROUTES,
@@ -50,6 +50,7 @@ interface ExploreValleyMapProps {
   onSelectPin?: (pinId: string) => void;
   defaultLayer?: MapLayerId;
   fullBleed?: boolean;
+  activeSeason?: SeasonId;
 }
 
 type BaseMapStyle = "street" | "topo" | "satellite";
@@ -362,6 +363,7 @@ export function ExploreValleyMap({
   onSelectPin,
   defaultLayer = "all",
   fullBleed = false,
+  activeSeason = "winter",
 }: ExploreValleyMapProps) {
   const [activeLayer, setActiveLayer] = useState<MapLayerId>(defaultLayer);
   const [baseStyle, setBaseStyle] = useState<BaseMapStyle>("street");
@@ -418,8 +420,8 @@ export function ExploreValleyMap({
   );
 
   const selectedDetail = useMemo(
-    () => (selectedPin ? getMapPinDetail(selectedPin) : null),
-    [selectedPin]
+    () => (selectedPin ? getMapPinDetail(selectedPin, activeSeason) : null),
+    [selectedPin, activeSeason]
   );
 
   const distanceToSelectedPin = useMemo(() => {

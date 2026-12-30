@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
-:root {
+:root,
+[data-theme="arctic-night"] {
   --font-display: "Inter";
   --font-jakarta: "Inter";
   --font-jetbrains: "JetBrains Mono";

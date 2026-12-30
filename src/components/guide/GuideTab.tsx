@@ -34,7 +34,7 @@ import {
   type TransportRouteId,
 } from "@/data/natureAndPlan";
 import { ABISKO_STORIES } from "@/data/abiskoStories";
-import { SEASONS } from "@/lib/seasons";
+import { SEASONS, getSeasonalPhoto } from "@/lib/seasons";
 import { loadCheckedPacking, saveCheckedPacking } from "@/lib/bookmarks";
 import {
   CloudberryIcon,
@@ -56,7 +56,7 @@ interface GuideTabProps {
   focusItemId?: string | null;
 }
 
-type HubFilter = "all" | Exclude<HubId, "beyond">;
+type HubFilter = "all" | HubId;
 type TransportFilter = "all" | TransportCategory;
 type RouteFilter = "all" | TransportRouteId;
 
@@ -77,6 +77,7 @@ const HUBS: { id: HubFilter; label: string }[] = [
   { id: "turiststation", label: "Turiststation" },
   { id: "ostra", label: "Abisko Östra" },
   { id: "bjorkliden", label: "Björkliden" },
+  { id: "beyond", label: "STF Mountain Huts" },
 ];
 
 const TRANSPORT_FILTERS: { id: TransportFilter; label: string }[] = [
@@ -311,9 +312,29 @@ export function GuideTab({
         </>
       )}
 
-      {/* 1. STAY — Photo-First, Tap to Expand */}
+      {/* 1. STAY — Valley Stays + Backcountry STF Mountain Huts */}
       {subTab === "stay" && (
         <section className="space-y-3" aria-label="Accommodations">
+          {(hub === "beyond" || hub === "all") && (
+            <div
+              className="surface-card flex items-start gap-3 border-l-4 px-3.5 py-3 text-xs"
+              style={{ borderLeftColor: "var(--season-primary)" }}
+            >
+              <StfCabinIcon
+                strokeWidth={2}
+                className="mt-0.5 h-4 w-4 shrink-0 text-[var(--season-primary)]"
+              />
+              <p className="leading-relaxed text-[var(--text-secondary)]">
+                <strong className="font-bold text-[var(--text-primary)]">
+                  STF Mountain Cabins (Fjällstugor):{" "}
+                </strong>
+                Reached on foot in summer or on touring skis in late-winter/spring
+                (no road access). Pre-book beds via STF and never depart without
+                proper wilderness gear, map &amp; weather check.
+              </p>
+            </div>
+          )}
+
           {filteredStay.map((stay) => {
             const isSaved = savedIds.includes(stay.id);
             const isOpen = expandedId === stay.id;
@@ -325,7 +346,11 @@ export function GuideTab({
               >
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
-                    src={stay.image}
+                    src={getSeasonalPhoto(
+                      stay.image,
+                      activeSeason,
+                      stay.seasonalImages
+                    )}
                     alt={stay.name}
                     loading="lazy"
                     className="night-media-filter animate-photo-reveal h-full w-full object-cover"
@@ -339,11 +364,18 @@ export function GuideTab({
                   />
                   <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
+                      <span
+                        className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md"
+                        style={{
+                          background: stay.isMountainHut
+                            ? "var(--season-primary)"
+                            : "rgba(0,0,0,0.5)",
+                        }}
+                      >
                         {stay.hubLabel}
                       </span>
                       <span className="mono-num rounded-full bg-black/50 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
-                        {stay.priceTier}
+                        {stay.isMountainHut ? "Fjällstuga" : stay.priceTier}
                       </span>
                     </div>
                     <button
@@ -381,10 +413,17 @@ export function GuideTab({
                 >
                   <div className="min-w-0 flex-1 space-y-1">
                     <span className="inline-flex items-start gap-1.5 leading-snug font-medium text-[var(--text-primary)]">
-                      <TrainFront
-                        strokeWidth={1.8}
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--season-primary)]"
-                      />
+                      {stay.isMountainHut ? (
+                        <StfCabinIcon
+                          strokeWidth={1.9}
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--season-primary)]"
+                        />
+                      ) : (
+                        <TrainFront
+                          strokeWidth={1.8}
+                          className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--season-primary)]"
+                        />
+                      )}
                       <span>{stay.walkToTrain}</span>
                     </span>
                     {!isOpen && (
@@ -407,7 +446,20 @@ export function GuideTab({
                     <p className="leading-relaxed text-[var(--text-secondary)]">
                       {stay.summary}
                     </p>
+                    {stay.seasonOpen && (
+                      <p className="rounded-xl bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] text-[var(--text-secondary)]">
+                        <strong className="font-semibold text-[var(--text-primary)]">
+                          Staffed seasons:{" "}
+                        </strong>
+                        {stay.seasonOpen}
+                      </p>
+                    )}
                     <div className="flex flex-wrap gap-1.5 text-[11px]">
+                      {stay.beds && (
+                        <span className="rounded-lg bg-[var(--bg-surface-solid)] px-2 py-1 font-medium text-[var(--text-primary)]">
+                          {stay.beds}
+                        </span>
+                      )}
                       {stay.hasKitchen && (
                         <span className="rounded-lg bg-[var(--bg-surface-solid)] px-2 py-1 text-[var(--text-secondary)]">
                           Kitchen
@@ -432,7 +484,7 @@ export function GuideTab({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 font-semibold text-[var(--season-primary)]"
                       >
-                        Website
+                        {stay.isMountainHut ? "STF Booking" : "Website"}
                         <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
                       </a>
                       {onLocateOnMap && stay.mapPointId && (
@@ -504,7 +556,11 @@ export function GuideTab({
               >
                 <div className="relative h-44 w-full overflow-hidden">
                   <img
-                    src={place.image}
+                    src={getSeasonalPhoto(
+                      place.image,
+                      activeSeason,
+                      place.seasonalImages
+                    )}
                     alt={place.name}
                     loading="lazy"
                     className="night-media-filter animate-photo-reveal h-full w-full object-cover"
@@ -1311,7 +1367,7 @@ export function GuideTab({
             <article key={chapter.id} className="surface-card overflow-hidden">
               <div className="relative h-40 w-full overflow-hidden">
                 <img
-                  src={chapter.image}
+                  src={getSeasonalPhoto(chapter.image, activeSeason)}
                   alt={chapter.title}
                   loading="lazy"
                   className="night-media-filter animate-photo-reveal h-full w-full object-cover"
