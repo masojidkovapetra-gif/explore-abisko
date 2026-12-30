@@ -35,7 +35,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     ],
     about:
       "Abisko National Park's official visitor center with exhibitions, a shop, a library, and rangers giving live route tips. Outside you'll find park info boards and a 3-D terrain model of the national park.",
-    note: "Start here for the 9 nearby Explorer Points, paper mountain maps & free toilets.",
+    note: "Midwinter (1 Dec–13 Feb): Tue, Thu & Sat 14:00–17:00 · Late winter (from 15 Feb): 13:00–17:00 · Autumn (1–26 Sep): Tue–Sat 09:00–17:00.",
     actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
     actionLabel: "Park Info",
   },
@@ -74,7 +74,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     ],
     about:
       "STF's outdoor shop and rental center lending touring skis, snowshoes, winter parkas, insulated boots, pulka sleds, summer tents, and Trangia stoves — plus trail snacks & gas canisters.",
-    note: "Pre-book skis & winter suits by email at least a week ahead in high season.",
+    note: "Daily 08:00–20:00 (10:00–18:00, 28 Sep–13 Dec). Pre-book skis & winter suits ahead in high season.",
     actionUrl:
       "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/shop/",
     actionLabel: "Rental Info",

@@ -2074,7 +2074,7 @@ export function TodayTab({
                 Find Your Own Abisko
               </h2>
               <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                Small moments away from the rush — tap any card for the story
+                Quiet places and local rituals — tap any photo to read more
               </p>
             </div>
 
@@ -2118,20 +2118,69 @@ export function TodayTab({
               ))}
             </div>
 
-            {/* Quiet Stewardship Strip */}
+            {/* Quiet Stewardship Card */}
             <button
               type="button"
               onClick={() => onOpenNatureTopic("rules")}
-              className="surface-card block w-full space-y-2 p-3.5 text-left transition-transform active:scale-[0.99]"
+              className="group block w-full overflow-hidden rounded-[22px] border p-4 text-left transition-transform active:scale-[0.99]"
+              style={{
+                background:
+                  "linear-gradient(145deg, color-mix(in srgb, var(--season-soft) 88%, var(--bg-surface) 12%) 0%, var(--bg-surface) 100%)",
+                borderColor: "color-mix(in srgb, var(--season-primary) 22%, var(--border-subtle) 78%)",
+                boxShadow: "0 6px 20px -10px color-mix(in srgb, var(--season-primary) 20%, transparent 80%)",
+              }}
             >
-              <p className="text-[11.5px] font-bold text-[var(--text-primary)]">
-                Explore with respect
-              </p>
-              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[var(--text-secondary)]">
-                <span>· <strong className="text-[var(--text-primary)]">Nature:</strong> stay on marked trails</span>
-                <span>· <strong className="text-[var(--text-primary)]">Wildlife:</strong> watch quietly afar</span>
-                <span>· <strong className="text-[var(--text-primary)]">Locals:</strong> respect homes &amp; herds</span>
-                <span>· <strong className="text-[var(--text-primary)]">Rules:</strong> leave zero trace →</span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                    style={{
+                      background: "color-mix(in srgb, var(--season-primary) 16%, transparent 84%)",
+                      color: "var(--season-primary)",
+                    }}
+                  >
+                    <Leaf strokeWidth={2} className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="font-display text-[15px] leading-tight font-semibold text-[var(--text-primary)]">
+                      Explore with respect
+                    </p>
+                    <p className="text-[10.5px] font-medium text-[var(--text-muted)]">
+                      Abisko is a living national park &amp; home
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-bold text-[var(--season-primary)] transition-transform group-hover:translate-x-0.5">
+                  <span>Guide</span>
+                  <ChevronRight strokeWidth={2.2} className="h-3.5 w-3.5" />
+                </span>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {[
+                  { icon: Mountain, label: "Nature", note: "Stay on marked trails" },
+                  { icon: Sparkles, label: "Wildlife", note: "Watch quietly afar" },
+                  { icon: Coffee, label: "Locals", note: "Respect homes & herds" },
+                  { icon: ShieldCheck, label: "Rules", note: "Leave zero trace" },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex items-start gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-2.5 py-2"
+                  >
+                    <item.icon
+                      strokeWidth={2}
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--season-primary)]"
+                    />
+                    <div className="min-w-0">
+                      <p className="text-[11px] leading-tight font-bold text-[var(--text-primary)]">
+                        {item.label}
+                      </p>
+                      <p className="mt-0.5 text-[10px] leading-snug text-[var(--text-secondary)]">
+                        {item.note}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
             </button>
 
@@ -2237,60 +2286,83 @@ export function TodayTab({
             )}
 
             {/* Compact Practical Quick Links */}
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-3 gap-2.5">
               <button
                 type="button"
                 id="today-gear-rental-card"
                 onClick={() => onOpenExplore("seasons")}
-                className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+                className="surface-card flex flex-col items-center gap-1.5 rounded-[18px] px-2 py-3 text-center transition-transform active:scale-[0.97]"
               >
-                <Backpack
-                  strokeWidth={2}
-                  className="h-4 w-4"
-                  style={{ color: "var(--season-primary)" }}
-                />
-                <span className="text-[11px] font-bold text-[var(--text-primary)]">
-                  Rent gear
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{
+                    background: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+                    color: "var(--season-primary)",
+                  }}
+                >
+                  <Backpack strokeWidth={2} className="h-[18px] w-[18px]" />
                 </span>
+                <div>
+                  <span className="block text-[11.5px] leading-tight font-bold text-[var(--text-primary)]">
+                    Rent gear
+                  </span>
+                  <span className="mt-0.5 block text-[9.5px] font-medium text-[var(--text-muted)]">
+                    STF &amp; tips
+                  </span>
+                </div>
               </button>
 
               <button
                 type="button"
                 id="today-transport-card"
                 onClick={() => onOpenExplore("transport")}
-                className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+                className="surface-card flex flex-col items-center gap-1.5 rounded-[18px] px-2 py-3 text-center transition-transform active:scale-[0.97]"
               >
-                <TrainFront
-                  strokeWidth={2}
-                  className="h-4 w-4"
-                  style={{ color: "var(--season-primary)" }}
-                />
-                <span className="text-[11px] font-bold text-[var(--text-primary)]">
-                  Travel A→B
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{
+                    background: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+                    color: "var(--season-primary)",
+                  }}
+                >
+                  <TrainFront strokeWidth={2} className="h-[18px] w-[18px]" />
                 </span>
+                <div>
+                  <span className="block text-[11.5px] leading-tight font-bold text-[var(--text-primary)]">
+                    Travel A→B
+                  </span>
+                  <span className="mt-0.5 block text-[9.5px] font-medium text-[var(--text-muted)]">
+                    Train &amp; bus
+                  </span>
+                </div>
               </button>
 
               <button
                 type="button"
                 onClick={() => onOpenNatureTopic("rules")}
-                className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+                className="surface-card flex flex-col items-center gap-1.5 rounded-[18px] px-2 py-3 text-center transition-transform active:scale-[0.97]"
               >
-                {activeSeason === "winter" || activeSeason === "spring" ? (
-                  <WinterCrossIcon
-                    strokeWidth={2}
-                    className="h-4 w-4"
-                    style={{ color: "var(--season-primary)" }}
-                  />
-                ) : (
-                  <ShieldCheck
-                    strokeWidth={2}
-                    className="h-4 w-4"
-                    style={{ color: "var(--season-primary)" }}
-                  />
-                )}
-                <span className="text-[11px] font-bold text-[var(--text-primary)]">
-                  Park info
+                <span
+                  className="flex h-9 w-9 items-center justify-center rounded-xl"
+                  style={{
+                    background: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+                    color: "var(--season-primary)",
+                  }}
+                >
+                  {activeSeason === "winter" || activeSeason === "spring" ? (
+                    <WinterCrossIcon strokeWidth={2} className="h-[18px] w-[18px]" />
+                  ) : (
+                    <ShieldCheck strokeWidth={2} className="h-[18px] w-[18px]" />
+                  )}
                 </span>
+                <div>
+                  <span className="block text-[11.5px] leading-tight font-bold text-[var(--text-primary)]">
+                    Park info
+                  </span>
+                  <span className="mt-0.5 block text-[9.5px] font-medium text-[var(--text-muted)]">
+                    Rules &amp; map
+                  </span>
+                </div>
               </button>
             </div>
           </section>

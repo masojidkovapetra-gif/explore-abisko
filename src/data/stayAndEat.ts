@@ -348,7 +348,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Abisko Turiststation",
     kind: "Restaurant",
     booking: "Book Ahead",
-    hoursNote: "Breakfast 07:00–10:00 · Lunch 11:30–14:00 · Dinner 17:00–22:00",
+    hoursNote: "Breakfast 07:00–10:00 · Lunch 11:30–14:00 · Dinner 17:00–22:00 (kitchen 21:00)",
     summary:
       "Panoramic dining hall inside STF Turiststation serving hearty breakfast buffets, daily Swedish lunch, and seasonal Lapland dinners (Arctic char, reindeer, cloudberries & plant-based options).",
     mustKnow:
@@ -364,7 +364,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Abisko Turiststation",
     kind: "Bistro & Fika",
     booking: "Drop-in",
-    hoursNote: "Café 14:30–16:00 · Dinner 16:00–22:00 (merges into Kungsleden Oct–mid Dec)",
+    hoursNote: "Café 14:30–16:00 · Dinner 16:00–22:00 (kitchen 21:00; merges 28 Sep–13 Dec)",
     summary:
       "Relaxed drop-in bistro downstairs at STF Turiststation with stone-baked pizzas, burgers, hot chocolate, cinnamon buns (fika), and craft beer.",
     mustKnow:
@@ -380,7 +380,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Abisko Östra",
     kind: "Restaurant",
     booking: "Book Ahead",
-    hoursNote: "Dinner seatings nightly in season · Reserve well ahead",
+    hoursNote: "Breakfast 07:30–09:30 · Lunch 12:00–14:00 · Dinner 17:00–21:00 (18:00 summer)",
     summary:
       "Abisko's acclaimed culinary highlight inside Abisko Mountain Lodge. Intimate wood-lined dining serving refined Arctic tasting plates — moose, Arctic char, chanterelles & local herbs.",
     mustKnow:
@@ -396,7 +396,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Abisko Östra",
     kind: "Grocery",
     booking: "Self-Catering",
-    hoursNote: "Daily 09:00–21:00 (10:00–21:00 off-peak)",
+    hoursNote: "Daily 09:00–21:00",
     summary:
       "The essential village supermarket in Abisko Östra! Well-stocked with fresh produce, pasta, breakfast items, vegan/gluten-free staples, snacks, and walls of Swedish candy.",
     mustKnow:
@@ -412,7 +412,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Mt. Njullá (900 m)",
     kind: "Mountain Café",
     booking: "Book Ahead",
-    hoursNote: "Daytime fika when lift runs · Evening 4-course Nordic dinner by booking",
+    hoursNote: "Winter eve 21:00–01:00 (19 Oct–27 Mar) · Day 09:30–16:00 (13 Feb–26 Apr & 14 Jun–27 Sep)",
     summary:
       "Enjoy warm waffles, soup, and coffee at 900 m elevation during daytime lift hours, or book the unforgettable candlelit evening aurora dinner above the valley.",
     mustKnow:
@@ -428,7 +428,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Abisko Turiststation",
     kind: "Gear & Trail Food",
     booking: "Drop-in",
-    hoursNote: "Daily 08:00–20:00 (10:00–18:00 Oct–mid Dec)",
+    hoursNote: "Daily 08:00–20:00 (10:00–18:00 28 Sep–13 Dec)",
     summary:
       "Outdoor shop & rental hub stocking freeze-dried Kungsleden trail meals, fuel canisters, energy bars, warm wool layers, crampons, snowshoes, and ski rentals.",
     mustKnow:
@@ -444,7 +444,7 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Björkliden (10 min W)",
     kind: "Restaurant",
     booking: "Book Ahead",
-    hoursNote: "Breakfast 07:00–09:30 · Lunch 11:30–14:00 · À la carte 17:00–21:00",
+    hoursNote: "Breakfast 07:00–09:30 · Lunch 11:30–14:00 · À la carte 17:00–21:00 (4 Feb–2 May & summer)",
     summary:
       "Floor-to-ceiling windows framing Lake Torneträsk and Lapporten at Hotell Fjället — serving breakfast buffets, daily lunch, Arctic char, homemade moose meatballs & Nordic seasonal dinners.",
     mustKnow:

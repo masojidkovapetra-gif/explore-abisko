@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   Backpack,
+  BatteryLow,
   Bookmark,
   Bus,
   Car,
@@ -9,13 +10,19 @@ import {
   CheckSquare,
   ChevronDown,
   ChevronUp,
+  Compass,
+  CreditCard,
+  Droplets,
   ExternalLink,
   Flame,
+  HeartPulse,
   Info,
   MapPin,
+  Moon,
   PhoneCall,
   Plane,
   Search,
+  Shirt,
   ShoppingBasket,
   Square,
   Ticket,
@@ -1079,48 +1086,78 @@ export function GuideTab({
             </div>
           </article>
 
-          {/* Practical Abisko Tips */}
-          <section className="surface-card overflow-hidden">
-            <div className="px-4 pt-4 pb-1">
-              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+          {/* Practical Abisko Tips — visible & scannable cards */}
+          <section className="space-y-3" aria-label="Practical Abisko Tips">
+            <div className="px-0.5">
+              <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+                Know before you go
+              </p>
+              <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
                 Practical Tips
               </h2>
-              <p className="text-xs text-[var(--text-muted)]">
-                Cashless payments, batteries, drying rooms &amp; tap water
+              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                Eight local essentials that save time, money, and cold toes in Abisko
               </p>
             </div>
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               {PRACTICAL_TIPS.map((tip) => {
-                const isOpen = expandedId === tip.id;
+                const iconMeta: Record<
+                  string,
+                  { Icon: AbiskoIconComponent; bg: string; fg: string }
+                > = {
+                  "tip-cashless": { Icon: CreditCard, bg: "rgba(18,79,124,0.12)", fg: "#124f7c" },
+                  "tip-pharmacy": { Icon: HeartPulse, bg: "rgba(185,28,28,0.11)", fg: "#b91c1c" },
+                  "tip-batteries": { Icon: BatteryLow, bg: "rgba(194,65,12,0.12)", fg: "#c2410c" },
+                  "tip-dryroom": { Icon: Shirt, bg: "rgba(15,118,110,0.12)", fg: "#0f766e" },
+                  "tip-river-lake-ice": { Icon: AlertTriangle, bg: "rgba(217,119,6,0.14)", fg: "#b45309" },
+                  "tip-mountain-map": { Icon: Compass, bg: "rgba(67,56,202,0.11)", fg: "#4338ca" },
+                  "tip-early-dark": { Icon: Moon, bg: "rgba(71,85,105,0.14)", fg: "#334155" },
+                  "tip-tapwater": { Icon: Droplets, bg: "rgba(2,132,199,0.12)", fg: "#0369a1" },
+                };
+                const meta = iconMeta[tip.id] ?? {
+                  Icon: Info,
+                  bg: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+                  fg: "var(--season-primary)",
+                };
+                const TipIcon = meta.Icon;
+                const isSafety = tip.id === "tip-river-lake-ice";
+
                 return (
-                  <div key={tip.id} className="py-3 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(tip.id)}
-                      className="flex w-full items-center justify-between gap-2 text-left"
-                    >
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                  <article
+                    key={tip.id}
+                    className="surface-card flex flex-col gap-2 rounded-[18px] p-3.5"
+                    style={
+                      isSafety
+                        ? {
+                            borderColor:
+                              "color-mix(in srgb, var(--accent-wait) 45%, var(--border-subtle) 55%)",
+                          }
+                        : undefined
+                    }
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                        style={{ background: meta.bg, color: meta.fg }}
+                      >
+                        <TipIcon strokeWidth={2} className="h-[18px] w-[18px]" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                          style={{ background: meta.bg, color: meta.fg }}
+                        >
                           {tip.tag}
                         </span>
-                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                        <h3 className="mt-1 text-[13.5px] leading-snug font-bold text-[var(--text-primary)]">
                           {tip.title}
-                        </p>
+                        </h3>
                       </div>
-                      <span className="shrink-0 text-[var(--text-muted)]">
-                        {isOpen ? (
-                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                        )}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
-                        {tip.detail}
-                      </p>
-                    )}
-                  </div>
+                    </div>
+                    <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                      {tip.detail}
+                    </p>
+                  </article>
                 );
               })}
             </div>

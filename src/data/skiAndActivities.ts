@@ -239,7 +239,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookingUrl:
       "https://www.swedishtouristassociation.com/guides/aurora-sky-station/",
     summary:
-      "20-minute open chairlift rising to 900 m on Mt. Njullá. Open evenings in winter for Northern Lights, daytime Feb–Apr for winter views, and Jun–Sep for hiking & Midnight Sun.",
+      "20-minute open chairlift rising to 900 m on Mt. Njullá. Winter evenings 19 Oct–27 Mar (21:00–01:00) for Northern Lights, daytime 13 Feb–26 Apr (09:30–16:00), summer 14 Jun–27 Sep (09:30–16:00), and Midnight Sun evenings 14 Jun–18 Jul (20:00–01:30).",
     insiderTip:
       "Evening winter aurora tickets include warm expedition overalls — book weeks ahead and remember the lift pauses in high winds.",
     priceGuide: "Day ~350 SEK · Aurora Evening ~1,195 SEK",
