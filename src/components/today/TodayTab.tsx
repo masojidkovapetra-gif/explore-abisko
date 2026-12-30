@@ -53,8 +53,6 @@ import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import {
   CloudberryIcon,
   KungsledenGateIcon,
-  LapportenIcon,
-  StfCabinIcon,
   WinterCrossIcon,
 } from "@/components/icons/AbiskoIcons";
 import { TripPlannerCard } from "./TripPlannerCard";
@@ -1945,119 +1943,172 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 6. Abisko Practical Essentials — Gear Rental, Getting Here & National Park Info */}
-      <section
-        className="surface-card overflow-hidden"
-        aria-label="Abisko practical essentials"
-      >
-        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
-          <div className="flex items-center gap-2">
-            <StfCabinIcon
-              strokeWidth={2}
-              className="h-4.5 w-4.5 shrink-0"
-              style={{ color: "var(--season-primary)" }}
-            />
-            <h2 className="font-display text-[16px] leading-tight font-extrabold text-[var(--text-primary)]">
-              Good to Know in Abisko
+      {/* 6. Local Favorites — Low-Impact Insider Picks + Practical Links */}
+      <section className="space-y-3" aria-label="Local favorites in Abisko">
+        <div className="flex items-end justify-between gap-2 px-0.5">
+          <div>
+            <h2 className="font-display text-lg leading-tight font-extrabold text-[var(--text-primary)]">
+              Local Favorites
             </h2>
+            <p className="text-[11.5px] text-[var(--text-secondary)]">
+              Quiet corners &amp; small moments — away from the rush
+            </p>
           </div>
-          <span className="mono-num inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
-            <LapportenIcon strokeWidth={2} className="h-3 w-3" />
-            <span>Sápmi</span>
+          <span className="mono-num shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+            Sápmi
           </span>
         </div>
 
-        <div className="space-y-2.5 p-3.5">
-          <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2.5">
+          {[
+            {
+              id: "fav-kokkaffe",
+              tag: "Best coffee",
+              title: "Kokkaffe over fire",
+              meta: "Torneträsk shore shelter",
+              image: getSeasonalPhoto("./images/nature-tornetrask.jpg", activeSeason),
+              onTap: () => onOpenExplore("hikes"),
+            },
+            {
+              id: "fav-fika",
+              tag: "Best fika",
+              title: "Cinnamon buns",
+              meta: "Abisko Mountain Lodge",
+              image: "./images/eat-fjallkoket.jpg",
+              onTap: () => onOpenExplore("eat"),
+            },
+            {
+              id: "fav-view",
+              tag: "Best view",
+              title: "Mt. Njullá & Lapporten",
+              meta: "Quiet ridge panorama",
+              image: getSeasonalPhoto("./images/place-njulla.jpg", activeSeason),
+              onTap: () => onOpenExplore("hikes"),
+            },
+            {
+              id: "fav-thrill",
+              tag: activeSeason === "winter" || activeSeason === "spring" ? "Winter thrill" : "Cave walk",
+              title:
+                activeSeason === "winter" || activeSeason === "spring"
+                  ? "Ice climbing"
+                  : "Kåppasjokk cave",
+              meta: "Certified local guides",
+              image:
+                activeSeason === "winter" || activeSeason === "spring"
+                  ? "./images/activity-ice-climbing.jpg"
+                  : getSeasonalPhoto("./images/bjorkliden-cave.jpg", activeSeason),
+              onTap: () => onOpenExplore("activities"),
+            },
+            {
+              id: "fav-dinner",
+              tag: "Best dinner",
+              title: "Brasserie Fjällköket",
+              meta: "Small kitchen · book ahead",
+              image: "./images/eat-fjallkoket.jpg",
+              onTap: () => onOpenExplore("eat"),
+            },
+            {
+              id: "fav-quiet",
+              tag: "Quiet corner",
+              title: "Stornabben at dusk",
+              meta: "2.5 km RT · peaceful view",
+              image: getSeasonalPhoto("./images/place-stornabben.jpg", activeSeason),
+              onTap: () => onOpenExplore("hikes"),
+            },
+          ].map((fav) => (
             <button
+              key={fav.id}
               type="button"
-              id="today-gear-rental-card"
-              onClick={() => onOpenExplore("seasons")}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 text-left transition-transform active:scale-[0.98]"
+              onClick={fav.onTap}
+              className="surface-card group relative h-36 overflow-hidden text-left transition-transform active:scale-[0.98]"
             >
-              <div className="flex items-center justify-between gap-1">
-                <span
-                  className="today-vivid-card flex h-8 w-8 items-center justify-center rounded-xl text-white"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #0A3A3D 0%, #167E78 100%)",
-                  }}
-                >
-                  <Backpack strokeWidth={2.1} className="h-4 w-4" />
-                </span>
-                <ArrowUpRight
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 text-[var(--text-muted)]"
-                />
-              </div>
-              <div className="mt-2.5">
-                <p className="text-xs font-extrabold text-[var(--text-primary)]">
-                  Rent Arctic Gear
+              <img
+                src={fav.image}
+                alt={fav.title}
+                loading="lazy"
+                className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(10,14,18,0.08) 15%, rgba(10,14,18,0.88) 100%)",
+                }}
+              />
+              <span className="absolute top-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[9.5px] font-bold text-white backdrop-blur-xs">
+                {fav.tag}
+              </span>
+              <div className="absolute inset-x-2.5 bottom-2.5 text-white">
+                <p className="text-[12.5px] leading-snug font-extrabold text-white">
+                  {fav.title}
                 </p>
-                <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
-                  STF &amp; AML suits, snowshoes, skis &amp; poles
+                <p className="truncate text-[10px] font-medium text-white/80">
+                  {fav.meta}
                 </p>
               </div>
             </button>
+          ))}
+        </div>
 
-            <button
-              type="button"
-              id="today-transport-card"
-              onClick={() => onOpenExplore("transport")}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3 text-left transition-transform active:scale-[0.98]"
-            >
-              <div className="flex items-center justify-between gap-1">
-                <span
-                  className="today-vivid-card flex h-8 w-8 items-center justify-center rounded-xl text-white"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #0C4A6E 0%, #0284C7 100%)",
-                  }}
-                >
-                  <TrainFront strokeWidth={2.1} className="h-4 w-4" />
-                </span>
-                <ArrowUpRight
-                  strokeWidth={2}
-                  className="h-3.5 w-3.5 text-[var(--text-muted)]"
-                />
-              </div>
-              <div className="mt-2.5">
-                <p className="text-xs font-extrabold text-[var(--text-primary)]">
-                  Trains &amp; Bus 91
-                </p>
-                <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
-                  SJ / Vy Arctic train, Kiruna Airport &amp; Narvik
-                </p>
-              </div>
-            </button>
-          </div>
+        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-center text-[11px] text-[var(--text-secondary)]">
+          Travel gently — stay on trails, give Sámi reindeer herds space, and pack out all waste.
+        </p>
+
+        {/* Compact Practical Quick Links */}
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            id="today-gear-rental-card"
+            onClick={() => onOpenExplore("seasons")}
+            className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+          >
+            <Backpack
+              strokeWidth={2}
+              className="h-4 w-4"
+              style={{ color: "var(--season-primary)" }}
+            />
+            <span className="text-[11px] font-bold text-[var(--text-primary)]">
+              Rent gear
+            </span>
+          </button>
+
+          <button
+            type="button"
+            id="today-transport-card"
+            onClick={() => onOpenExplore("transport")}
+            className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+          >
+            <TrainFront
+              strokeWidth={2}
+              className="h-4 w-4"
+              style={{ color: "var(--season-primary)" }}
+            />
+            <span className="text-[11px] font-bold text-[var(--text-primary)]">
+              Travel A→B
+            </span>
+          </button>
 
           <button
             type="button"
             onClick={() => onOpenNatureTopic("rules")}
-            className="flex w-full items-center justify-between gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 py-2.5 text-left transition-colors hover:border-[var(--border-strong)]"
+            className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
           >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-600/12 text-emerald-700 dark:text-emerald-400">
-                {activeSeason === "winter" || activeSeason === "spring" ? (
-                  <WinterCrossIcon strokeWidth={2.1} className="h-4 w-4" />
-                ) : (
-                  <ShieldCheck strokeWidth={2.1} className="h-4 w-4" />
-                )}
-              </span>
-              <div className="min-w-0">
-                <p className="text-[11.5px] font-bold text-[var(--text-primary)]">
-                  Abisko National Park · Free Naturum Visitor Center
-                </p>
-                <p className="text-[10.5px] text-[var(--text-secondary)]">
-                  No drones or snowmobiles · Mountain rescue: 112
-                </p>
-              </div>
-            </div>
-            <ChevronRight
-              strokeWidth={2}
-              className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-            />
+            {activeSeason === "winter" || activeSeason === "spring" ? (
+              <WinterCrossIcon
+                strokeWidth={2}
+                className="h-4 w-4"
+                style={{ color: "var(--season-primary)" }}
+              />
+            ) : (
+              <ShieldCheck
+                strokeWidth={2}
+                className="h-4 w-4"
+                style={{ color: "var(--season-primary)" }}
+              />
+            )}
+            <span className="text-[11px] font-bold text-[var(--text-primary)]">
+              Park info
+            </span>
           </button>
         </div>
       </section>

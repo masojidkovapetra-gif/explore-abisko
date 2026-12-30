@@ -32,11 +32,6 @@ import {
 } from "@/data/plannerCatalog";
 import type { TransportCategory, TransportRouteId } from "@/data/natureAndPlan";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
-import { getSeasonProfile } from "@/lib/seasons";
-import {
-  LapportenPlannerGraphic,
-  SamiDuodjiRibbon,
-} from "./ArcticGraphics";
 
 interface TripPlannerCardProps {
   activeSeason: SeasonId;
@@ -154,7 +149,6 @@ export function TripPlannerCard({
   const [showAllResults, setShowAllResults] = useState(false);
   const [selectedItem, setSelectedItem] = useState<PlannerItem | null>(null);
 
-  const season = getSeasonProfile(activeSeason);
   const isSnowSeason = activeSeason === "winter" || activeSeason === "spring";
 
   const catalog = useMemo(
@@ -358,53 +352,10 @@ export function TripPlannerCard({
     <>
       <section
         id="homepage-trip-planner"
-        aria-label="Abisko trip planner and search"
-        className="surface-card overflow-hidden"
-        style={{
-          borderColor: "var(--season-primary)",
-          borderWidth: "1.5px",
-        }}
+        aria-label="Abisko search and planner"
+        className="surface-card overflow-hidden p-3"
       >
-        {/* Rich Seasonal Graphic Header Banner with Lapporten Silhouette & Topo Contours */}
-        <div
-          className="today-vivid-card relative overflow-hidden px-4 py-3.5 text-white"
-          style={{ background: "var(--season-banner)" }}
-        >
-          <LapportenPlannerGraphic />
-          <div className="relative flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
-                <Search strokeWidth={2.2} className="h-4.5 w-4.5" />
-              </div>
-              <div>
-                <h2 className="font-display text-[18px] leading-tight font-bold text-white drop-shadow-2xs">
-                  Plan Your Abisko Trip
-                </h2>
-                <p className="mt-0.5 text-[11.5px] font-medium text-white/82">
-                  Search hikes, tours, trains, stays &amp; gear
-                </p>
-              </div>
-            </div>
-
-            {section === "activities" && (
-              <button
-                type="button"
-                onClick={() => {
-                  setAnySeason((v) => !v);
-                  setSectionExplicit(true);
-                  setShowAllResults(false);
-                }}
-                className="shrink-0 rounded-full bg-white/18 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-xs transition-colors hover:bg-white/26"
-              >
-                {anySeason ? "All seasons" : season.shortName}
-              </button>
-            )}
-          </div>
-        </div>
-        <SamiDuodjiRibbon />
-
-        <div className="space-y-3.5 p-4">
-
+        <div className="space-y-3">
         {/* Clean Search Input + Hidden-by-Default Filter Button */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
