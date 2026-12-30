@@ -541,6 +541,7 @@ export function TodayTab({
   savedIds,
   onToggleSave,
 }: TodayTabProps) {
+  const [selectedFavId, setSelectedFavId] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<
     "weather" | "daylight" | "wear" | null
   >(null);
@@ -1946,195 +1947,342 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 6. Local Favorites — Low-Impact Insider Picks + Practical Links */}
-      <section className="space-y-3" aria-label="Local favorites in Abisko">
-        <div className="px-0.5">
-          <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-            Curated locally
-          </p>
-          <h2 className="font-display mt-0.5 text-[22px] leading-tight font-semibold text-[var(--text-primary)]">
-            Local Favorites
-          </h2>
-          <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-            Quiet corners &amp; small moments — away from the rush
-          </p>
-        </div>
+      {/* 6. Local Favorites — Low-Impact Insider Picks + Interactive Detail Sheet */}
+      {(() => {
+        const isSnow = activeSeason === "winter" || activeSeason === "spring";
+        const localFavorites = [
+          {
+            id: "fav-kokkaffe",
+            tag: "Best coffee",
+            title: "Kokkaffe over fire",
+            meta: "Torneträsk shore shelter",
+            image: "./images/fav-kokkaffe.jpg",
+            Icon: Coffee,
+            pillBg: "rgba(180, 83, 9, 0.80)",
+            where: "Designated lakeside fireplaces along Torneträsk shore (10 min walk from STF Turiststation) or inside Abisko Guesthouse courtyard.",
+            story:
+              "Nothing tastes quite like traditional Swedish kokkaffe — coarsely ground coffee boiled straight in a soot-blackened kettle over birchwood flames, then settled with a splash of cold lake water.",
+            tip: "Use only designated park fireplaces (never light fires directly on fragile tundra moss), bring dry birch or buy firewood at STF, and make sure embers are completely out before leaving.",
+            actionLabel: "Show shore trail",
+            exploreSub: "hikes" as ExploreSubTabId,
+            exploreItemId: "tornetrask-shore-picnic",
+            mapPinId: "map-tornetrask-picnic",
+          },
+          {
+            id: "fav-fika",
+            tag: "Best fika",
+            title: "Cinnamon buns",
+            meta: "Abisko Mountain Lodge",
+            image: "./images/fav-kanelbulle.jpg",
+            Icon: Sparkles,
+            pillBg: "rgba(154, 52, 18, 0.80)",
+            where: "Abisko Mountain Lodge lounge (Abisko Östra, 5 min from station).",
+            story:
+              "Warm cardamom-spiced Swedish kanelbullar dusted with pearl sugar, enjoyed beside the crackling timber fireplace after a crisp walk in the valley — a genuine local afternoon ritual.",
+            tip: "Drop in quietly mid-afternoon (around 14:30–16:00) outside the dinner rush, and pair it with freshly brewed coffee.",
+            actionLabel: "See Lodge & Eat",
+            exploreSub: "eat" as ExploreSubTabId,
+            exploreItemId: "brasserie-fjallkoket",
+            mapPinId: "map-lodge",
+          },
+          {
+            id: "fav-view",
+            tag: "Best view",
+            title: "Mt. Njullá & Lapporten",
+            meta: "Quiet ridge panorama",
+            image: getSeasonalPhoto("./images/place-njulla.jpg", activeSeason),
+            Icon: Mountain,
+            pillBg: "rgba(3, 105, 161, 0.80)",
+            where: "Mt. Njullá chairlift / upper ridge overlooking Lake Torneträsk & Lapporten (900–1,164 m).",
+            story:
+              "Rise smoothly above the birch treeline for one of Sweden's widest horizons — seeing Lapporten's glacial U-shaped valley, the frozen or shimmering sweep of Lake Torneträsk, and snow-dusted peaks stretching toward Norway.",
+            tip: "It's always 5–8°C colder and much windier on the ridge than in the village. Bring a wind shell, goggles or sunglasses, and extra warm layer.",
+            actionLabel: "See Njullá trail",
+            exploreSub: "hikes" as ExploreSubTabId,
+            exploreItemId: "njulla-summit",
+            mapPinId: "map-njulla",
+          },
+          {
+            id: "fav-thrill",
+            tag: isSnow ? "Winter thrill" : "Cave walk",
+            title: isSnow ? "Ice climbing" : "Kåppasjokk cave",
+            meta: "Certified local guides",
+            image: isSnow
+              ? "./images/activity-ice-climbing.jpg"
+              : getSeasonalPhoto("./images/bjorkliden-cave.jpg", activeSeason),
+            Icon: isSnow ? Snowflake : Mountain,
+            pillBg: "rgba(15, 118, 110, 0.80)",
+            where: isSnow
+              ? "Frozen waterfalls in Abisko Canyon & nearby cliffs (guided only)."
+              : "Kåppashålsgrottan limestone karst system above Björkliden.",
+            story: isSnow
+              ? "Climb shimmering curtains of solid blue Arctic ice with crampons and ice axes on a safe top-rope belay — beginner-friendly and run by experienced local mountain guides."
+              : "Explore echoing subterranean chambers carved by rushing glacial meltwater through soluble limestone bedrock — one of Sweden's longest karst cave systems.",
+            tip: isSnow
+              ? "All technical gear, helmets & boots are provided. Never step onto river ice in Abisko Canyon on your own."
+              : "Enter caves strictly with a certified Björkliden guide (helmets, headlamps & overalls included).",
+            actionLabel: "See guided tour",
+            exploreSub: "activities" as ExploreSubTabId,
+            exploreItemId: isSnow ? "ice-climbing" : "kappasjokk-cave-tour",
+            mapPinId: isSnow ? "map-canyon" : "map-kappasjokk-cave",
+          },
+          {
+            id: "fav-dinner",
+            tag: "Best dinner",
+            title: "Brasserie Fjällköket",
+            meta: "Small kitchen · book ahead",
+            image: "./images/eat-fjallkoket.jpg",
+            Icon: Utensils,
+            pillBg: "rgba(124, 45, 18, 0.82)",
+            where: "Inside Abisko Mountain Lodge (Abisko Östra).",
+            story:
+              "Intimate wood-lined dining room cooking seasonal Arctic ingredients — Torneträsk Arctic char, local moose, wild mushrooms, and cloudberries — in a calm, unhurried atmosphere.",
+            tip: "Only a small number of tables each evening. Reserve ahead directly with Abisko Mountain Lodge so you don't miss out.",
+            actionLabel: "Dining details",
+            exploreSub: "eat" as ExploreSubTabId,
+            exploreItemId: "brasserie-fjallkoket",
+            mapPinId: "map-fjallkoket",
+          },
+          {
+            id: "fav-quiet",
+            tag: "Quiet corner",
+            title: "Stornabben at dusk",
+            meta: "2.5 km RT · peaceful view",
+            image: getSeasonalPhoto("./images/place-stornabben.jpg", activeSeason),
+            Icon: MoonStar,
+            pillBg: "rgba(6, 95, 70, 0.82)",
+            where: "Short hilltop trail starting south from Abisko Östra (495 m).",
+            story:
+              "A gentle birch-forest climb that takes you above village roofs into complete silence — watching pastel Polar Night twilight, golden summer sun, or crisp autumn ruska spread across Lake Torneträsk and Lapporten.",
+            tip: "In winter, pack microspikes and a red-mode headlamp for the way down so you preserve your night vision (and others').",
+            actionLabel: "Trail & GPX",
+            exploreSub: "hikes" as ExploreSubTabId,
+            exploreItemId: "stornabben",
+            mapPinId: "map-stornabben",
+          },
+        ];
 
-        <div className="grid grid-cols-2 gap-2.5">
-          {[
-            {
-              id: "fav-kokkaffe",
-              tag: "Best coffee",
-              title: "Kokkaffe over fire",
-              meta: "Torneträsk shore shelter",
-              image: getSeasonalPhoto("./images/nature-tornetrask.jpg", activeSeason),
-              Icon: Coffee,
-              pillBg: "rgba(180, 83, 9, 0.78)",
-              onTap: () => onOpenExplore("hikes"),
-            },
-            {
-              id: "fav-fika",
-              tag: "Best fika",
-              title: "Cinnamon buns",
-              meta: "Abisko Mountain Lodge",
-              image: "./images/stay-mountain-lodge.jpg",
-              Icon: Sparkles,
-              pillBg: "rgba(154, 52, 18, 0.78)",
-              onTap: () => onOpenExplore("eat"),
-            },
-            {
-              id: "fav-view",
-              tag: "Best view",
-              title: "Mt. Njullá & Lapporten",
-              meta: "Quiet ridge panorama",
-              image: getSeasonalPhoto("./images/place-njulla.jpg", activeSeason),
-              Icon: Mountain,
-              pillBg: "rgba(3, 105, 161, 0.78)",
-              onTap: () => onOpenExplore("hikes"),
-            },
-            {
-              id: "fav-thrill",
-              tag:
-                activeSeason === "winter" || activeSeason === "spring"
-                  ? "Winter thrill"
-                  : "Cave walk",
-              title:
-                activeSeason === "winter" || activeSeason === "spring"
-                  ? "Ice climbing"
-                  : "Kåppasjokk cave",
-              meta: "Certified local guides",
-              image:
-                activeSeason === "winter" || activeSeason === "spring"
-                  ? "./images/activity-ice-climbing.jpg"
-                  : getSeasonalPhoto("./images/bjorkliden-cave.jpg", activeSeason),
-              Icon:
-                activeSeason === "winter" || activeSeason === "spring"
-                  ? Snowflake
-                  : Mountain,
-              pillBg: "rgba(15, 118, 110, 0.78)",
-              onTap: () => onOpenExplore("activities"),
-            },
-            {
-              id: "fav-dinner",
-              tag: "Best dinner",
-              title: "Brasserie Fjällköket",
-              meta: "Small kitchen · book ahead",
-              image: "./images/eat-fjallkoket.jpg",
-              Icon: Utensils,
-              pillBg: "rgba(124, 45, 18, 0.80)",
-              onTap: () => onOpenExplore("eat"),
-            },
-            {
-              id: "fav-quiet",
-              tag: "Quiet corner",
-              title: "Stornabben at dusk",
-              meta: "2.5 km RT · peaceful view",
-              image: getSeasonalPhoto("./images/place-stornabben.jpg", activeSeason),
-              Icon: MoonStar,
-              pillBg: "rgba(6, 95, 70, 0.80)",
-              onTap: () => onOpenExplore("hikes"),
-            },
-          ].map((fav) => (
-            <button
-              key={fav.id}
-              type="button"
-              onClick={fav.onTap}
-              className="surface-card group relative h-40 overflow-hidden text-left ring-1 ring-white/10 transition-transform active:scale-[0.98]"
-            >
-              <img
-                src={fav.image}
-                alt={fav.title}
-                loading="lazy"
-                className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-              />
+        const activeFav = localFavorites.find((f) => f.id === selectedFavId) ?? null;
+
+        return (
+          <section className="space-y-3" aria-label="Local favorites in Abisko">
+            <div className="px-0.5">
+              <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+                Curated locally
+              </p>
+              <h2 className="font-display mt-0.5 text-[22px] leading-tight font-semibold text-[var(--text-primary)]">
+                Local Favorites
+              </h2>
+              <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+                Quiet corners &amp; small moments — tap any card for the story
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              {localFavorites.map((fav) => (
+                <button
+                  key={fav.id}
+                  type="button"
+                  onClick={() => setSelectedFavId(fav.id)}
+                  className="surface-card group relative h-40 overflow-hidden text-left ring-1 ring-white/10 transition-transform active:scale-[0.98]"
+                >
+                  <img
+                    src={fav.image}
+                    alt={fav.title}
+                    loading="lazy"
+                    className="night-media-filter h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(10,14,18,0.06) 15%, rgba(10,14,18,0.90) 100%)",
+                    }}
+                  />
+                  <span
+                    className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md"
+                    style={{ background: fav.pillBg }}
+                  >
+                    <fav.Icon strokeWidth={2.2} className="h-2.5 w-2.5 shrink-0" />
+                    <span>{fav.tag}</span>
+                  </span>
+                  <div className="absolute inset-x-3 bottom-2.5 text-white">
+                    <p className="font-display text-[14px] leading-snug font-semibold text-white">
+                      {fav.title}
+                    </p>
+                    <p className="mt-0.5 truncate text-[10px] font-medium text-white/80">
+                      {fav.meta}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-center text-[11px] leading-snug text-[var(--text-secondary)]">
+              Travel gently — stay on trails, give reindeer herds space, and pack out all waste.
+            </p>
+
+            {/* Detail Modal / Sheet when a Local Favorite is tapped */}
+            {activeFav && (
               <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(10,14,18,0.06) 15%, rgba(10,14,18,0.90) 100%)",
-                }}
-              />
-              <span
-                className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md"
-                style={{ background: fav.pillBg }}
+                className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 p-3 backdrop-blur-xs sm:items-center"
+                role="dialog"
+                aria-modal="true"
+                aria-label={activeFav.title}
+                onClick={() => setSelectedFavId(null)}
               >
-                <fav.Icon strokeWidth={2.2} className="h-2.5 w-2.5 shrink-0" />
-                <span>{fav.tag}</span>
-              </span>
-              <div className="absolute inset-x-3 bottom-2.5 text-white">
-                <p className="font-display text-[14px] leading-snug font-semibold text-white">
-                  {fav.title}
-                </p>
-                <p className="mt-0.5 truncate text-[10px] font-medium text-white/80">
-                  {fav.meta}
-                </p>
+                <div
+                  className="surface-card w-full max-w-md overflow-hidden shadow-2xl"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className="relative h-60 w-full overflow-hidden">
+                    <img
+                      src={activeFav.image}
+                      alt={activeFav.title}
+                      className="night-media-filter h-full w-full object-cover"
+                    />
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, rgba(10,14,18,0.22) 0%, rgba(10,14,18,0.12) 45%, rgba(10,14,18,0.90) 100%)",
+                      }}
+                    />
+                    <span
+                      className="absolute top-3.5 left-3.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-md"
+                      style={{ background: activeFav.pillBg }}
+                    >
+                      <activeFav.Icon strokeWidth={2.2} className="h-3 w-3" />
+                      <span>{activeFav.tag}</span>
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Close"
+                      onClick={() => setSelectedFavId(null)}
+                      className="absolute top-3.5 right-3.5 rounded-full bg-black/55 p-2 text-white ring-1 ring-white/20 backdrop-blur-md"
+                    >
+                      <X strokeWidth={2.2} className="h-4 w-4" />
+                    </button>
+                    <div className="absolute inset-x-4 bottom-3.5 text-white">
+                      <h3 className="font-display text-2xl leading-tight font-semibold text-white">
+                        {activeFav.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs font-medium text-white/85">
+                        {activeFav.meta}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 p-4 text-xs">
+                    <p className="leading-relaxed text-[var(--text-secondary)]">
+                      {activeFav.story}
+                    </p>
+                    <div className="rounded-xl bg-[var(--bg-surface-subtle)] p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                      <strong className="font-bold text-[var(--text-primary)]">
+                        Where:{" "}
+                      </strong>
+                      {activeFav.where}
+                    </div>
+                    <div className="rounded-xl border border-[var(--border-subtle)] p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                      <strong className="font-bold text-[var(--season-primary)]">
+                        Gentle local tip:{" "}
+                      </strong>
+                      {activeFav.tip}
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const { exploreSub, exploreItemId } = activeFav;
+                          setSelectedFavId(null);
+                          onOpenExplore(exploreSub, exploreItemId);
+                        }}
+                        className="flex-1 rounded-xl px-4 py-2.5 text-xs font-bold"
+                        style={{
+                          background: "var(--season-primary)",
+                          color: "var(--season-ink)",
+                        }}
+                      >
+                        {activeFav.actionLabel} →
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const pin = activeFav.mapPinId;
+                          setSelectedFavId(null);
+                          onLocateOnMap(pin);
+                        }}
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-xs font-bold text-[var(--text-primary)]"
+                      >
+                        Map
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </button>
-          ))}
-        </div>
-
-        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-center text-[11px] leading-snug text-[var(--text-secondary)]">
-          Travel gently — stay on trails, give reindeer herds space, and pack out all waste.
-        </p>
-
-        {/* Compact Practical Quick Links */}
-        <div className="grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            id="today-gear-rental-card"
-            onClick={() => onOpenExplore("seasons")}
-            className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
-          >
-            <Backpack
-              strokeWidth={2}
-              className="h-4 w-4"
-              style={{ color: "var(--season-primary)" }}
-            />
-            <span className="text-[11px] font-bold text-[var(--text-primary)]">
-              Rent gear
-            </span>
-          </button>
-
-          <button
-            type="button"
-            id="today-transport-card"
-            onClick={() => onOpenExplore("transport")}
-            className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
-          >
-            <TrainFront
-              strokeWidth={2}
-              className="h-4 w-4"
-              style={{ color: "var(--season-primary)" }}
-            />
-            <span className="text-[11px] font-bold text-[var(--text-primary)]">
-              Travel A→B
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onOpenNatureTopic("rules")}
-            className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
-          >
-            {activeSeason === "winter" || activeSeason === "spring" ? (
-              <WinterCrossIcon
-                strokeWidth={2}
-                className="h-4 w-4"
-                style={{ color: "var(--season-primary)" }}
-              />
-            ) : (
-              <ShieldCheck
-                strokeWidth={2}
-                className="h-4 w-4"
-                style={{ color: "var(--season-primary)" }}
-              />
             )}
-            <span className="text-[11px] font-bold text-[var(--text-primary)]">
-              Park info
-            </span>
-          </button>
-        </div>
-      </section>
+
+            {/* Compact Practical Quick Links */}
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                id="today-gear-rental-card"
+                onClick={() => onOpenExplore("seasons")}
+                className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+              >
+                <Backpack
+                  strokeWidth={2}
+                  className="h-4 w-4"
+                  style={{ color: "var(--season-primary)" }}
+                />
+                <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                  Rent gear
+                </span>
+              </button>
+
+              <button
+                type="button"
+                id="today-transport-card"
+                onClick={() => onOpenExplore("transport")}
+                className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+              >
+                <TrainFront
+                  strokeWidth={2}
+                  className="h-4 w-4"
+                  style={{ color: "var(--season-primary)" }}
+                />
+                <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                  Travel A→B
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenNatureTopic("rules")}
+                className="surface-card flex flex-col items-center gap-1 px-2 py-2.5 text-center transition-transform active:scale-[0.98]"
+              >
+                {activeSeason === "winter" || activeSeason === "spring" ? (
+                  <WinterCrossIcon
+                    strokeWidth={2}
+                    className="h-4 w-4"
+                    style={{ color: "var(--season-primary)" }}
+                  />
+                ) : (
+                  <ShieldCheck
+                    strokeWidth={2}
+                    className="h-4 w-4"
+                    style={{ color: "var(--season-primary)" }}
+                  />
+                )}
+                <span className="text-[11px] font-bold text-[var(--text-primary)]">
+                  Park info
+                </span>
+              </button>
+            </div>
+          </section>
+        );
+      })()}
 
       {/* Saved Places (if any) */}
       {savedLookup.length > 0 && (
