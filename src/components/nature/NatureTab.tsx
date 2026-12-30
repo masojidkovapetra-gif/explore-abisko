@@ -136,7 +136,7 @@ export function NatureTab({
                   color: "var(--season-ink)",
                 }}
               >
-                Featured · {plant.bloom}
+                In season · {plant.bloom}
               </span>
               <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
                 <div className="min-w-0">
@@ -376,7 +376,7 @@ export function NatureTab({
                           color: "var(--season-ink)",
                         }}
                       >
-                        Featured · {animal.group}
+                        Field note · {animal.group}
                       </span>
                       <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
                         <div className="min-w-0">
@@ -763,7 +763,7 @@ export function NatureTab({
                           color: "var(--season-ink)",
                         }}
                       >
-                        Featured · {wf.stat}
+                        Landscape · {wf.stat}
                       </span>
                       <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
                         <div className="min-w-0">

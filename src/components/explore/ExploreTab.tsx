@@ -310,7 +310,7 @@ export function ExploreTab({
                 }}
               >
                 <Sparkles strokeWidth={2.2} className="h-3 w-3" />
-                Top Pick · {areaLabel}
+                Start exploring · {areaLabel}
               </span>
               <button
                 type="button"
@@ -982,7 +982,7 @@ export function ExploreTab({
                         }}
                       >
                         <Sparkles strokeWidth={2.2} className="h-3 w-3" />
-                        Featured · {HUB_DISPLAY_LABEL[featuredTour.hub] ?? "Abisko"}
+                        Guided · {HUB_DISPLAY_LABEL[featuredTour.hub] ?? "Abisko"}
                       </span>
                       {featuredTour.bookAhead && (
                         <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-amber-200 backdrop-blur-md">

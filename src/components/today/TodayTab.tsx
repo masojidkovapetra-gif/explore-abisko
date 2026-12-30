@@ -1947,13 +1947,13 @@ export function TodayTab({
         </div>
       </section>
 
-      {/* 6. Local Favorites — Low-Impact Insider Picks + Interactive Detail Sheet */}
+      {/* 6. Find Your Own Abisko — Quiet Moments & Respectful Exploration */}
       {(() => {
         const isSnow = activeSeason === "winter" || activeSeason === "spring";
         const localFavorites = [
           {
             id: "fav-kokkaffe",
-            tag: "Best coffee",
+            tag: "By the fire",
             title: "Kokkaffe over fire",
             meta: "Torneträsk shore shelter",
             image: "./images/fav-kokkaffe.jpg",
@@ -1970,7 +1970,7 @@ export function TodayTab({
           },
           {
             id: "fav-fika",
-            tag: "Best fika",
+            tag: "Afternoon pause",
             title: "Cinnamon buns",
             meta: "Abisko Mountain Lodge",
             image: "./images/fav-kanelbulle.jpg",
@@ -1987,7 +1987,7 @@ export function TodayTab({
           },
           {
             id: "fav-view",
-            tag: "Best view",
+            tag: "Open horizon",
             title: "Mt. Njullá & Lapporten",
             meta: "Quiet ridge panorama",
             image: getSeasonalPhoto("./images/place-njulla.jpg", activeSeason),
@@ -2004,7 +2004,7 @@ export function TodayTab({
           },
           {
             id: "fav-thrill",
-            tag: isSnow ? "Winter thrill" : "Cave walk",
+            tag: "With a guide",
             title: isSnow ? "Ice climbing" : "Kåppasjokk cave",
             meta: "Certified local guides",
             image: isSnow
@@ -2028,7 +2028,7 @@ export function TodayTab({
           },
           {
             id: "fav-dinner",
-            tag: "Best dinner",
+            tag: "Local table",
             title: "Brasserie Fjällköket",
             meta: "Small kitchen · book ahead",
             image: "./images/eat-fjallkoket.jpg",
@@ -2045,7 +2045,7 @@ export function TodayTab({
           },
           {
             id: "fav-quiet",
-            tag: "Quiet corner",
+            tag: "Stillness",
             title: "Stornabben at dusk",
             meta: "2.5 km RT · peaceful view",
             image: getSeasonalPhoto("./images/place-stornabben.jpg", activeSeason),
@@ -2065,16 +2065,16 @@ export function TodayTab({
         const activeFav = localFavorites.find((f) => f.id === selectedFavId) ?? null;
 
         return (
-          <section className="space-y-3" aria-label="Local favorites in Abisko">
+          <section className="space-y-3" aria-label="Find your own Abisko">
             <div className="px-0.5">
               <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-                Curated locally
+                Explore at your own pace
               </p>
               <h2 className="font-display mt-0.5 text-[22px] leading-tight font-semibold text-[var(--text-primary)]">
-                Local Favorites
+                Find Your Own Abisko
               </h2>
               <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                Quiet corners &amp; small moments — tap any card for the story
+                Small moments away from the rush — tap any card for the story
               </p>
             </div>
 
@@ -2118,9 +2118,22 @@ export function TodayTab({
               ))}
             </div>
 
-            <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-center text-[11px] leading-snug text-[var(--text-secondary)]">
-              Travel gently — stay on trails, give reindeer herds space, and pack out all waste.
-            </p>
+            {/* Quiet Stewardship Strip */}
+            <button
+              type="button"
+              onClick={() => onOpenNatureTopic("rules")}
+              className="surface-card block w-full space-y-2 p-3.5 text-left transition-transform active:scale-[0.99]"
+            >
+              <p className="text-[11.5px] font-bold text-[var(--text-primary)]">
+                Explore with respect
+              </p>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-[var(--text-secondary)]">
+                <span>· <strong className="text-[var(--text-primary)]">Nature:</strong> stay on marked trails</span>
+                <span>· <strong className="text-[var(--text-primary)]">Wildlife:</strong> watch quietly afar</span>
+                <span>· <strong className="text-[var(--text-primary)]">Locals:</strong> respect homes &amp; herds</span>
+                <span>· <strong className="text-[var(--text-primary)]">Rules:</strong> leave zero trace →</span>
+              </div>
+            </button>
 
             {/* Detail Modal / Sheet when a Local Favorite is tapped */}
             {activeFav && (
