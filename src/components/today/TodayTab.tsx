@@ -13,10 +13,12 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Coffee,
   Droplets,
   Leaf,
   Moon,
   MoonStar,
+  Mountain,
   RefreshCw,
   ShieldCheck,
   Shirt,
@@ -27,6 +29,7 @@ import {
   Thermometer,
   TrainFront,
   Umbrella,
+  Utensils,
   Video,
   Wind,
   X,
@@ -1945,18 +1948,16 @@ export function TodayTab({
 
       {/* 6. Local Favorites — Low-Impact Insider Picks + Practical Links */}
       <section className="space-y-3" aria-label="Local favorites in Abisko">
-        <div className="flex items-end justify-between gap-2 px-0.5">
-          <div>
-            <h2 className="font-display text-lg leading-tight font-extrabold text-[var(--text-primary)]">
-              Local Favorites
-            </h2>
-            <p className="text-[11.5px] text-[var(--text-secondary)]">
-              Quiet corners &amp; small moments — away from the rush
-            </p>
-          </div>
-          <span className="mono-num shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
-            Sápmi
-          </span>
+        <div className="px-0.5">
+          <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+            Curated locally
+          </p>
+          <h2 className="font-display mt-0.5 text-[22px] leading-tight font-semibold text-[var(--text-primary)]">
+            Local Favorites
+          </h2>
+          <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
+            Quiet corners &amp; small moments — away from the rush
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -1967,6 +1968,8 @@ export function TodayTab({
               title: "Kokkaffe over fire",
               meta: "Torneträsk shore shelter",
               image: getSeasonalPhoto("./images/nature-tornetrask.jpg", activeSeason),
+              Icon: Coffee,
+              pillBg: "rgba(180, 83, 9, 0.78)",
               onTap: () => onOpenExplore("hikes"),
             },
             {
@@ -1974,7 +1977,9 @@ export function TodayTab({
               tag: "Best fika",
               title: "Cinnamon buns",
               meta: "Abisko Mountain Lodge",
-              image: "./images/eat-fjallkoket.jpg",
+              image: "./images/stay-mountain-lodge.jpg",
+              Icon: Sparkles,
+              pillBg: "rgba(154, 52, 18, 0.78)",
               onTap: () => onOpenExplore("eat"),
             },
             {
@@ -1983,11 +1988,16 @@ export function TodayTab({
               title: "Mt. Njullá & Lapporten",
               meta: "Quiet ridge panorama",
               image: getSeasonalPhoto("./images/place-njulla.jpg", activeSeason),
+              Icon: Mountain,
+              pillBg: "rgba(3, 105, 161, 0.78)",
               onTap: () => onOpenExplore("hikes"),
             },
             {
               id: "fav-thrill",
-              tag: activeSeason === "winter" || activeSeason === "spring" ? "Winter thrill" : "Cave walk",
+              tag:
+                activeSeason === "winter" || activeSeason === "spring"
+                  ? "Winter thrill"
+                  : "Cave walk",
               title:
                 activeSeason === "winter" || activeSeason === "spring"
                   ? "Ice climbing"
@@ -1997,6 +2007,11 @@ export function TodayTab({
                 activeSeason === "winter" || activeSeason === "spring"
                   ? "./images/activity-ice-climbing.jpg"
                   : getSeasonalPhoto("./images/bjorkliden-cave.jpg", activeSeason),
+              Icon:
+                activeSeason === "winter" || activeSeason === "spring"
+                  ? Snowflake
+                  : Mountain,
+              pillBg: "rgba(15, 118, 110, 0.78)",
               onTap: () => onOpenExplore("activities"),
             },
             {
@@ -2005,6 +2020,8 @@ export function TodayTab({
               title: "Brasserie Fjällköket",
               meta: "Small kitchen · book ahead",
               image: "./images/eat-fjallkoket.jpg",
+              Icon: Utensils,
+              pillBg: "rgba(124, 45, 18, 0.80)",
               onTap: () => onOpenExplore("eat"),
             },
             {
@@ -2013,6 +2030,8 @@ export function TodayTab({
               title: "Stornabben at dusk",
               meta: "2.5 km RT · peaceful view",
               image: getSeasonalPhoto("./images/place-stornabben.jpg", activeSeason),
+              Icon: MoonStar,
+              pillBg: "rgba(6, 95, 70, 0.80)",
               onTap: () => onOpenExplore("hikes"),
             },
           ].map((fav) => (
@@ -2020,7 +2039,7 @@ export function TodayTab({
               key={fav.id}
               type="button"
               onClick={fav.onTap}
-              className="surface-card group relative h-36 overflow-hidden text-left transition-transform active:scale-[0.98]"
+              className="surface-card group relative h-40 overflow-hidden text-left ring-1 ring-white/10 transition-transform active:scale-[0.98]"
             >
               <img
                 src={fav.image}
@@ -2032,17 +2051,21 @@ export function TodayTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(10,14,18,0.08) 15%, rgba(10,14,18,0.88) 100%)",
+                    "linear-gradient(180deg, rgba(10,14,18,0.06) 15%, rgba(10,14,18,0.90) 100%)",
                 }}
               />
-              <span className="absolute top-2 left-2 rounded-full bg-black/55 px-2 py-0.5 text-[9.5px] font-bold text-white backdrop-blur-xs">
-                {fav.tag}
+              <span
+                className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[9.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md"
+                style={{ background: fav.pillBg }}
+              >
+                <fav.Icon strokeWidth={2.2} className="h-2.5 w-2.5 shrink-0" />
+                <span>{fav.tag}</span>
               </span>
-              <div className="absolute inset-x-2.5 bottom-2.5 text-white">
-                <p className="text-[12.5px] leading-snug font-extrabold text-white">
+              <div className="absolute inset-x-3 bottom-2.5 text-white">
+                <p className="font-display text-[14px] leading-snug font-semibold text-white">
                   {fav.title}
                 </p>
-                <p className="truncate text-[10px] font-medium text-white/80">
+                <p className="mt-0.5 truncate text-[10px] font-medium text-white/80">
                   {fav.meta}
                 </p>
               </div>
@@ -2050,8 +2073,8 @@ export function TodayTab({
           ))}
         </div>
 
-        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-center text-[11px] text-[var(--text-secondary)]">
-          Travel gently — stay on trails, give Sámi reindeer herds space, and pack out all waste.
+        <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-center text-[11px] leading-snug text-[var(--text-secondary)]">
+          Travel gently — stay on trails, give reindeer herds space, and pack out all waste.
         </p>
 
         {/* Compact Practical Quick Links */}

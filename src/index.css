@@ -2,8 +2,8 @@
 
 :root,
 [data-theme="arctic-night"] {
-  --font-display: "Inter";
-  --font-jakarta: "Inter";
+  --font-display: "Fraunces", Georgia, serif;
+  --font-jakarta: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-jetbrains: "JetBrains Mono";
 
   /* Warm Obsidian Dark (Aurora tab & Dark mode) */
