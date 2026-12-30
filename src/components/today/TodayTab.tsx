@@ -2304,10 +2304,10 @@ export function TodayTab({
                 </span>
                 <div>
                   <span className="block text-[11.5px] leading-tight font-bold text-[var(--text-primary)]">
-                    Rent gear
+                    Tips &amp; gear
                   </span>
                   <span className="mt-0.5 block text-[9.5px] font-medium text-[var(--text-muted)]">
-                    STF &amp; tips
+                    Essentials
                   </span>
                 </div>
               </button>

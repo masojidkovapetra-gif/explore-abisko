@@ -148,7 +148,7 @@ export function ExploreTab({
     { id: "stay", label: "Stay", Icon: StfCabinIcon },
     { id: "eat", label: "Eat", Icon: CloudberryIcon },
     { id: "transport", label: "Travel", Icon: TrainFront },
-    { id: "seasons", label: "Gear", Icon: Backpack },
+    { id: "seasons", label: "Tips & Gear", Icon: Backpack },
     { id: "stories", label: "About", Icon: LapportenIcon },
   ];
 
