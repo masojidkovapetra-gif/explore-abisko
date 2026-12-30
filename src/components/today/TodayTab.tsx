@@ -61,9 +61,7 @@ import { TripPlannerCard } from "./TripPlannerCard";
 import { InstallAppCard } from "./InstallAppCard";
 import {
   AuroraCurtainSvg,
-  ExploreBannerGraphic,
   LaplandHeritageGraphicSvg,
-  SamiDuodjiRibbon,
   SunArcGraphicSvg,
   WeatherGraphicSvg,
 } from "./ArcticGraphics";
@@ -1952,32 +1950,22 @@ export function TodayTab({
         className="surface-card overflow-hidden"
         aria-label="Abisko practical essentials"
       >
-        <div
-          className="today-vivid-card relative overflow-hidden px-4 py-3.5 text-white"
-          style={{ background: "var(--season-banner)" }}
-        >
-          <ExploreBannerGraphic />
-          <div className="relative flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
-                <StfCabinIcon strokeWidth={2} className="h-5 w-5" />
-              </span>
-              <div>
-                <h2 className="font-display text-[17px] leading-tight font-extrabold text-white">
-                  Good to Know in Abisko
-                </h2>
-                <p className="text-[11px] font-medium text-white/82">
-                  STF gear rentals, A→B transfers &amp; National Park
-                </p>
-              </div>
-            </div>
-            <span className="mono-num inline-flex items-center gap-1 rounded-full bg-white/16 px-2.5 py-0.5 text-[10px] font-bold text-white/92 ring-1 ring-white/20">
-              <LapportenIcon strokeWidth={2} className="h-3 w-3" />
-              <span>Sápmi</span>
-            </span>
+        <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <StfCabinIcon
+              strokeWidth={2}
+              className="h-4.5 w-4.5 shrink-0"
+              style={{ color: "var(--season-primary)" }}
+            />
+            <h2 className="font-display text-[16px] leading-tight font-extrabold text-[var(--text-primary)]">
+              Good to Know in Abisko
+            </h2>
           </div>
+          <span className="mono-num inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+            <LapportenIcon strokeWidth={2} className="h-3 w-3" />
+            <span>Sápmi</span>
+          </span>
         </div>
-        <SamiDuodjiRibbon />
 
         <div className="space-y-2.5 p-3.5">
           <div className="grid grid-cols-2 gap-2.5">

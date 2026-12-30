@@ -42,7 +42,6 @@ import {
 } from "@/components/icons/AbiskoIcons";
 import {
   LapportenCrossSectionSvg,
-  NatureBannerGraphic,
   SamiDuodjiRibbon,
 } from "@/components/today/ArcticGraphics";
 
@@ -174,35 +173,25 @@ export function NatureTab({
 
   return (
     <div className="space-y-4">
-      {/* Rich Swedish Lapland & Sápmi Graphic Header + Chapter Switcher */}
-      <section className="surface-card overflow-hidden">
-        <div
-          className="today-vivid-card relative overflow-hidden px-4 py-4 text-white"
-          style={{ background: "var(--season-banner)" }}
-        >
-          <NatureBannerGraphic />
-          <div className="relative flex items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
-                <ReindeerNatureIcon strokeWidth={2} className="h-5 w-5" />
-              </span>
-              <div>
-                <h1 className="font-display text-[22px] leading-tight font-extrabold text-white drop-shadow-2xs">
-                  Nature &amp; Sápmi
-                </h1>
-                <p className="mt-0.5 text-[11.5px] font-medium text-white/86">
-                  Abisko National Park, Lapporten, wildlife &amp; Sámi land
-                </p>
-              </div>
-            </div>
-            <span className="shrink-0 rounded-full bg-white/18 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-xs">
-              {season.shortName}
-            </span>
+      {/* Clean Minimal Header + Chapter Switcher */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-2">
+            <ReindeerNatureIcon
+              strokeWidth={2}
+              className="h-5 w-5 shrink-0"
+              style={{ color: "var(--season-primary)" }}
+            />
+            <h1 className="font-display text-[22px] leading-tight font-extrabold text-[var(--text-primary)]">
+              Nature &amp; Sápmi
+            </h1>
           </div>
+          <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
+            {season.shortName}
+          </span>
         </div>
-        <SamiDuodjiRibbon />
 
-        <div className="p-3">
+        <div className="px-0.5">
           <div
             className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5"
             role="tablist"
