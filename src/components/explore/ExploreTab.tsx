@@ -12,11 +12,13 @@ import {
   MapPin,
   ShieldAlert,
   Snowflake,
+  Sparkles,
   TrainFront,
 } from "lucide-react";
 import type {
   ExploreSubTabId,
   GuideSubTabId,
+  HikeTrail,
   SeasonId,
 } from "@/lib/types";
 import { HIKES } from "@/data/hikes";
@@ -57,31 +59,30 @@ function isGuideSubTab(sub: ExploreSubTabId): sub is GuideSubTabId {
   return (GUIDE_SUB_TABS as readonly string[]).includes(sub);
 }
 
-const SEASON_GEAR_BANNER: Record<
-  SeasonId,
-  { title: string; detail: string }
-> = {
-  winter: {
-    title: "Winter gear required",
-    detail:
-      "Showing winter-suitable routes only. Wear warm layers, microspikes, snowshoes, or touring skis — never enter backcountry wilderness without winter gear & headlamp.",
-  },
-  spring: {
-    title: "Deep snow through May",
-    detail:
-      "Showing spring-suitable routes only. Bring snowshoes or skis, sunglasses, windproof shell & avalanche gear if going off-piste.",
-  },
-  summer: {
-    title: "Pack for fast mountain weather",
-    detail:
-      "Bring hiking boots, waterproof shell, warm fleece, water & offline map — ridges turn cold and misty fast even in July.",
-  },
-  autumn: {
-    title: "Early snow & fast dusk",
-    detail:
-      "Pack warm layers, waterproofs, headlamp & microspikes. High routes (Trollsjön, Njullá, Paddus) close once snow settles.",
-  },
+const SEASON_GEAR_BANNER: Record<SeasonId, { title: string }> = {
+  winter: { title: "Winter gear required on trails" },
+  spring: { title: "Deep snow persists through May" },
+  summer: { title: "Pack for fast mountain weather" },
+  autumn: { title: "Early frost & fast dusk" },
 };
+
+const HUB_DISPLAY_LABEL: Record<string, string> = {
+  turiststation: "Abisko STF",
+  ostra: "Abisko Östra",
+  bjorkliden: "Björkliden",
+  beyond: "STF Huts",
+};
+
+type HikeQuickFilter = "all" | "abisko" | "bjorkliden" | "stf-huts" | "short";
+type TourAreaFilter = "all" | "abisko" | "bjorkliden";
+
+function matchesAbiskoHub(hub: string): boolean {
+  return hub === "turiststation" || hub === "ostra";
+}
+
+function getHikeAreaLabel(hike: HikeTrail): string {
+  return HUB_DISPLAY_LABEL[hike.hub] ?? "Abisko";
+}
 
 export function ExploreTab({
   subTab,
@@ -94,9 +95,8 @@ export function ExploreTab({
   onLocateOnMap,
   focusItemId,
 }: ExploreTabProps) {
-  const [hikeFilter, setHikeFilter] = useState<
-    "season" | "short" | "stf-huts" | "no-car"
-  >("season");
+  const [hikeFilter, setHikeFilter] = useState<HikeQuickFilter>("all");
+  const [tourArea, setTourArea] = useState<TourAreaFilter>("all");
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
@@ -133,24 +133,22 @@ export function ExploreTab({
 
   const season = getSeasonProfile(activeSeason);
   const isSnowSeason = activeSeason === "winter" || activeSeason === "spring";
+  const isSkiSeason = activeSeason === "winter" || activeSeason === "spring";
   const gearBanner = SEASON_GEAR_BANNER[activeSeason];
 
-  const allSubTabs: {
+  // All 8 Explore sections visible at once in a crisp 4x2 grid (no horizontal clipping)
+  const navTiles: {
     id: ExploreSubTabId;
     label: string;
     Icon: AbiskoIconComponent | typeof Footprints;
   }[] = [
-    {
-      id: "hikes",
-      label: isSnowSeason ? "Trails" : "Hikes",
-      Icon: Footprints,
-    },
+    { id: "hikes", label: isSnowSeason ? "Trails" : "Hikes", Icon: Footprints },
     { id: "ski", label: "Ski", Icon: Snowflake },
     { id: "activities", label: "Tours", Icon: Compass },
     { id: "stay", label: "Stay", Icon: StfCabinIcon },
     { id: "eat", label: "Eat", Icon: CloudberryIcon },
     { id: "transport", label: "Travel", Icon: TrainFront },
-    { id: "seasons", label: "Practical", Icon: Backpack },
+    { id: "seasons", label: "Gear", Icon: Backpack },
     { id: "stories", label: "About", Icon: LapportenIcon },
   ];
 
@@ -159,39 +157,315 @@ export function ExploreTab({
     setExpandedId(null);
   };
 
-  // Strictly match routes suitable for the active season
+  const toggleExpand = (id: string) =>
+    setExpandedId((prev) => (prev === id ? null : id));
+
+  // Filter Trails strictly by active season first (unless off-season drawer opened)
   const seasonalHikes = HIKES.filter((h) => h.seasons.includes(activeSeason));
   const offSeasonHikes = HIKES.filter((h) => !h.seasons.includes(activeSeason));
 
   const filteredHikes = seasonalHikes.filter((h) => {
-    if (hikeFilter === "short") return h.under2h;
+    if (hikeFilter === "abisko") return matchesAbiskoHub(h.hub);
+    if (hikeFilter === "bjorkliden") return h.hub === "bjorkliden";
     if (hikeFilter === "stf-huts") {
       return h.tag === "Kungsleden" || h.tag === "STF Hut Trail";
     }
-    if (hikeFilter === "no-car") return h.noCarNeeded;
+    if (hikeFilter === "short") return h.under2h;
     return true;
   });
 
-  // Strictly match tours for active season by default
+  const featuredHike = filteredHikes[0] ?? null;
+  const remainingHikes = filteredHikes.slice(1);
+
+  // Filter Tours by active season + area
   const seasonalActivities = ACTIVITIES.filter((a) =>
     a.seasons.includes(activeSeason)
   );
-  const filteredActivities = showAllSeasonTours
-    ? ACTIVITIES
-    : seasonalActivities;
+  const baseActivities = showAllSeasonTours ? ACTIVITIES : seasonalActivities;
+  const filteredActivities = baseActivities.filter((a) => {
+    if (tourArea === "abisko") return matchesAbiskoHub(a.hub);
+    if (tourArea === "bjorkliden") return a.hub === "bjorkliden";
+    return true;
+  });
 
-  const isSkiSeason = activeSeason === "winter" || activeSeason === "spring";
+  const featuredTour = filteredActivities[0] ?? null;
+  const remainingTours = filteredActivities.slice(1);
 
-  const toggleExpand = (id: string) =>
-    setExpandedId((prev) => (prev === id ? null : id));
+  const featuredSki = SKI_OPTIONS[0] ?? null;
+  const remainingSki = SKI_OPTIONS.slice(1);
 
-  const handleLocateOnMap = (pinId?: string) => {
-    onLocateOnMap(pinId);
+  const renderHikeExpanded = (hike: HikeTrail, gearLine: string) => {
+    const route = getTrailRouteByHikeId(hike.id);
+    return (
+      <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+        <p className="leading-relaxed text-[var(--text-secondary)]">
+          {hike.summary}
+        </p>
+        <div className="rounded-xl bg-[var(--bg-surface-solid)] p-2.5 text-[11.5px] text-[var(--text-secondary)]">
+          <strong className="font-semibold text-[var(--text-primary)]">
+            {isSnowSeason
+              ? `${season.shortName} gear & safety: `
+              : "Gear & trailhead: "}
+          </strong>
+          {isSnowSeason ? hike.winterNote : gearLine}
+        </div>
+        <p className="text-[11.5px] text-[var(--text-secondary)]">
+          <strong className="font-semibold text-[var(--text-primary)]">
+            Start:{" "}
+          </strong>
+          {hike.trailhead}
+        </p>
+        <p className="text-[11.5px] text-[var(--text-secondary)]">
+          <strong className="font-semibold text-[var(--season-primary)]">
+            Local tip:{" "}
+          </strong>
+          {hike.localTip}
+        </p>
+
+        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+          {hike.mapPointId && (
+            <button
+              type="button"
+              onClick={() => onLocateOnMap(hike.mapPointId)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--text-primary)]"
+            >
+              <MapPin
+                strokeWidth={1.8}
+                className="h-3.5 w-3.5 text-[var(--season-primary)]"
+              />
+              Show on Map
+            </button>
+          )}
+          {route && (
+            <button
+              type="button"
+              onClick={() => downloadTrailGpx(route)}
+              className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold"
+              style={{
+                background: "var(--season-primary)",
+                color: "var(--season-ink)",
+              }}
+              title={`Download 3D GPX (${route.points.length} GPS pts · ${route.minEleM}–${route.maxEleM} m)`}
+            >
+              <Download strokeWidth={1.9} className="h-3.5 w-3.5" />
+              GPX ({route.points.length} pts)
+            </button>
+          )}
+          <a
+            href={`https://maps.google.com/?q=${hike.coordinates.lat},${hike.coordinates.lng}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
+          >
+            GPS ↗
+          </a>
+        </div>
+      </div>
+    );
+  };
+
+  const renderHikeCard = (hike: HikeTrail, isFeatured: boolean) => {
+    const isOpen = expandedId === hike.id;
+    const isSaved = savedIds.includes(hike.id);
+    const displayTitle =
+      isSnowSeason && hike.winterName ? hike.winterName : hike.name;
+    const gearLine =
+      hike.gearBySeason[activeSeason] ??
+      "Dress for Arctic conditions & check weather";
+    const route = getTrailRouteByHikeId(hike.id);
+    const areaLabel = getHikeAreaLabel(hike);
+    const shortDist = hike.distanceKm.split("·")[0].trim();
+
+    if (isFeatured) {
+      return (
+        <article
+          key={hike.id}
+          id={`explore-item-${hike.id}`}
+          className="surface-card overflow-hidden"
+        >
+          <div className="relative h-56 w-full overflow-hidden">
+            <img
+              src={getSeasonalPhoto(
+                hike.image,
+                activeSeason,
+                hike.seasonalImages
+              )}
+              alt={displayTitle}
+              className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(180deg, rgba(10,14,18,0.12) 25%, rgba(10,14,18,0.88) 100%)",
+              }}
+            />
+
+            <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
+              <span
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md"
+                style={{
+                  background: "var(--season-primary)",
+                  color: "var(--season-ink)",
+                }}
+              >
+                <Sparkles strokeWidth={2.2} className="h-3 w-3" />
+                Top Pick · {areaLabel}
+              </span>
+              <button
+                type="button"
+                aria-label={
+                  isSaved ? `Unsave ${displayTitle}` : `Save ${displayTitle}`
+                }
+                onClick={() => onToggleSave(hike.id)}
+                className="rounded-full bg-black/45 p-2 text-white backdrop-blur-md"
+              >
+                <Bookmark
+                  strokeWidth={1.8}
+                  className="h-3.5 w-3.5"
+                  fill={isSaved ? "currentColor" : "none"}
+                />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => toggleExpand(hike.id)}
+              className="absolute inset-x-4 bottom-3.5 text-left text-white"
+            >
+              <h2 className="font-display text-xl leading-tight font-extrabold text-white drop-shadow-2xs">
+                {displayTitle}
+              </h2>
+              <p className="mt-1 line-clamp-1 text-xs font-medium text-white/85">
+                {hike.subtitle}
+              </p>
+              <div className="mono-num mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold text-white/90">
+                <span className="rounded-full bg-white/18 px-2 py-0.5 backdrop-blur-xs">
+                  {shortDist}
+                </span>
+                <span className="rounded-full bg-white/18 px-2 py-0.5 backdrop-blur-xs">
+                  {hike.duration}
+                </span>
+                <span className="rounded-full bg-white/18 px-2 py-0.5 backdrop-blur-xs">
+                  {hike.difficulty}
+                </span>
+                {route && (
+                  <span className="rounded-full bg-white/18 px-2 py-0.5 backdrop-blur-xs">
+                    GPX {route.points.length} pts
+                  </span>
+                )}
+              </div>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => toggleExpand(hike.id)}
+            className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-bold text-[var(--season-primary)]"
+          >
+            <span>{isOpen ? "Hide trail guide" : "Route details, map & GPX"}</span>
+            {isOpen ? (
+              <ChevronUp strokeWidth={2} className="h-4 w-4 shrink-0" />
+            ) : (
+              <ChevronDown strokeWidth={2} className="h-4 w-4 shrink-0" />
+            )}
+          </button>
+
+          {isOpen && renderHikeExpanded(hike, gearLine)}
+        </article>
+      );
+    }
+
+    // Compact scannable card for remaining trails
+    return (
+      <article
+        key={hike.id}
+        id={`explore-item-${hike.id}`}
+        className="surface-card overflow-hidden"
+      >
+        <div className="flex items-stretch">
+          <button
+            type="button"
+            onClick={() => toggleExpand(hike.id)}
+            className="relative h-28 w-28 shrink-0 overflow-hidden"
+          >
+            <img
+              src={getSeasonalPhoto(
+                hike.image,
+                activeSeason,
+                hike.seasonalImages
+              )}
+              alt={displayTitle}
+              loading="lazy"
+              className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+            />
+            <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
+              {areaLabel}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => toggleExpand(hike.id)}
+            className="flex min-w-0 flex-1 flex-col justify-between p-3 text-left"
+          >
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="line-clamp-2 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                  {displayTitle}
+                </h3>
+                <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
+                  {isOpen ? (
+                    <ChevronUp strokeWidth={1.9} className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown strokeWidth={1.9} className="h-4 w-4" />
+                  )}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2">
+              <p className="mono-num truncate text-[11px] font-medium text-[var(--text-secondary)]">
+                {shortDist} · {hike.duration} · {hike.difficulty}
+              </p>
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label={
+                  isSaved ? `Unsave ${displayTitle}` : `Save ${displayTitle}`
+                }
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onToggleSave(hike.id);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    onToggleSave(hike.id);
+                  }
+                }}
+                className="shrink-0 rounded-full p-1 text-[var(--text-muted)] hover:text-[var(--season-primary)]"
+              >
+                <Bookmark
+                  strokeWidth={1.8}
+                  className="h-3.5 w-3.5"
+                  fill={isSaved ? "var(--season-primary)" : "none"}
+                  color={isSaved ? "var(--season-primary)" : "currentColor"}
+                />
+              </span>
+            </div>
+          </button>
+        </div>
+
+        {isOpen && renderHikeExpanded(hike, gearLine)}
+      </article>
+    );
   };
 
   return (
-    <div className="space-y-3">
-      {/* Clean Minimal Header + Single Flat Navigation Row */}
+    <div className="space-y-3.5">
+      {/* Clean Header + All 8 Sections Visible at Once (4×2 Grid — Zero Hidden Tabs) */}
       <section className="space-y-2.5">
         <div className="flex items-center justify-between gap-2 px-0.5">
           <div className="flex items-center gap-2">
@@ -210,11 +484,11 @@ export function ExploreTab({
         </div>
 
         <div
-          className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-0.5 pb-0.5"
+          className="grid grid-cols-4 gap-1.5"
           role="tablist"
           aria-label="Explore sections"
         >
-          {allSubTabs.map(({ id, label, Icon }) => {
+          {navTiles.map(({ id, label, Icon }) => {
             const active = subTab === id;
             return (
               <button
@@ -224,7 +498,7 @@ export function ExploreTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectSubTab(id)}
-                className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all active:scale-95"
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border py-2.5 text-[11px] font-bold transition-all active:scale-95"
                 style={{
                   background: active
                     ? "var(--season-primary)"
@@ -235,7 +509,7 @@ export function ExploreTab({
                     : "var(--border-subtle)",
                 }}
               >
-                <Icon strokeWidth={2} className="h-3.5 w-3.5 shrink-0" />
+                <Icon strokeWidth={active ? 2.1 : 1.8} className="h-4.5 w-4.5" />
                 <span>{label}</span>
               </button>
             );
@@ -243,50 +517,18 @@ export function ExploreTab({
         </div>
       </section>
 
-      {/* 1. SEASON-MATCHED TRAILS & KUNGSLEDEN */}
+      {/* 1. TRAILS & KUNGSLEDEN */}
       {subTab === "hikes" && (
-        <section className="space-y-3" aria-label="Season-matched trails">
-          {/* Compact 1-Line Gear & Safety Notice */}
-          <button
-            type="button"
-            onClick={onOpenGearGuide}
-            className="flex w-full items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 py-2.5 text-left text-xs transition-transform active:scale-[0.99]"
-          >
-            <span className="flex min-w-0 items-center gap-2">
-              {isSnowSeason ? (
-                <WinterCrossIcon
-                  strokeWidth={2.2}
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: "var(--season-primary)" }}
-                />
-              ) : (
-                <ShieldAlert
-                  strokeWidth={2}
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: "var(--season-primary)" }}
-                />
-              )}
-              <span className="truncate font-bold text-[var(--text-primary)]">
-                {gearBanner.title}
-              </span>
-            </span>
-            {onOpenGearGuide && (
-              <span className="shrink-0 font-bold text-[var(--season-primary)]">
-                Rent gear →
-              </span>
-            )}
-          </button>
-
+        <section className="space-y-2.5" aria-label="Season-matched trails">
+          {/* Area + Quick Filters */}
           <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-0.5">
             {(
               [
-                {
-                  id: "season",
-                  label: `${season.shortName} (${seasonalHikes.length})`,
-                },
-                { id: "short", label: "Short (< 2h)" },
-                { id: "stf-huts", label: "Kungsleden & STF Huts" },
-                { id: "no-car", label: "No Car" },
+                { id: "all", label: `All (${seasonalHikes.length})` },
+                { id: "abisko", label: "Abisko" },
+                { id: "bjorkliden", label: "Björkliden" },
+                { id: "stf-huts", label: "STF Huts" },
+                { id: "short", label: "< 2h" },
               ] as const
             ).map((f) => {
               const active = hikeFilter === f.id;
@@ -295,12 +537,17 @@ export function ExploreTab({
                   key={f.id}
                   type="button"
                   onClick={() => setHikeFilter(f.id)}
-                  className="shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition-colors"
+                  className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors"
                   style={{
                     background: active
-                      ? "var(--season-primary)"
-                      : "var(--bg-surface-elevated)",
-                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                      ? "var(--text-primary)"
+                      : "var(--bg-surface-solid)",
+                    color: active
+                      ? "var(--bg-surface-solid)"
+                      : "var(--text-secondary)",
+                    borderColor: active
+                      ? "var(--text-primary)"
+                      : "var(--border-subtle)",
                   }}
                 >
                   {f.label}
@@ -309,190 +556,52 @@ export function ExploreTab({
             })}
           </div>
 
-          {filteredHikes.map((hike) => {
-            const isOpen = expandedId === hike.id;
-            const isSaved = savedIds.includes(hike.id);
-            const isKungsleden =
-              hike.tag === "Kungsleden" || hike.tag === "STF Hut Trail";
-            const displayTitle =
-              isSnowSeason && hike.winterName ? hike.winterName : hike.name;
-            const gearLine =
-              hike.gearBySeason[activeSeason] ??
-              "Dress for Arctic conditions & check weather";
+          {/* Slim 1-Line Gear Link */}
+          <button
+            type="button"
+            onClick={onOpenGearGuide}
+            className="flex w-full items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-left text-[11.5px] transition-transform active:scale-[0.99]"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              {isSnowSeason ? (
+                <WinterCrossIcon
+                  strokeWidth={2.2}
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: "var(--season-primary)" }}
+                />
+              ) : (
+                <ShieldAlert
+                  strokeWidth={2}
+                  className="h-3.5 w-3.5 shrink-0"
+                  style={{ color: "var(--season-primary)" }}
+                />
+              )}
+              <span className="truncate font-semibold text-[var(--text-primary)]">
+                {gearBanner.title}
+              </span>
+            </span>
+            {onOpenGearGuide && (
+              <span className="shrink-0 font-bold text-[var(--season-primary)]">
+                Rent →
+              </span>
+            )}
+          </button>
 
-            return (
-              <article
-                key={hike.id}
-                id={`explore-item-${hike.id}`}
-                className="surface-card overflow-hidden"
-              >
-                <div className="relative h-44 w-full overflow-hidden">
-                  <img
-                    src={getSeasonalPhoto(
-                      hike.image,
-                      activeSeason,
-                      hike.seasonalImages
-                    )}
-                    alt={displayTitle}
-                    loading="lazy"
-                    className="night-media-filter animate-photo-reveal h-full w-full object-cover"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(16,16,14,0.1) 40%, rgba(16,16,14,0.8) 100%)",
-                    }}
-                  />
+          {featuredHike && renderHikeCard(featuredHike, true)}
 
-                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
-                    <span
-                      className="rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold backdrop-blur-md"
-                      style={{
-                        background: isKungsleden
-                          ? "var(--season-primary)"
-                          : "rgba(0,0,0,0.48)",
-                        color: "#ffffff",
-                      }}
-                    >
-                      {hike.tag === "Kungsleden" && isSnowSeason
-                        ? "Kungsleden · Skis / Snowshoes"
-                        : hike.tag === "STF Hut Trail" && isSnowSeason
-                          ? "STF Hut Route · Touring Skis"
-                          : hike.tag}
-                    </span>
+          {remainingHikes.length > 0 && (
+            <div className="space-y-2 pt-0.5">
+              {remainingHikes.map((hike) => renderHikeCard(hike, false))}
+            </div>
+          )}
 
-                    <button
-                      type="button"
-                      aria-label={
-                        isSaved
-                          ? `Unsave ${displayTitle}`
-                          : `Save ${displayTitle}`
-                      }
-                      onClick={() => onToggleSave(hike.id)}
-                      className="rounded-full bg-black/45 p-2 text-white backdrop-blur-md"
-                    >
-                      <Bookmark
-                        strokeWidth={1.8}
-                        className="h-3.5 w-3.5"
-                        fill={isSaved ? "currentColor" : "none"}
-                      />
-                    </button>
-                  </div>
+          {filteredHikes.length === 0 && (
+            <div className="surface-card p-5 text-center text-xs text-[var(--text-secondary)]">
+              No {season.shortName.toLowerCase()} routes match this filter yet.
+            </div>
+          )}
 
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(hike.id)}
-                    className="absolute inset-x-4 bottom-3 text-left text-white"
-                  >
-                    <h2 className="text-base font-bold leading-snug text-white">
-                      {displayTitle}
-                    </h2>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(hike.id)}
-                  className="flex w-full items-start justify-between gap-2.5 px-4 py-3 text-left"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <p className="mono-num text-xs leading-snug text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--text-primary)]">
-                        {hike.distanceKm.split("·")[0].trim()}
-                      </strong>{" "}
-                      · {hike.duration} · {hike.difficulty}
-                    </p>
-                    <p className="flex items-start gap-1.5 text-[11px] leading-snug font-medium text-[var(--season-primary)]">
-                      <Backpack strokeWidth={1.8} className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                      <span>{gearLine}</span>
-                    </p>
-                  </div>
-                  <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
-                    {isOpen ? (
-                      <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                    ) : (
-                      <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                    )}
-                  </span>
-                </button>
-
-                {isOpen && (
-                  <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                    <div className="rounded-xl bg-[var(--bg-surface-solid)] p-3 text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--text-primary)]">
-                        {isSnowSeason
-                          ? `${season.shortName} safety & gear: `
-                          : "Gear & conditions: "}
-                      </strong>
-                      {isSnowSeason ? hike.winterNote : gearLine}
-                    </div>
-
-                    <p className="leading-relaxed text-[var(--text-secondary)]">
-                      {hike.summary}
-                    </p>
-                    <p className="text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--text-primary)]">
-                        Start:{" "}
-                      </strong>
-                      {hike.trailhead}
-                    </p>
-                    <p className="text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--season-primary)]">
-                        Tip:{" "}
-                      </strong>
-                      {hike.localTip}
-                    </p>
-
-                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                      {hike.mapPointId && (
-                        <button
-                          type="button"
-                          onClick={() => handleLocateOnMap(hike.mapPointId)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--text-primary)]"
-                        >
-                          <MapPin
-                            strokeWidth={1.8}
-                            className="h-3.5 w-3.5 text-[var(--season-primary)]"
-                          />
-                          Map
-                        </button>
-                      )}
-                      {(() => {
-                        const route = getTrailRouteByHikeId(hike.id);
-                        if (!route) return null;
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => downloadTrailGpx(route)}
-                            className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11px] font-semibold"
-                            style={{
-                              background: "var(--season-primary)",
-                              color: "var(--season-ink)",
-                            }}
-                            title={`Download 3D GPX (${route.points.length} GPS pts · ${route.minEleM}–${route.maxEleM} m)`}
-                          >
-                            <Download strokeWidth={1.9} className="h-3.5 w-3.5" />
-                            GPX ({route.points.length} pts)
-                          </button>
-                        );
-                      })()}
-                      <a
-                        href={`https://maps.google.com/?q=${hike.coordinates.lat},${hike.coordinates.lng}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
-                      >
-                        GPS ↗
-                      </a>
-                    </div>
-                  </div>
-                )}
-              </article>
-            );
-          })}
-
-          {/* Quiet Off-Season Section (Hidden by Default for Safety) */}
+          {/* Quiet Off-Season Drawer */}
           {offSeasonHikes.length > 0 && (
             <div className="pt-1">
               <button
@@ -512,11 +621,11 @@ export function ExploreTab({
               </button>
 
               {showOffSeasonHikes && (
-                <div className="mt-2.5 space-y-2">
+                <div className="mt-2 space-y-2">
                   {offSeasonHikes.map((hike) => (
                     <div
                       key={hike.id}
-                      className="surface-card flex items-center gap-3 p-3 opacity-75"
+                      className="surface-card flex items-center gap-3 p-2.5 opacity-75"
                     >
                       <img
                         src={getSeasonalPhoto(
@@ -526,17 +635,14 @@ export function ExploreTab({
                         )}
                         alt={hike.name}
                         loading="lazy"
-                        className="night-media-filter h-14 w-14 shrink-0 rounded-xl object-cover grayscale-[40%]"
+                        className="night-media-filter h-12 w-12 shrink-0 rounded-xl object-cover grayscale-[40%]"
                       />
                       <div className="min-w-0 text-xs">
                         <p className="truncate font-bold text-[var(--text-primary)]">
                           {hike.name}
                         </p>
-                        <p className="mt-0.5 text-[11px] text-[var(--accent-stop)]">
-                          Not recommended in {season.shortName.toLowerCase()}
-                        </p>
-                        <p className="mt-0.5 line-clamp-2 text-[11px] text-[var(--text-muted)]">
-                          {hike.winterNote}
+                        <p className="mt-0.5 text-[10.5px] text-[var(--accent-stop)]">
+                          Best in {hike.seasons.join(", ")}
                         </p>
                       </div>
                     </div>
@@ -548,9 +654,9 @@ export function ExploreTab({
         </section>
       )}
 
-      {/* 2. SKI — Strictly Matched to Winter / Spring */}
+      {/* 2. SKI — Resorts, Cross-Country & Off-Piste */}
       {subTab === "ski" && (
-        <section className="space-y-3" aria-label="Skiing">
+        <section className="space-y-2.5" aria-label="Skiing">
           {!isSkiSeason && !previewOffSeasonSki ? (
             <div className="surface-card space-y-3 p-5 text-center text-xs">
               <div
@@ -566,9 +672,9 @@ export function ExploreTab({
                 Ski season runs Jan – May
               </h2>
               <p className="mx-auto max-w-xs leading-relaxed text-[var(--text-secondary)]">
-                In {season.shortName.toLowerCase()}, Abisko&apos;s slopes are
-                snow-free for hiking. Ski lifts open mid-February through May
-                (with Midnight Sun skiing at Riksgränsen).
+                In {season.shortName.toLowerCase()}, the slopes are snow-free for
+                hiking. Lifts open Feb 4 at Björkliden and run into late May at
+                Riksgränsen under the Midnight Sun.
               </p>
               <button
                 type="button"
@@ -584,258 +690,473 @@ export function ExploreTab({
                 href="https://www.lavinprognoser.se/en/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="surface-card flex items-center justify-between gap-3 px-4 py-3 text-xs"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11.5px]"
               >
-                <div className="flex items-center gap-2.5">
+                <span className="flex items-center gap-2 font-semibold text-[var(--text-primary)]">
                   <AlertTriangle
-                    strokeWidth={1.8}
-                    className="h-4 w-4 shrink-0 text-[var(--accent-wait)]"
+                    strokeWidth={1.9}
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--accent-wait)]"
                   />
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    Daily Avalanche Forecast (Required Off-Piste)
-                  </span>
-                </div>
-                <span className="shrink-0 font-semibold text-[var(--season-primary)]">
+                  Avalanche Forecast (required off-piste)
+                </span>
+                <span className="shrink-0 font-bold text-[var(--season-primary)]">
                   Check ↗
                 </span>
               </a>
 
-              {SKI_OPTIONS.map((ski) => {
-                const isOpen = expandedId === ski.id;
-                const skiSeasonForPhoto = isSkiSeason ? activeSeason : "winter";
+              {featuredSki && (() => {
+                const isOpen = expandedId === featuredSki.id;
+                const skiPhotoSeason = isSkiSeason ? activeSeason : "winter";
                 return (
                   <article
-                    key={ski.id}
-                    id={`explore-item-${ski.id}`}
+                    id={`explore-item-${featuredSki.id}`}
                     className="surface-card overflow-hidden"
                   >
                     <button
                       type="button"
-                      onClick={() => toggleExpand(ski.id)}
+                      onClick={() => toggleExpand(featuredSki.id)}
                       className="block w-full text-left"
                     >
-                      <div className="relative h-40 w-full overflow-hidden">
+                      <div className="relative h-56 w-full overflow-hidden">
                         <img
                           src={getSeasonalPhoto(
-                            ski.image,
-                            skiSeasonForPhoto,
-                            ski.seasonalImages
+                            featuredSki.image,
+                            skiPhotoSeason,
+                            featuredSki.seasonalImages
                           )}
-                          alt={ski.name}
-                          loading="lazy"
+                          alt={featuredSki.name}
                           className="night-media-filter animate-photo-reveal h-full w-full object-cover"
                         />
                         <div
                           className="absolute inset-0"
                           style={{
                             background:
-                              "linear-gradient(180deg, rgba(16,16,14,0.1) 40%, rgba(16,16,14,0.8) 100%)",
+                              "linear-gradient(180deg, rgba(10,14,18,0.12) 25%, rgba(10,14,18,0.88) 100%)",
                           }}
                         />
-                        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                          <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
-                            {ski.style} · {ski.seasonWindow}
+                        <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md"
+                            style={{
+                              background: "var(--season-primary)",
+                              color: "var(--season-ink)",
+                            }}
+                          >
+                            <Sparkles strokeWidth={2.2} className="h-3 w-3" />
+                            {featuredSki.style}
                           </span>
-                          {ski.avalancheGear && (
-                            <span className="rounded-full bg-red-800/90 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                          {featuredSki.avalancheGear && (
+                            <span className="rounded-full bg-red-800/90 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
                               Avalanche Gear
                             </span>
                           )}
                         </div>
-                        <div className="absolute inset-x-4 bottom-3 text-white">
-                          <h2 className="text-base font-bold text-white">
-                            {ski.name}
+                        <div className="absolute inset-x-4 bottom-3.5 text-white">
+                          <h2 className="font-display text-xl font-extrabold text-white">
+                            {featuredSki.name}
                           </h2>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start justify-between gap-2.5 px-4 py-3 text-xs">
-                        <div className="min-w-0 flex-1 space-y-1">
-                          <p className="leading-snug font-medium text-[var(--text-primary)]">
-                            {ski.level}
+                          <p className="mt-1 text-xs font-medium text-white/85">
+                            {featuredSki.seasonWindow} · {featuredSki.distanceFromAbisko}
                           </p>
-                          {!isOpen && (
-                            <p className="leading-relaxed text-[var(--text-secondary)]">
-                              {ski.summary}
-                            </p>
-                          )}
                         </div>
-                        <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
-                          {isOpen ? (
-                            <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                          )}
-                        </span>
                       </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(featuredSki.id)}
+                      className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-bold text-[var(--season-primary)]"
+                    >
+                      <span>{isOpen ? "Hide details" : "Slopes, gear & pass info"}</span>
+                      {isOpen ? (
+                        <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                      )}
                     </button>
 
                     {isOpen && (
                       <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
                         <p className="leading-relaxed text-[var(--text-secondary)]">
-                          {ski.summary}
+                          {featuredSki.summary}
                         </p>
-                        <p className="text-[var(--text-secondary)]">
+                        <p className="text-[11.5px] text-[var(--text-secondary)]">
                           <strong className="font-semibold text-[var(--text-primary)]">
-                            Gear &amp; Tip:{" "}
+                            Gear &amp; tip:{" "}
                           </strong>
-                          {ski.tip}
+                          {featuredSki.tip}
                         </p>
-                        {ski.link && (
+                        {featuredSki.link && (
                           <a
-                            href={ski.link.url}
+                            href={featuredSki.link.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
+                            className="inline-flex items-center gap-1 rounded-xl px-3 py-2 text-[11px] font-bold"
+                            style={{
+                              background: "var(--season-primary)",
+                              color: "var(--season-ink)",
+                            }}
                           >
-                            <span>{ski.link.label}</span>
-                            <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                            <span>{featuredSki.link.label}</span>
+                            <ExternalLink strokeWidth={2} className="h-3 w-3" />
                           </a>
                         )}
                       </div>
                     )}
                   </article>
                 );
-              })}
+              })()}
+
+              <div className="space-y-2">
+                {remainingSki.map((ski) => {
+                  const isOpen = expandedId === ski.id;
+                  const skiPhotoSeason = isSkiSeason ? activeSeason : "winter";
+                  return (
+                    <article
+                      key={ski.id}
+                      id={`explore-item-${ski.id}`}
+                      className="surface-card overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(ski.id)}
+                        className="flex w-full items-stretch text-left"
+                      >
+                        <div className="relative h-28 w-28 shrink-0 overflow-hidden">
+                          <img
+                            src={getSeasonalPhoto(
+                              ski.image,
+                              skiPhotoSeason,
+                              ski.seasonalImages
+                            )}
+                            alt={ski.name}
+                            loading="lazy"
+                            className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                          />
+                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
+                            {ski.style}
+                          </span>
+                        </div>
+                        <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <h3 className="line-clamp-2 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                              {ski.name}
+                            </h3>
+                            <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
+                              {isOpen ? (
+                                <ChevronUp strokeWidth={1.9} className="h-4 w-4" />
+                              ) : (
+                                <ChevronDown strokeWidth={1.9} className="h-4 w-4" />
+                              )}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-medium text-[var(--text-secondary)]">
+                            <span>{ski.seasonWindow}</span>
+                            {ski.avalancheGear && (
+                              <span className="rounded-full bg-red-800/12 px-1.5 py-0.5 font-bold text-red-700 dark:text-red-300">
+                                Avalanche kit
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+
+                      {isOpen && (
+                        <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                          <p className="leading-relaxed text-[var(--text-secondary)]">
+                            {ski.summary}
+                          </p>
+                          <p className="text-[11.5px] text-[var(--text-secondary)]">
+                            <strong className="font-semibold text-[var(--text-primary)]">
+                              Gear &amp; tip:{" "}
+                            </strong>
+                            {ski.tip}
+                          </p>
+                          {ski.link && (
+                            <a
+                              href={ski.link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-bold text-[var(--season-primary)]"
+                            >
+                              <span>{ski.link.label}</span>
+                              <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
             </>
           )}
         </section>
       )}
 
-      {/* 3. TOURS & ACTIVITIES — Strictly Matched to Active Season by Default */}
+      {/* 3. TOURS & EXPERIENCES */}
       {subTab === "activities" && (
-        <section className="space-y-3" aria-label="Guided tours and activities">
-          <div className="flex items-center justify-between px-1">
-            <span className="text-xs font-semibold text-[var(--text-primary)]">
-              {showAllSeasonTours
-                ? `All seasons (${ACTIVITIES.length})`
-                : `${season.shortName} tours (${seasonalActivities.length})`}
-            </span>
+        <section className="space-y-2.5" aria-label="Guided tours and activities">
+          {/* Area Filter + Season Toggle */}
+          <div className="flex items-center justify-between gap-2 px-0.5">
+            <div className="flex items-center gap-1.5">
+              {(
+                [
+                  { id: "all", label: "All" },
+                  { id: "abisko", label: "Abisko" },
+                  { id: "bjorkliden", label: "Björkliden" },
+                ] as const
+              ).map((f) => {
+                const active = tourArea === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setTourArea(f.id)}
+                    className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors"
+                    style={{
+                      background: active
+                        ? "var(--text-primary)"
+                        : "var(--bg-surface-solid)",
+                      color: active
+                        ? "var(--bg-surface-solid)"
+                        : "var(--text-secondary)",
+                      borderColor: active
+                        ? "var(--text-primary)"
+                        : "var(--border-subtle)",
+                    }}
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
               onClick={() => setShowAllSeasonTours((v) => !v)}
-              className="text-[11px] font-semibold text-[var(--season-primary)]"
+              className="shrink-0 text-[11px] font-bold text-[var(--season-primary)]"
             >
-              {showAllSeasonTours
-                ? `Only ${season.shortName}`
-                : "Show other seasons"}
+              {showAllSeasonTours ? `${season.shortName} only` : "All seasons"}
             </button>
           </div>
 
-          {filteredActivities.map((act) => {
-            const isOpen = expandedId === act.id;
-            const inSeason = act.seasons.includes(activeSeason);
+          {featuredTour && (() => {
+            const isOpen = expandedId === featuredTour.id;
+            const inSeason = featuredTour.seasons.includes(activeSeason);
             const photoSeason = inSeason
               ? activeSeason
-              : (act.seasons[0] ?? activeSeason);
+              : (featuredTour.seasons[0] ?? activeSeason);
             return (
               <article
-                key={act.id}
-                id={`explore-item-${act.id}`}
+                id={`explore-item-${featuredTour.id}`}
                 className="surface-card overflow-hidden"
               >
                 <button
                   type="button"
-                  onClick={() => toggleExpand(act.id)}
+                  onClick={() => toggleExpand(featuredTour.id)}
                   className="block w-full text-left"
                 >
-                  <div className="relative h-40 w-full overflow-hidden">
+                  <div className="relative h-56 w-full overflow-hidden">
                     <img
                       src={getSeasonalPhoto(
-                        act.image,
+                        featuredTour.image,
                         photoSeason,
-                        act.seasonalImages
+                        featuredTour.seasonalImages
                       )}
-                      alt={act.name}
-                      loading="lazy"
+                      alt={featuredTour.name}
                       className="night-media-filter animate-photo-reveal h-full w-full object-cover"
                     />
                     <div
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, rgba(16,16,14,0.1) 40%, rgba(16,16,14,0.8) 100%)",
+                          "linear-gradient(180deg, rgba(10,14,18,0.12) 25%, rgba(10,14,18,0.88) 100%)",
                       }}
                     />
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                      <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-white backdrop-blur-md">
-                        {act.duration}
+                    <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
+                      <span
+                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md"
+                        style={{
+                          background: "var(--season-primary)",
+                          color: "var(--season-ink)",
+                        }}
+                      >
+                        <Sparkles strokeWidth={2.2} className="h-3 w-3" />
+                        Featured · {HUB_DISPLAY_LABEL[featuredTour.hub] ?? "Abisko"}
                       </span>
-                      {act.bookAhead && (
-                        <span className="rounded-full bg-black/50 px-2.5 py-0.5 text-[10px] font-medium text-amber-200 backdrop-blur-md">
+                      {featuredTour.bookAhead && (
+                        <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-amber-200 backdrop-blur-md">
                           Book ahead
                         </span>
                       )}
-                      {!inSeason && (
-                        <span className="rounded-full bg-black/65 px-2.5 py-0.5 text-[10px] font-medium text-white/80 backdrop-blur-md">
-                          Other season
-                        </span>
-                      )}
                     </div>
-                    <div className="absolute inset-x-4 bottom-3 text-white">
-                      <h2 className="text-base font-bold text-white">
-                        {act.name}
+                    <div className="absolute inset-x-4 bottom-3.5 text-white">
+                      <h2 className="font-display text-xl font-extrabold text-white">
+                        {featuredTour.name}
                       </h2>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start justify-between gap-2.5 px-4 py-3 text-xs">
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="mono-num leading-snug font-semibold text-[var(--text-primary)]">
-                        {act.priceGuide}
+                      <p className="mono-num mt-1 text-xs font-semibold text-white/90">
+                        {featuredTour.duration} · {featuredTour.priceGuide}
                       </p>
-                      {!isOpen && (
-                        <p className="leading-relaxed text-[var(--text-secondary)]">
-                          {act.summary}
-                        </p>
-                      )}
                     </div>
-                    <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
-                      {isOpen ? (
-                        <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                      )}
-                    </span>
                   </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(featuredTour.id)}
+                  className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left text-xs font-bold text-[var(--season-primary)]"
+                >
+                  <span>{isOpen ? "Hide details" : "Details & booking"}</span>
+                  {isOpen ? (
+                    <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                  ) : (
+                    <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                  )}
                 </button>
 
                 {isOpen && (
                   <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                    {act.provider && (
-                      <p className="font-medium text-[var(--season-primary)]">
-                        {act.provider}
+                    {featuredTour.provider && (
+                      <p className="font-semibold text-[var(--season-primary)]">
+                        {featuredTour.provider}
                       </p>
                     )}
                     <p className="leading-relaxed text-[var(--text-secondary)]">
-                      {act.summary}
+                      {featuredTour.summary}
                     </p>
-                    <p className="text-[var(--text-secondary)]">
+                    <p className="text-[11.5px] text-[var(--text-secondary)]">
                       <strong className="font-semibold text-[var(--text-primary)]">
-                        Gear &amp; Note:{" "}
+                        Good to know:{" "}
                       </strong>
-                      {act.insiderTip}
+                      {featuredTour.insiderTip}
                     </p>
-                    {act.bookingUrl && (
+                    {featuredTour.bookingUrl && (
                       <a
-                        href={act.bookingUrl}
+                        href={featuredTour.bookingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
+                        className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-bold"
+                        style={{
+                          background: "var(--season-primary)",
+                          color: "var(--season-ink)",
+                        }}
                       >
-                        <span>Visit website</span>
-                        <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                        <span>Book / Visit website</span>
+                        <ExternalLink strokeWidth={2} className="h-3 w-3" />
                       </a>
                     )}
                   </div>
                 )}
               </article>
             );
-          })}
+          })()}
+
+          <div className="space-y-2">
+            {remainingTours.map((act) => {
+              const isOpen = expandedId === act.id;
+              const inSeason = act.seasons.includes(activeSeason);
+              const photoSeason = inSeason
+                ? activeSeason
+                : (act.seasons[0] ?? activeSeason);
+              return (
+                <article
+                  key={act.id}
+                  id={`explore-item-${act.id}`}
+                  className="surface-card overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(act.id)}
+                    className="flex w-full items-stretch text-left"
+                  >
+                    <div className="relative h-28 w-28 shrink-0 overflow-hidden">
+                      <img
+                        src={getSeasonalPhoto(
+                          act.image,
+                          photoSeason,
+                          act.seasonalImages
+                        )}
+                        alt={act.name}
+                        loading="lazy"
+                        className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                      />
+                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
+                        {HUB_DISPLAY_LABEL[act.hub] ?? "Abisko"}
+                      </span>
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="line-clamp-2 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                          {act.name}
+                        </h3>
+                        <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
+                          {isOpen ? (
+                            <ChevronUp strokeWidth={1.9} className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown strokeWidth={1.9} className="h-4 w-4" />
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
+                        <span className="mono-num font-bold text-[var(--text-primary)]">
+                          {act.duration}
+                        </span>
+                        <span className="text-[var(--text-muted)]">·</span>
+                        <span className="truncate font-medium text-[var(--text-secondary)]">
+                          {act.priceGuide.split("·")[0].trim()}
+                        </span>
+                        {!inSeason && (
+                          <span className="rounded-full bg-[var(--bg-surface-elevated)] px-1.5 py-0.5 text-[9.5px] font-semibold text-[var(--text-muted)]">
+                            Other season
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                      {act.provider && (
+                        <p className="font-semibold text-[var(--season-primary)]">
+                          {act.provider}
+                        </p>
+                      )}
+                      <p className="leading-relaxed text-[var(--text-secondary)]">
+                        {act.summary}
+                      </p>
+                      <p className="text-[11.5px] text-[var(--text-secondary)]">
+                        <strong className="font-semibold text-[var(--text-primary)]">
+                          Good to know:{" "}
+                        </strong>
+                        {act.insiderTip}
+                      </p>
+                      {act.bookingUrl && (
+                        <a
+                          href={act.bookingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-bold text-[var(--season-primary)]"
+                        >
+                          <span>Book / Visit website</span>
+                          <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+
+          {filteredActivities.length === 0 && (
+            <div className="surface-card p-5 text-center text-xs text-[var(--text-secondary)]">
+              No {season.shortName.toLowerCase()} tours for this area — try tapping &quot;All seasons&quot;.
+            </div>
+          )}
         </section>
       )}
 
-      {/* 4. STAY, EAT, TRAVEL, PRACTICAL & ABOUT (MERGED GUIDE) */}
+      {/* 4. STAY, EAT, TRAVEL, GEAR & ABOUT (EMBEDDED GUIDE) */}
       {isGuideSubTab(subTab) && (
         <GuideTab
           embedded
@@ -845,7 +1166,7 @@ export function ExploreTab({
           onSelectSeason={onSelectSeason}
           savedIds={savedIds}
           onToggleSave={onToggleSave}
-          onLocateOnMap={handleLocateOnMap}
+          onLocateOnMap={onLocateOnMap}
           focusItemId={focusItemId}
         />
       )}
