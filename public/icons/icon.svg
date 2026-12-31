@@ -1,179 +1,150 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <!-- Soft Nordic Twilight Sky -->
-    <linearGradient id="sky" x1="0" y1="0" x2="0.18" y2="1">
-      <stop offset="0%" stop-color="#274156"/>
-      <stop offset="44%" stop-color="#477084"/>
-      <stop offset="70%" stop-color="#8bb0b5"/>
-      <stop offset="86%" stop-color="#ead5bf"/>
-      <stop offset="100%" stop-color="#d8e4e6"/>
+    <!-- Soft Airy Nordic Dawn / Twilight Sky -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0.12" y2="1">
+      <stop offset="0%" stop-color="#5d7f97"/>
+      <stop offset="38%" stop-color="#87aab8"/>
+      <stop offset="68%" stop-color="#bfd2d2"/>
+      <stop offset="86%" stop-color="#f1dfd0"/>
+      <stop offset="100%" stop-color="#e4eae8"/>
     </linearGradient>
 
-    <!-- Wide filter regions so blurs never clip -->
-    <filter id="auroraBlur" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="18"/>
+    <filter id="cloudBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="24"/>
     </filter>
     <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="14"/>
+      <feGaussianBlur stdDeviation="16"/>
     </filter>
 
-    <linearGradient id="auroraRibbon1" x1="0" y1="0" x2="1" y2="0.1">
-      <stop offset="0%" stop-color="#7fe0c8" stop-opacity="0"/>
-      <stop offset="26%" stop-color="#8be6cf" stop-opacity="0.68"/>
-      <stop offset="56%" stop-color="#b8f0d8" stop-opacity="0.78"/>
-      <stop offset="82%" stop-color="#9ad5f0" stop-opacity="0.48"/>
-      <stop offset="100%" stop-color="#9ad5f0" stop-opacity="0"/>
+    <!-- Very Gentle Diffused Aurora Veil -->
+    <linearGradient id="auroraSoft" x1="0" y1="0" x2="1" y2="0.1">
+      <stop offset="0%" stop-color="#b4eedc" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#baf0de" stop-opacity="0.62"/>
+      <stop offset="58%" stop-color="#d2f4e8" stop-opacity="0.72"/>
+      <stop offset="85%" stop-color="#bde5f2" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#bde5f2" stop-opacity="0"/>
     </linearGradient>
 
-    <linearGradient id="auroraRibbon2" x1="0" y1="0.2" x2="1" y2="0">
-      <stop offset="0%" stop-color="#b9e6d8" stop-opacity="0"/>
-      <stop offset="38%" stop-color="#8de2ca" stop-opacity="0.38"/>
-      <stop offset="74%" stop-color="#a8c9ea" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="#a8c9ea" stop-opacity="0"/>
+    <!-- Soft Far Foothills -->
+    <linearGradient id="farHills" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#8faab6" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#b7cacd" stop-opacity="0.25"/>
     </linearGradient>
 
-    <linearGradient id="farRange" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#5d7f91" stop-opacity="0.62"/>
-      <stop offset="100%" stop-color="#8aa8b4" stop-opacity="0.32"/>
+    <!-- Calm Muted Lapporten Silhouette -->
+    <linearGradient id="lapporten" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#4c6b80"/>
+      <stop offset="62%" stop-color="#608196"/>
+      <stop offset="100%" stop-color="#7c9aa8"/>
     </linearGradient>
 
-    <linearGradient id="lapportenFill" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#2c4658"/>
-      <stop offset="68%" stop-color="#355568"/>
-      <stop offset="100%" stop-color="#486a7a"/>
+    <!-- Soft Blended Mist Light on Peaks -->
+    <linearGradient id="peakMist" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#f7f4ee" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#f7f4ee" stop-opacity="0"/>
     </linearGradient>
 
-    <linearGradient id="snowCap" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#f7f5f0" stop-opacity="0.88"/>
-      <stop offset="100%" stop-color="#dbe7ea" stop-opacity="0.08"/>
+    <!-- Seamless Valley Haze -->
+    <linearGradient id="haze" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#eef0ec" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#eef0ec" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#eef0ec" stop-opacity="0"/>
     </linearGradient>
 
-    <linearGradient id="mistBand" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#e5ecea" stop-opacity="0"/>
-      <stop offset="50%" stop-color="#e5ecea" stop-opacity="0.34"/>
-      <stop offset="100%" stop-color="#e5ecea" stop-opacity="0"/>
-    </linearGradient>
-
+    <!-- Serene Lake Torneträsk -->
     <linearGradient id="lake" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#7fa1ae"/>
-      <stop offset="30%" stop-color="#4e7487"/>
-      <stop offset="100%" stop-color="#254051"/>
+      <stop offset="0%" stop-color="#a6c0c7"/>
+      <stop offset="34%" stop-color="#7d9eaf"/>
+      <stop offset="100%" stop-color="#4f7287"/>
     </linearGradient>
 
-    <linearGradient id="waterReflect" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#f0dfcb" stop-opacity="0.38"/>
-      <stop offset="55%" stop-color="#9fe3cf" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#9fe3cf" stop-opacity="0"/>
+    <!-- Soft Lake Reflection Glow -->
+    <linearGradient id="reflectGlow" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#f6e7d7" stop-opacity="0.55"/>
+      <stop offset="52%" stop-color="#c6f0e3" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#c6f0e3" stop-opacity="0"/>
     </linearGradient>
 
-    <linearGradient id="foreHill" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#1f3544"/>
-      <stop offset="100%" stop-color="#152632"/>
+    <!-- Gentle Foreground Curve -->
+    <linearGradient id="shore" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#426176"/>
+      <stop offset="100%" stop-color="#355064"/>
     </linearGradient>
   </defs>
 
-  <!-- Soft Sky Canvas -->
+  <!-- Soft Sky -->
   <rect width="512" height="512" fill="url(#sky)"/>
 
-  <!-- Whisper of Aurora Ribbons (smoothly faded edges) -->
+  <!-- Cloud-Soft Aurora Veil (no hard line) -->
   <path
-    d="M36 196 C 122 138, 212 188, 298 138 C 366 98, 424 128, 480 112"
+    d="M28 190 C 122 132, 212 184, 304 134 C 374 96, 428 128, 488 110"
     fill="none"
-    stroke="url(#auroraRibbon1)"
-    stroke-width="38"
+    stroke="url(#auroraSoft)"
+    stroke-width="48"
     stroke-linecap="round"
-    filter="url(#auroraBlur)"
+    filter="url(#cloudBlur)"
   />
   <path
-    d="M72 198 C 148 148, 224 190, 306 142 C 368 106, 422 132, 464 118"
+    d="M64 198 C 148 148, 224 190, 310 144 C 374 110, 422 136, 466 122"
     fill="none"
-    stroke="url(#auroraRibbon1)"
-    stroke-width="8"
+    stroke="#e2f7f0"
+    stroke-width="18"
     stroke-linecap="round"
-    opacity="0.72"
+    opacity="0.34"
+    filter="url(#softGlow)"
   />
+
+  <!-- Soft Warm Glow Inside Lapporten Gap -->
+  <ellipse cx="256" cy="312" rx="185" ry="70" fill="#f7e5d2" opacity="0.46" filter="url(#softGlow)"/>
+
+  <!-- Tiny Soft Star Dots (no sharp diamond spikes) -->
+  <circle cx="372" cy="84" r="5" fill="#fffaf2" opacity="0.86"/>
+  <circle cx="372" cy="84" r="12" fill="#fffaf2" opacity="0.22" filter="url(#softGlow)"/>
+  <circle cx="148" cy="112" r="3" fill="#fffaf2" opacity="0.62"/>
+  <circle cx="286" cy="86" r="2.5" fill="#fffaf2" opacity="0.54"/>
+  <circle cx="206" cy="144" r="2.2" fill="#fffaf2" opacity="0.44"/>
+
+  <!-- Soft Distant Hills -->
   <path
-    d="M54 228 C 150 184, 248 224, 350 184 C 402 164, 444 170, 476 160"
-    fill="none"
-    stroke="url(#auroraRibbon2)"
-    stroke-width="26"
-    stroke-linecap="round"
-    filter="url(#auroraBlur)"
+    d="M0 338 L0 296 C 72 272, 138 282, 202 298 C 246 308, 276 304, 330 286 C 398 264, 458 274, 512 296 L512 338 Z"
+    fill="url(#farHills)"
   />
 
-  <!-- Soft Warm Horizon Glow centered behind Lapporten -->
-  <ellipse cx="256" cy="316" rx="190" ry="64" fill="#f3dcc1" opacity="0.32" filter="url(#softGlow)"/>
-
-  <!-- Delicate North Star high in clear twilight sky -->
-  <path
-    d="M372 60 L375.2 72.8 L388 76 L375.2 79.2 L372 92 L368.8 79.2 L356 76 L368.8 72.8 Z"
-    fill="#faf7f0"
-    opacity="0.92"
-  />
-  <circle cx="144" cy="108" r="2.6" fill="#faf7f0" opacity="0.62"/>
-  <circle cx="288" cy="82" r="2.2" fill="#faf7f0" opacity="0.54"/>
-  <circle cx="204" cy="140" r="1.8" fill="#faf7f0" opacity="0.46"/>
-
-  <!-- Soft Distant Foothills -->
-  <path
-    d="M0 338 L0 296 C 68 272, 134 282, 198 296 C 242 306, 274 304, 326 286 C 394 262, 456 274, 512 294 L512 338 Z"
-    fill="url(#farRange)"
-  />
-
-  <!-- Soft Iconic Lapporten (U-shaped glacial gate) -->
+  <!-- Gentle Rounded Iconic Lapporten -->
   <path
     d="M0 356
-       L0 304
-       C 56 276, 118 228, 152 216
-       C 172 209, 186 212, 196 226
-       L222 268
-       C 238 294, 276 294, 294 266
-       L324 218
-       C 336 198, 356 198, 372 216
-       C 408 256, 462 282, 512 304
+       L0 306
+       C 56 278, 114 234, 150 220
+       C 172 212, 188 216, 198 232
+       L222 270
+       C 238 296, 274 296, 292 270
+       L322 222
+       C 336 202, 358 202, 376 220
+       C 412 256, 464 282, 512 304
        L512 356
        Z"
-    fill="url(#lapportenFill)"
+    fill="url(#lapporten)"
   />
 
-  <!-- Gentle Snow-lit Ridges -->
+  <!-- Soft Mist Wash on Upper Slopes (zero sharp cutout triangles) -->
+  <ellipse cx="162" cy="240" rx="44" ry="26" fill="url(#peakMist)" filter="url(#softGlow)"/>
+  <ellipse cx="352" cy="236" rx="46" ry="28" fill="url(#peakMist)" filter="url(#softGlow)"/>
+
+  <!-- Seamless Valley Mist Band -->
+  <rect x="0" y="318" width="512" height="62" fill="url(#haze)"/>
+
+  <!-- Serene Lake Torneträsk -->
+  <rect x="0" y="350" width="512" height="162" fill="url(#lake)"/>
+
+  <!-- Diffused Reflection of Lapporten Sky & Aurora -->
+  <ellipse cx="256" cy="368" rx="132" ry="38" fill="url(#reflectGlow)" filter="url(#softGlow)"/>
+  <ellipse cx="256" cy="396" rx="96" ry="8" fill="#f7f4ee" opacity="0.28" filter="url(#softGlow)"/>
+  <ellipse cx="256" cy="418" rx="68" ry="5" fill="#d9f0ea" opacity="0.24" filter="url(#softGlow)"/>
+
+  <!-- Soft Rolling Foreground Shore -->
   <path
-    d="M152 216
-       C 172 209, 186 212, 196 226
-       L220 264
-       C 202 252, 178 242, 158 248
-       C 138 254, 114 274, 86 288
-       C 112 258, 136 226, 152 216 Z"
-    fill="url(#snowCap)"
-  />
-  <path
-    d="M324 218
-       C 336 198, 356 198, 372 216
-       C 394 240, 422 262, 454 278
-       C 418 268, 386 254, 360 242
-       C 344 235, 330 238, 314 252 Z"
-    fill="url(#snowCap)"
-  />
-
-  <!-- Seamless Valley Mist Band (no edge clipping) -->
-  <rect x="0" y="322" width="512" height="52" fill="url(#mistBand)"/>
-
-  <!-- Calm Lake Torneträsk -->
-  <rect x="0" y="348" width="512" height="164" fill="url(#lake)"/>
-
-  <!-- Soft Water Reflection inside Lapporten Gap -->
-  <ellipse cx="256" cy="368" rx="112" ry="26" fill="url(#waterReflect)"/>
-
-  <!-- Gentle Shimmering Lake Ripples -->
-  <rect x="118" y="368" width="276" height="5" rx="2.5" fill="#f7f4ee" opacity="0.46"/>
-  <rect x="158" y="388" width="196" height="4" rx="2" fill="#d4ebe6" opacity="0.34"/>
-  <rect x="196" y="408" width="120" height="3.5" rx="1.75" fill="#b4e0d8" opacity="0.24"/>
-  <rect x="224" y="426" width="64" height="3" rx="1.5" fill="#b4e0d8" opacity="0.16"/>
-
-  <!-- Soft Rolling Foreground Shore (gentle continuous curve) -->
-  <path
-    d="M0 454 C 110 434, 188 474, 256 476 C 324 478, 404 432, 512 448 L512 512 L0 512 Z"
-    fill="url(#foreHill)"
-    opacity="0.88"
+    d="M0 458 C 118 438, 192 476, 256 478 C 324 480, 404 436, 512 452 L512 512 L0 512 Z"
+    fill="url(#shore)"
+    opacity="0.72"
   />
 </svg>

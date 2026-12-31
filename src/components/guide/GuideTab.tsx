@@ -21,13 +21,11 @@ import {
   Moon,
   PhoneCall,
   Plane,
-  Search,
   Shirt,
   ShoppingBasket,
   Square,
   Ticket,
   TrainFront,
-  X,
 } from "lucide-react";
 import type { GuideSubTabId, HubId, SeasonId } from "@/lib/types";
 import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
@@ -93,14 +91,6 @@ const TRANSPORT_FILTERS: { id: TransportFilter; label: string }[] = [
   { id: "bus", label: "Buses" },
   { id: "taxi", label: "Taxi" },
   { id: "other", label: "Flights & Car" },
-];
-
-const ROUTE_FILTERS: { id: RouteFilter; label: string }[] = [
-  { id: "all", label: "All routes" },
-  { id: "kiruna-airport", label: "Kiruna Airport" },
-  { id: "stockholm", label: "Stockholm" },
-  { id: "narvik", label: "Narvik" },
-  { id: "local", label: "Local / Valley" },
 ];
 
 function getTransportIcon(id: string, category: TransportCategory) {
@@ -689,13 +679,18 @@ export function GuideTab({
           <TransportRoutePlanner />
 
           {/* 2. All Transport Services & Direct Ticket Directory */}
-          <div className="surface-card space-y-2.5 p-4">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-extrabold text-[var(--text-primary)]">
-                All Transport Services &amp; Tickets
-              </p>
+          <div className="space-y-2.5 pt-2">
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div>
+                <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+                  Directory
+                </p>
+                <h3 className="font-display text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
+                  Operators &amp; Tickets
+                </h3>
+              </div>
               <span className="mono-num text-[10.5px] font-semibold text-[var(--text-muted)]">
-                {filteredTransport.length} options
+                {filteredTransport.length} services
               </span>
             </div>
 
@@ -714,7 +709,7 @@ export function GuideTab({
                     style={{
                       background: active
                         ? "var(--season-primary)"
-                        : "var(--bg-surface-subtle)",
+                        : "var(--bg-surface-solid)",
                       color: active
                         ? "var(--season-ink)"
                         : "var(--text-secondary)",
@@ -724,57 +719,6 @@ export function GuideTab({
                     }}
                   >
                     {f.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative">
-              <Search
-                strokeWidth={2}
-                className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--season-primary)]"
-              />
-              <input
-                type="search"
-                value={transportQuery}
-                onChange={(e) => setTransportQuery(e.target.value)}
-                placeholder="Filter by operator, Bus 91, sleeper, taxi…"
-                className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] py-2 pr-8 pl-9 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--season-primary)] focus:outline-none"
-              />
-              {transportQuery && (
-                <button
-                  type="button"
-                  aria-label="Clear transport search"
-                  onClick={() => setTransportQuery("")}
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-muted)]"
-                >
-                  <X strokeWidth={2} className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-              {ROUTE_FILTERS.map((r) => {
-                const active = routeFilter === r.id;
-                return (
-                  <button
-                    key={r.id}
-                    type="button"
-                    onClick={() => setRouteFilter(r.id)}
-                    className="shrink-0 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition-colors"
-                    style={{
-                      background: active
-                        ? "var(--season-primary-soft)"
-                        : "transparent",
-                      color: active
-                        ? "var(--season-primary)"
-                        : "var(--text-muted)",
-                      borderColor: active
-                        ? "var(--season-primary)"
-                        : "var(--border-subtle)",
-                    }}
-                  >
-                    {r.label}
                   </button>
                 );
               })}

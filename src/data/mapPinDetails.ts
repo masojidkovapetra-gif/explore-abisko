@@ -37,7 +37,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
       "Abisko National Park's official visitor center with exhibitions, a shop, a library, and rangers giving live route tips. Outside you'll find park info boards and a 3-D terrain model of the national park.",
     note: "Midwinter (1 Dec–13 Feb): Tue, Thu & Sat 14:00–17:00 · Late winter (from 15 Feb): 13:00–17:00 · Autumn (1–26 Sep): Tue–Sat 09:00–17:00.",
     actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
-    actionLabel: "Park Info",
+    actionLabel: "National Park",
   },
   "map-explorer-points": {
     image: "./images/place-abisko-park.jpg",
@@ -63,7 +63,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
       "Sensitive Arctic wetland where the Abiskojåkka river empties into Lake Torneträsk. Protected breeding ground for migratory birds — strictly closed to all entry from 1 May through 31 July.",
     note: "Observe from the Fågelkullen overlook and the Torneträsk shore trail instead.",
     actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
-    actionLabel: "Park Rules",
+    actionLabel: "National Park Rules",
   },
   "map-fjallboden": {
     image: "./images/eat-fjallboden.jpg",

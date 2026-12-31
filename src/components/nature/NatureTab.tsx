@@ -61,7 +61,7 @@ const CHAPTERS: {
   label: string;
   Icon: AbiskoIconComponent;
 }[] = [
-  { id: "rules", label: "Park", Icon: KungsledenGateIcon },
+  { id: "rules", label: "National Park", Icon: KungsledenGateIcon },
   { id: "animals", label: "Wildlife", Icon: ReindeerNatureIcon },
   { id: "flowers", label: "Flora", Icon: CloudberryIcon },
   { id: "mountains", label: "Peaks", Icon: LapportenIcon },

@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import {
-  ArrowLeftRight,
+  ArrowUpDown,
   Bus,
   CarTaxiFront,
+  ChevronRight,
   Clock,
   ExternalLink,
   Footprints,
@@ -12,10 +13,6 @@ import {
   Ticket,
   TrainFront,
 } from "lucide-react";
-import {
-  MalmbananBannerGraphic,
-  SamiDuodjiRibbon,
-} from "@/components/today/ArcticGraphics";
 
 export type TravelStopId =
   | "krn"
@@ -459,42 +456,134 @@ export function TransportRoutePlanner() {
   const fromInfo = STOPS.find((s) => s.id === fromStop);
   const toInfo = STOPS.find((s) => s.id === toStop);
 
+  const modeBadgeColor = (icon: RoutePlanOption["icon"]) => {
+    if (icon === "train") return { bg: "rgba(18,79,124,0.12)", fg: "#124f7c" };
+    if (icon === "bus") return { bg: "rgba(15,118,110,0.12)", fg: "#0f766e" };
+    if (icon === "flight") return { bg: "rgba(2,132,199,0.12)", fg: "#0369a1" };
+    if (icon === "walk") return { bg: "rgba(22,101,52,0.12)", fg: "#166534" };
+    return { bg: "rgba(71,85,105,0.12)", fg: "#334155" };
+  };
+
   return (
     <section
       id="transport-ab-planner"
       aria-label="A to B transport route planner"
-      className="surface-card overflow-hidden"
+      className="space-y-3"
     >
-      {/* Malmbanan Arctic Railway + Lapporten Header */}
-      <div
-        className="today-vivid-card relative overflow-hidden px-4 py-3.5 text-white"
-        style={{ background: "var(--season-banner)" }}
-      >
-        <MalmbananBannerGraphic />
-        <div className="relative flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/18 text-white ring-1 ring-white/25 backdrop-blur-xs">
-              <Navigation strokeWidth={2} className="h-4.5 w-4.5" />
-            </span>
-            <div>
-              <h2 className="font-display text-[17px] leading-tight font-extrabold text-white">
-                Travel Planner (A → B)
-              </h2>
-              <p className="text-[11px] font-medium text-white/84">
-                Compare trains, airport shuttles, Bus 91 &amp; taxis
-              </p>
+      {/* Clean Minimal Header */}
+      <div className="flex items-center justify-between gap-2 px-0.5">
+        <div>
+          <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+            Getting around
+          </p>
+          <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
+            Travel Planner
+          </h2>
+        </div>
+        <span
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+          style={{
+            background: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+            color: "var(--season-primary)",
+          }}
+        >
+          <Navigation strokeWidth={2} className="h-[18px] w-[18px]" />
+        </span>
+      </div>
+
+      {/* Modern Transit Card: Dot -> Dashed Rail -> Pin + Floating Swap Button */}
+      <div className="surface-card overflow-hidden p-3.5">
+        <div className="relative">
+          <div className="flex items-stretch gap-3">
+            {/* Vertical route rail indicator */}
+            <div className="flex flex-col items-center py-3.5">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-full ring-4"
+                style={{
+                  background: "var(--season-primary)",
+                  boxShadow:
+                    "0 0 0 4px color-mix(in srgb, var(--season-primary) 16%, transparent 84%)",
+                }}
+              />
+              <span className="my-1.5 w-0 flex-1 border-l-2 border-dashed border-[var(--border-strong)]" />
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-sm border-2 bg-[var(--bg-surface-solid)]"
+                style={{ borderColor: "var(--season-primary)" }}
+              />
+            </div>
+
+            {/* Stacked From / To inputs */}
+            <div className="min-w-0 flex-1 divide-y divide-[var(--border-subtle)] pr-10">
+              <div className="pb-2.5">
+                <label
+                  htmlFor="planner-from-select"
+                  className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]"
+                >
+                  From
+                </label>
+                <select
+                  id="planner-from-select"
+                  value={fromStop}
+                  onChange={(e) => handleChangeFrom(e.target.value as TravelStopId)}
+                  className="mt-0.5 w-full appearance-none bg-transparent text-[14px] font-bold text-[var(--text-primary)] focus:outline-none"
+                >
+                  {STOPS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                {fromInfo && (
+                  <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
+                    {fromInfo.hubHint}
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-2.5">
+                <label
+                  htmlFor="planner-to-select"
+                  className="block text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--text-muted)]"
+                >
+                  To
+                </label>
+                <select
+                  id="planner-to-select"
+                  aria-label="To (B)"
+                  value={toStop}
+                  onChange={(e) => handleChangeTo(e.target.value as TravelStopId)}
+                  className="mt-0.5 w-full appearance-none bg-transparent text-[14px] font-bold text-[var(--text-primary)] focus:outline-none"
+                >
+                  {STOPS.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+                {toInfo && (
+                  <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
+                    {toInfo.hubHint}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
-          <span className="mono-num rounded-full bg-white/16 px-2.5 py-0.5 text-[10px] font-bold text-white/92 ring-1 ring-white/20">
-            E10 · Rail
-          </span>
-        </div>
-      </div>
-      <SamiDuodjiRibbon />
 
-      <div className="space-y-3.5 p-4">
-        {/* Popular 1-Tap Route Presets */}
-        <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          {/* Floating Circular Swap Button */}
+          <button
+            type="button"
+            id="transport-swap-btn"
+            onClick={handleSwap}
+            aria-label="Swap origin and destination"
+            title="Swap From and To"
+            className="absolute top-1/2 right-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--season-primary)] shadow-sm transition-transform active:scale-90"
+          >
+            <ArrowUpDown strokeWidth={2.1} className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Subtle 1-Tap Popular Route Chips */}
+        <div className="mt-3 flex flex-wrap gap-1.5 border-t border-[var(--border-subtle)] pt-3">
           {QUICK_PRESETS.map((p) => {
             const active = fromStop === p.from && toStop === p.to;
             return (
@@ -505,15 +594,13 @@ export function TransportRoutePlanner() {
                   setFromStop(p.from);
                   setToStop(p.to);
                 }}
-                className="shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-bold transition-colors"
+                className="rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition-colors"
                 style={{
                   background: active
                     ? "var(--season-primary)"
                     : "var(--bg-surface-subtle)",
                   color: active ? "var(--season-ink)" : "var(--text-secondary)",
-                  borderColor: active
-                    ? "transparent"
-                    : "var(--border-subtle)",
+                  borderColor: active ? "transparent" : "var(--border-subtle)",
                 }}
               >
                 {p.label}
@@ -521,166 +608,103 @@ export function TransportRoutePlanner() {
             );
           })}
         </div>
+      </div>
 
-        {/* From (A) ⇄ To (B) Selector Box */}
-        <div className="relative space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3">
-          <div>
-            <label
-              htmlFor="planner-from-select"
-              className="block text-[10px] font-extrabold uppercase tracking-[0.09em] text-[var(--text-muted)]"
-            >
-              From (A)
-            </label>
-            <select
-              id="planner-from-select"
-              value={fromStop}
-              onChange={(e) => handleChangeFrom(e.target.value as TravelStopId)}
-              className="mt-1 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-3 py-2 pr-10 text-xs font-bold text-[var(--text-primary)] focus:border-[var(--season-primary)] focus:outline-none"
-            >
-              {STOPS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            {fromInfo && (
-              <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
-                {fromInfo.hubHint}
-              </p>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2">
-            <span className="text-[10px] font-extrabold uppercase tracking-[0.09em] text-[var(--text-muted)]">
-              To (B)
-            </span>
-            <button
-              type="button"
-              id="transport-swap-btn"
-              onClick={handleSwap}
-              className="inline-flex items-center gap-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-2.5 py-0.5 text-[10.5px] font-bold text-[var(--season-primary)] active:scale-95"
-              title="Swap From and To"
-            >
-              <ArrowLeftRight strokeWidth={2} className="h-3 w-3" />
-              <span>Swap A ⇄ B</span>
-            </button>
-          </div>
-
-          <div>
-            <select
-              id="planner-to-select"
-              aria-label="To (B)"
-              value={toStop}
-              onChange={(e) => handleChangeTo(e.target.value as TravelStopId)}
-              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] focus:border-[var(--season-primary)] focus:outline-none"
-            >
-              {STOPS.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-            {toInfo && (
-              <p className="mt-0.5 text-[10.5px] text-[var(--text-muted)]">
-                {toInfo.hubHint}
-              </p>
-            )}
-          </div>
+      {/* Route Comparison Results */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-1 text-[11px]">
+          <span className="inline-flex items-center gap-1 font-bold text-[var(--text-primary)]">
+            <span>{fromInfo?.shortLabel}</span>
+            <ChevronRight strokeWidth={2.2} className="h-3.5 w-3.5 text-[var(--text-muted)]" />
+            <span>{toInfo?.shortLabel}</span>
+          </span>
+          <span className="mono-num text-[10.5px] font-semibold text-[var(--text-muted)]">
+            {routes.length} {routes.length === 1 ? "option" : "options"}
+          </span>
         </div>
 
-        {/* Step-by-Step Route Results */}
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between px-0.5 text-[11px]">
-            <span className="font-extrabold text-[var(--text-primary)]">
-              Best ways: {fromInfo?.shortLabel} → {toInfo?.shortLabel}
-            </span>
-            <span className="mono-num font-semibold text-[var(--text-muted)]">
-              {routes.length} {routes.length === 1 ? "option" : "options"}
-            </span>
-          </div>
-
-          {routes.map((opt) => {
-            const b = badgeColors(opt.badgeTone);
-            return (
-              <div
-                key={opt.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-3.5 text-xs"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex min-w-0 items-start gap-2.5">
+        {routes.map((opt) => {
+          const b = badgeColors(opt.badgeTone);
+          const mc = modeBadgeColor(opt.icon);
+          return (
+            <article
+              key={opt.id}
+              className="surface-card space-y-2.5 rounded-[20px] p-3.5 text-xs"
+            >
+              <div className="flex items-start justify-between gap-2.5">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  <span
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                    style={{ background: mc.bg, color: mc.fg }}
+                  >
+                    <ModeGlyph icon={opt.icon} />
+                  </span>
+                  <div className="min-w-0">
                     <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{
-                        background: "var(--season-primary-soft)",
-                        color: "var(--season-primary)",
-                      }}
+                      className="mono-num inline-block rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.07em]"
+                      style={{ background: b.bg, color: b.fg }}
                     >
-                      <ModeGlyph icon={opt.icon} />
+                      {opt.badge}
                     </span>
-                    <div className="min-w-0">
-                      <span
-                        className="inline-block rounded-full px-2 py-0.5 text-[9.5px] font-extrabold uppercase tracking-wider"
-                        style={{ background: b.bg, color: b.fg }}
-                      >
-                        {opt.badge}
-                      </span>
-                      <h3 className="mt-1 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
-                        {opt.title}
-                      </h3>
-                    </div>
+                    <h3 className="mt-1 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                      {opt.title}
+                    </h3>
                   </div>
                 </div>
+              </div>
 
-                <div className="mono-num mt-2.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-surface-solid)] px-2 py-1 text-[var(--text-primary)]">
-                    <Clock strokeWidth={2} className="h-3 w-3 text-[var(--season-primary)]" />
-                    {opt.duration}
-                  </span>
-                  <span className="rounded-lg bg-[var(--bg-surface-solid)] px-2 py-1 text-[var(--season-primary)]">
-                    {opt.price}
-                  </span>
-                </div>
+              {/* Clean Stats Strip */}
+              <div className="mono-num flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-0.5 text-[var(--text-primary)]">
+                  <Clock strokeWidth={2} className="h-3 w-3 text-[var(--season-primary)]" />
+                  {opt.duration}
+                </span>
+                <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-0.5 text-[var(--season-primary)]">
+                  {opt.price}
+                </span>
+              </div>
 
-                <p className="mt-2 font-semibold text-[var(--text-primary)]">
+              <div className="space-y-1 text-[11.5px] leading-relaxed">
+                <p className="font-semibold text-[var(--text-primary)]">
                   {opt.steps}
                 </p>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                <p className="text-[var(--text-secondary)]">
                   {opt.tip}
                 </p>
-
-                {(opt.cta || opt.phone) && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    {opt.cta && (
-                      <a
-                        href={opt.cta.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[11.5px] font-bold transition-transform active:scale-95"
-                        style={{
-                          background: "var(--season-primary)",
-                          color: "var(--season-ink)",
-                        }}
-                      >
-                        <Ticket strokeWidth={2} className="h-3.5 w-3.5" />
-                        <span>{opt.cta.label}</span>
-                        <ExternalLink strokeWidth={1.9} className="h-3 w-3" />
-                      </a>
-                    )}
-                    {opt.phone && (
-                      <a
-                        href={`tel:${opt.phone}`}
-                        className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-solid)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--text-primary)]"
-                      >
-                        <PhoneCall strokeWidth={1.9} className="h-3 w-3 text-[var(--season-primary)]" />
-                        <span>Call Taxi</span>
-                      </a>
-                    )}
-                  </div>
-                )}
               </div>
-            );
-          })}
-        </div>
+
+              {(opt.cta || opt.phone) && (
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {opt.cta && (
+                    <a
+                      href={opt.cta.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-bold transition-transform active:scale-95"
+                      style={{
+                        background: "var(--season-primary)",
+                        color: "var(--season-ink)",
+                      }}
+                    >
+                      <Ticket strokeWidth={2} className="h-3.5 w-3.5" />
+                      <span>{opt.cta.label}</span>
+                      <ExternalLink strokeWidth={1.9} className="h-3 w-3" />
+                    </a>
+                  )}
+                  {opt.phone && (
+                    <a
+                      href={`tel:${opt.phone}`}
+                      className="mono-num inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-[11px] font-bold text-[var(--text-primary)]"
+                    >
+                      <PhoneCall strokeWidth={1.9} className="h-3 w-3 text-[var(--season-primary)]" />
+                      <span>Call Taxi</span>
+                    </a>
+                  )}
+                </div>
+              )}
+            </article>
+          );
+        })}
       </div>
     </section>
   );
