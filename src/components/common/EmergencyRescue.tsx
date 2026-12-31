@@ -162,7 +162,7 @@ function EmergencyModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Always-visible compact SOS / 112 pill for the top bar on every screen */
+/** Always-visible vibrant SOS / 112 pill for the top bar on every screen */
 export function EmergencyTopPill() {
   const [open, setOpen] = useState(false);
 
@@ -174,53 +174,59 @@ export function EmergencyTopPill() {
         onClick={() => setOpen(true)}
         aria-label="Emergency and Mountain Rescue (112)"
         title="Emergency & Mountain Rescue (112)"
-        className="mono-num inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-red-600 px-2.5 text-[10.5px] font-extrabold text-white shadow-xs transition-transform active:scale-95"
+        className="mono-num inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11.5px] font-black tracking-wide text-white shadow-md ring-2 ring-amber-300/80 transition-transform active:scale-95"
+        style={{
+          background: "linear-gradient(135deg, #ef4444 0%, #dc2626 55%, #be123c 100%)",
+          boxShadow: "0 4px 14px -2px rgba(220, 38, 38, 0.55)",
+        }}
       >
-        <PhoneCall strokeWidth={2.4} className="h-3 w-3" />
-        <span>112</span>
+        <PhoneCall strokeWidth={2.5} className="h-3.5 w-3.5 text-amber-200" />
+        <span>SOS 112</span>
       </button>
       {open && <EmergencyModal onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-/** Clear, unmistakable Emergency & Mountain Rescue card for Today and Good to Know */
+/** Vivid, colorful, unmistakable Emergency & Mountain Rescue card for Today and Good to Know */
 export function EmergencyRescueCard() {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <div
-        className="flex items-center justify-between gap-3 rounded-[20px] border px-3.5 py-3 shadow-xs"
+        className="flex items-center justify-between gap-3 rounded-[22px] px-4 py-3.5 text-white shadow-lg ring-1 ring-white/25"
         style={{
-          background:
-            "linear-gradient(135deg, rgba(220,38,38,0.10) 0%, var(--bg-surface) 100%)",
-          borderColor: "rgba(220, 38, 38, 0.28)",
+          background: "linear-gradient(135deg, #ef4444 0%, #dc2626 52%, #b91c1c 100%)",
+          boxShadow: "0 10px 26px -8px rgba(220, 38, 38, 0.55)",
         }}
       >
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-600 text-white shadow-xs">
-            <ShieldAlert strokeWidth={2.1} className="h-4.5 w-4.5" />
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/20 text-amber-200 ring-1 ring-white/30">
+            <ShieldAlert strokeWidth={2.3} className="h-5.5 w-5.5" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-[12.5px] font-extrabold text-[var(--text-primary)]">
+            <p className="mono-num text-[9.5px] font-black uppercase tracking-[0.14em] text-amber-200">
+              SOS · Works offline
+            </p>
+            <p className="truncate text-[14px] leading-tight font-black text-white">
               Emergency &amp; Mountain Rescue
             </p>
-            <p className="truncate text-[10.5px] font-medium text-[var(--text-secondary)]">
-              Call 112 · Medical 1177 · GPS helper
+            <p className="truncate text-[11px] font-medium text-white/90">
+              Medical 1177 · GPS coordinates helper
             </p>
           </div>
         </button>
 
         <a
           href="tel:112"
-          className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-red-600 px-3 py-1.5 text-[11px] font-extrabold text-white shadow-xs transition-transform active:scale-95"
+          className="mono-num inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-amber-300 px-3.5 py-2.5 text-[13px] font-black text-red-950 shadow-sm transition-transform active:scale-95"
         >
-          <PhoneCall strokeWidth={2.3} className="h-3 w-3" />
+          <PhoneCall strokeWidth={2.5} className="h-4 w-4" />
           <span>112</span>
         </a>
       </div>
