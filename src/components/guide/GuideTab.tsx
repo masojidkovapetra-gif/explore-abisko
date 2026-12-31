@@ -32,7 +32,6 @@ import { EAT_PLACES, STAY_PLACES } from "@/data/stayAndEat";
 import {
   GEAR_RENTALS,
   PACKING_ITEMS,
-  PARK_RULES,
   PRACTICAL_TIPS,
   TRANSPORT_OPTIONS,
   type TransportCategory,
@@ -669,18 +668,49 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 3. TRAVEL — A-to-B Route Planner + All Trains, Buses & Taxi Directory */}
+      {/* 3. TRAVEL — First-Timer Orientation, A→B Planner & Direct Ticket Directory */}
       {subTab === "transport" && (
-        <section className="space-y-3.5" aria-label="Trains, buses, and taxi">
-          {/* 1. Interactive A -> B Travel Route Planner */}
+        <section className="space-y-4" aria-label="Trains, buses, and taxi">
+          {/* 1. First-Timer Orientation: Abisko has two separate train stops */}
+          <div className="surface-card p-3.5">
+            <p className="mono-num text-[9.5px] font-bold uppercase tracking-[0.12em] text-[var(--season-primary)]">
+              Good to know first · 2 km apart
+            </p>
+            <h2 className="mt-0.5 text-[13.5px] font-extrabold text-[var(--text-primary)]">
+              Abisko Has Two Train Stops
+            </h2>
+            <div className="mt-2.5 grid grid-cols-2 gap-2 text-xs">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-2.5">
+                <p className="text-[11.5px] font-bold text-[var(--season-primary)]">
+                  Turiststation (STF)
+                </p>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
+                  STF · Kungsleden · Sky Station · Canyon
+                </p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] p-2.5">
+                <p className="text-[11.5px] font-bold text-[var(--season-primary)]">
+                  Abisko Östra
+                </p>
+                <p className="mt-0.5 text-[10.5px] leading-snug text-[var(--text-secondary)]">
+                  Village · Lodges · GF Supermarket
+                </p>
+              </div>
+            </div>
+            <p className="mt-2 text-[10.5px] text-[var(--text-muted)]">
+              No Uber or street taxis in Abisko — always book airport rides &amp; taxis ahead.
+            </p>
+          </div>
+
+          {/* 2. Interactive A -> B Travel Route Planner */}
           <TransportRoutePlanner activeSeason={activeSeason} />
 
-          {/* 2. All Transport Services & Direct Ticket Directory */}
-          <div className="space-y-2.5 pt-2">
+          {/* 3. Direct Booking Links & Operators */}
+          <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between gap-2 px-0.5">
               <div>
                 <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-                  Directory
+                  Direct booking
                 </p>
                 <h3 className="font-display text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
                   Operators &amp; Tickets
@@ -721,44 +751,6 @@ export function GuideTab({
               })}
             </div>
           </div>
-
-          {(transportFilter === "all" || transportFilter === "train") &&
-            !normalizedQuery &&
-            routeFilter === "all" && (
-              <div className="surface-card p-4">
-                <div className="flex items-center gap-2">
-                  <AlertTriangle
-                    strokeWidth={1.8}
-                    className="h-4 w-4 text-[var(--accent-wait)]"
-                  />
-                  <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                    Two Train Stops (2 km Apart)
-                  </h2>
-                </div>
-
-                <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div className="surface-elevated rounded-2xl p-3">
-                    <p className="font-semibold text-[var(--season-primary)]">
-                      Turiststation
-                    </p>
-                    <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                      STF · Kungsleden · Sky Station
-                    </p>
-                  </div>
-                  <div className="surface-elevated rounded-2xl p-3">
-                    <p className="font-semibold text-[var(--season-primary)]">
-                      Abisko Östra
-                    </p>
-                    <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                      Village · Lodges · Supermarket
-                    </p>
-                  </div>
-                </div>
-                <p className="mt-2.5 text-[11px] text-[var(--text-muted)]">
-                  Connected by a 25 min walk along E10, a 3 min train hop, Bus 91, or a short lodge shuttle.
-                </p>
-              </div>
-            )}
 
           {transportFilter === "taxi" && (
             <div className="surface-card flex items-start gap-3 p-4 text-xs">
@@ -1103,84 +1095,6 @@ export function GuideTab({
               })}
             </div>
           </article>
-
-          {/* Official Abisko National Park Regulations */}
-          <section className="surface-card overflow-hidden">
-            <div className="px-4 pt-4 pb-1">
-              <div className="flex items-center gap-2">
-                <AlertTriangle
-                  strokeWidth={1.9}
-                  className="h-4 w-4 text-[var(--accent-wait)]"
-                />
-                <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                  National Park Regulations
-                </h2>
-              </div>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                Camping, fires, drones, dogs &amp; Abiskojåkka Delta rules
-              </p>
-            </div>
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
-              {PARK_RULES.map((rule) => {
-                const isOpen = expandedId === `guide-rule-${rule.id}`;
-                return (
-                  <div key={rule.id} className="py-3 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(`guide-rule-${rule.id}`)}
-                      className="flex w-full items-center justify-between gap-2 text-left"
-                    >
-                      <div className="flex min-w-0 items-center gap-2">
-                        <span
-                          className="h-2 w-2 shrink-0 rounded-full"
-                          style={{
-                            background: rule.allowed
-                              ? "var(--accent-go)"
-                              : "var(--accent-stop)",
-                          }}
-                        />
-                        <p className="truncate font-semibold text-[var(--text-primary)]">
-                          {rule.title}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-[var(--text-muted)]">
-                        {isOpen ? (
-                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                        )}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <p className="mt-2 pl-4 leading-relaxed text-[var(--text-secondary)]">
-                        {rule.detail}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-[11px]">
-              <a
-                href="https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
-              >
-                <span>sverigesnationalparker.se</span>
-                <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
-              </a>
-              <a
-                href="https://kirunalapland.se/en/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
-              >
-                <span>kirunalapland.se</span>
-                <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
-              </a>
-            </div>
-          </section>
 
           {/* Offline Packing Checklist */}
           <section className="surface-card p-4">
