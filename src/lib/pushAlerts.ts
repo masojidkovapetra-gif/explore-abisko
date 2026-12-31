@@ -1,6 +1,70 @@
 export const PUSH_API_BASE =
   "https://explore-abisko-push-290973936470.europe-west2.run.app";
 
+const ALERT_PREFS_STORAGE_KEY = "explore-abisko-alert-prefs-v1";
+
+import type { AuroraAlertPrefs } from "./types";
+
+export const DEFAULT_AURORA_ALERT_PREFS: AuroraAlertPrefs = {
+  strength: "strong",
+  quietAfterHour: null,
+  minClearSkyPct: 55,
+};
+
+export function loadAuroraAlertPrefs(): AuroraAlertPrefs {
+  if (typeof window === "undefined") return DEFAULT_AURORA_ALERT_PREFS;
+  try {
+    const raw = localStorage.getItem(ALERT_PREFS_STORAGE_KEY);
+    if (!raw) return DEFAULT_AURORA_ALERT_PREFS;
+    const parsed = JSON.parse(raw) as Partial<AuroraAlertPrefs>;
+    const strength =
+      parsed.strength === "any" ||
+      parsed.strength === "good" ||
+      parsed.strength === "strong"
+        ? parsed.strength
+        : "strong";
+    const quietAfterHour =
+      parsed.quietAfterHour === null ||
+      (typeof parsed.quietAfterHour === "number" &&
+        [23, 0, 1, 2].includes(parsed.quietAfterHour))
+        ? parsed.quietAfterHour
+        : null;
+    const minClearSkyPct =
+      typeof parsed.minClearSkyPct === "number" &&
+      [55, 70, 85].includes(parsed.minClearSkyPct)
+        ? parsed.minClearSkyPct
+        : 55;
+    return { strength, quietAfterHour, minClearSkyPct };
+  } catch {
+    return DEFAULT_AURORA_ALERT_PREFS;
+  }
+}
+
+export function saveAuroraAlertPrefs(prefs: AuroraAlertPrefs): void {
+  try {
+    localStorage.setItem(ALERT_PREFS_STORAGE_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export async function syncAuroraAlertPrefsToServer(
+  prefs: AuroraAlertPrefs
+): Promise<boolean> {
+  const sub = await getActivePushSubscription();
+  if (!sub) return false;
+  try {
+    const res = await fetch(`${PUSH_API_BASE}/api/push/subscribe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ subscription: sub.toJSON(), prefs }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export type PushSupportState =
   | "supported"
   | "ios-needs-install"
@@ -108,10 +172,11 @@ export async function subscribeStrongAuroraAlerts(): Promise<PushSubscription> {
     });
   }
 
+  const prefs = loadAuroraAlertPrefs();
   const saveRes = await fetch(`${PUSH_API_BASE}/api/push/subscribe`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ subscription: sub.toJSON() }),
+    body: JSON.stringify({ subscription: sub.toJSON(), prefs }),
   });
 
   if (!saveRes.ok) {

@@ -6,7 +6,15 @@ export type GuideSubTabId = "stay" | "eat" | "transport" | "seasons";
 
 export type ExploreSubTabId = "hikes" | "ski" | "activities" | GuideSubTabId;
 
-export type ThemePreference = "auto" | "dark" | "red-night";
+export type ThemePreference = "auto" | "light" | "dark" | "red-night";
+
+export type AuroraAlertStrength = "any" | "good" | "strong";
+
+export interface AuroraAlertPrefs {
+  strength: AuroraAlertStrength;
+  quietAfterHour: number | null; // CET hour (e.g. 23, 0, 1, 2) or null for all night
+  minClearSkyPct: number; // 55 | 70 | 85
+}
 
 export type SeasonId = "winter" | "spring" | "summer" | "autumn";
 

@@ -1,23 +1,19 @@
 import {
   ArrowLeft,
   CloudSun,
-  Eye,
   Leaf,
-  Moon,
+  Settings,
   Snowflake,
   Sun,
-  SunMoon,
   WifiOff,
 } from "lucide-react";
-import type { MainTabId, SeasonId, ThemePreference } from "@/lib/types";
+import type { MainTabId, SeasonId } from "@/lib/types";
 import { SEASONS, getSeasonProfile } from "@/lib/seasons";
 
 interface TopBarProps {
   activeTab: MainTabId;
   onGoHome: () => void;
-  themePref: ThemePreference;
-  resolvedTheme: "nordic-day" | "arctic-night" | "red-night";
-  onCycleTheme: () => void;
+  onOpenSettings: () => void;
   localTimeStr: string;
   isOffline: boolean;
   savedCount: number;
@@ -37,8 +33,7 @@ const SEASON_ICONS: Record<SeasonId, typeof Snowflake> = {
 export function TopBar({
   activeTab,
   onGoHome,
-  themePref,
-  onCycleTheme,
+  onOpenSettings,
   isOffline,
   savedCount,
   onOpenSaved,
@@ -46,17 +41,6 @@ export function TopBar({
   detectedSeason,
   onSelectSeason,
 }: TopBarProps) {
-  const isAurora = activeTab === "aurora";
-  const themeTitle = isAurora
-    ? themePref === "red-night"
-      ? "Red Night Vision — tap for Dark Sky mode"
-      : "Aurora Dark Sky mode — tap for Red Night Vision"
-    : themePref === "auto"
-      ? "Theme: Auto — tap for Dark"
-      : themePref === "dark"
-        ? "Theme: Dark — tap for Red Night Vision"
-        : "Theme: Red Night Vision — tap for Auto";
-
   const isToday = activeTab === "today";
   const isMap = activeTab === "map";
   const isPreviewingOtherSeason = activeSeason !== detectedSeason;
@@ -124,28 +108,16 @@ export function TopBar({
 
             <button
               type="button"
-              id="topbar-theme-toggle"
-              onClick={onCycleTheme}
-              title={themeTitle}
-              aria-label={themeTitle}
-              className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-opacity hover:opacity-80"
+              id="topbar-settings-btn"
+              onClick={onOpenSettings}
+              title="Settings"
+              aria-label="Open Settings"
+              className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-opacity hover:opacity-80 active:scale-95"
             >
-              {themePref === "red-night" ? (
-                <Eye
-                  strokeWidth={1.8}
-                  className="h-3.5 w-3.5 text-[var(--accent-go)]"
-                />
-              ) : themePref === "dark" ? (
-                <Moon
-                  strokeWidth={1.8}
-                  className="h-3.5 w-3.5 text-[var(--season-primary)]"
-                />
-              ) : (
-                <SunMoon
-                  strokeWidth={1.8}
-                  className="h-3.5 w-3.5 text-[var(--season-primary)]"
-                />
-              )}
+              <Settings
+                strokeWidth={1.9}
+                className="h-3.5 w-3.5 text-[var(--season-primary)]"
+              />
             </button>
           </div>
         </div>
@@ -212,28 +184,16 @@ export function TopBar({
 
         <button
           type="button"
-          id="topbar-theme-toggle"
-          onClick={onCycleTheme}
-          title={themeTitle}
-          aria-label={themeTitle}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--text-primary)] transition-opacity hover:opacity-80"
+          id="topbar-settings-btn"
+          onClick={onOpenSettings}
+          title="Settings"
+          aria-label="Open Settings"
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--text-primary)] transition-opacity hover:opacity-80 active:scale-95"
         >
-          {themePref === "red-night" ? (
-            <Eye
-              strokeWidth={1.8}
-              className="h-3.5 w-3.5 text-[var(--accent-go)]"
-            />
-          ) : isAurora || themePref === "dark" ? (
-            <Moon
-              strokeWidth={1.8}
-              className="h-3.5 w-3.5 text-[var(--season-primary)]"
-            />
-          ) : (
-            <SunMoon
-              strokeWidth={1.8}
-              className="h-3.5 w-3.5 text-[var(--season-primary)]"
-            />
-          )}
+          <Settings
+            strokeWidth={1.9}
+            className="h-3.5 w-3.5 text-[var(--season-primary)]"
+          />
         </button>
       </div>
     </header>

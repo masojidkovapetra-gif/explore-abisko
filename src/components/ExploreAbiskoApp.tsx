@@ -23,6 +23,8 @@ import { AuroraHubTab } from "./aurora/AuroraHubTab";
 import { ExploreTab } from "./explore/ExploreTab";
 import { NatureTab } from "./nature/NatureTab";
 import { ExploreValleyMap } from "./map/ExploreValleyMap";
+import { SettingsModal } from "./common/SettingsModal";
+import { AuroraAlertModal } from "./now/AuroraAlertCard";
 
 interface NavView {
   tab: MainTabId;
@@ -131,7 +133,9 @@ function getOfflineSnapshot(): boolean {
 function loadThemePref(): ThemePreference {
   try {
     const val = localStorage.getItem(THEME_STORAGE_KEY);
-    if (val === "auto" || val === "dark" || val === "red-night") return val;
+    if (val === "auto" || val === "light" || val === "dark" || val === "red-night") {
+      return val;
+    }
   } catch {
     // Ignore storage errors
   }
@@ -174,6 +178,8 @@ export function ExploreAbiskoApp() {
   const [themePref, setThemePref] = useState<ThemePreference>(() =>
     loadThemePref()
   );
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [alertsFromSettingsOpen, setAlertsFromSettingsOpen] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>("live");
   const [nowDate, setNowDate] = useState<Date>(() => new Date());
 
@@ -198,6 +204,10 @@ export function ExploreAbiskoApp() {
     () => false
   );
 
+  const prefersDark =
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(prefers-color-scheme: dark)")?.matches);
+
   const resolvedTheme: "nordic-day" | "arctic-night" | "red-night" =
     activeTab === "aurora"
       ? themePref === "red-night"
@@ -205,7 +215,7 @@ export function ExploreAbiskoApp() {
         : "arctic-night"
       : themePref === "red-night"
         ? "red-night"
-        : themePref === "dark"
+        : themePref === "dark" || (themePref === "auto" && prefersDark)
           ? "arctic-night"
           : "nordic-day";
 
@@ -229,26 +239,13 @@ export function ExploreAbiskoApp() {
     }
   }, [resolvedTheme, activeSeason]);
 
-  const handleCycleTheme = useCallback(() => {
-    setThemePref((prev) => {
-      // On Aurora page, keep strictly dark — toggle only between Obsidian Dark and Red Night Vision
-      const next: ThemePreference =
-        navViewRef.current.tab === "aurora"
-          ? prev === "red-night"
-            ? "auto"
-            : "red-night"
-          : prev === "auto"
-            ? "dark"
-            : prev === "dark"
-              ? "red-night"
-              : "auto";
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, next);
-      } catch {
-        // Ignore storage errors
-      }
-      return next;
-    });
+  const handleSelectTheme = useCallback((next: ThemePreference) => {
+    setThemePref(next);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors
+    }
   }, []);
 
   const handleToggleSave = useCallback((id: string) => {
@@ -515,9 +512,7 @@ export function ExploreAbiskoApp() {
       <TopBar
         activeTab={activeTab}
         onGoHome={handleGoHome}
-        themePref={themePref}
-        resolvedTheme={resolvedTheme}
-        onCycleTheme={handleCycleTheme}
+        onOpenSettings={() => setSettingsOpen(true)}
         localTimeStr={astronomy.localTimeStr}
         isOffline={isOffline}
         savedCount={savedIds.length}
@@ -619,6 +614,19 @@ export function ExploreAbiskoApp() {
         activeTab={activeTab}
         onChangeTab={handleChangeTab}
         auroraGo={isDarkForAurora && verdict.tone === "go"}
+      />
+
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        themePref={themePref}
+        onSelectTheme={handleSelectTheme}
+        onOpenAuroraAlerts={() => setAlertsFromSettingsOpen(true)}
+      />
+
+      <AuroraAlertModal
+        open={alertsFromSettingsOpen}
+        onClose={() => setAlertsFromSettingsOpen(false)}
       />
     </div>
   );

@@ -533,6 +533,20 @@ const server = http.createServer(async (req, res) => {
         return sendJson(req, res, 400, { error: "Invalid push subscription" });
       }
 
+      const rawPrefs = body.prefs && typeof body.prefs === "object" ? body.prefs : {};
+      const strength = ["any", "good", "strong"].includes(rawPrefs.strength)
+        ? rawPrefs.strength
+        : "strong";
+      const quietAfterHour =
+        rawPrefs.quietAfterHour === null ||
+        [23, 0, 1, 2].includes(rawPrefs.quietAfterHour)
+          ? rawPrefs.quietAfterHour
+          : null;
+      const minClearSkyPct = [55, 70, 85].includes(rawPrefs.minClearSkyPct)
+        ? rawPrefs.minClearSkyPct
+        : 55;
+      const prefs = { strength, quietAfterHour, minClearSkyPct };
+
       const subId = hashEndpoint(sub.endpoint);
       await db
         .collection("push_subscriptions")
@@ -541,14 +555,15 @@ const server = http.createServer(async (req, res) => {
           {
             endpoint: sub.endpoint,
             keys: sub.keys,
-            mode: "strong",
+            mode: strength,
+            prefs,
             updatedAt: Timestamp.now(),
             createdAt: Timestamp.now(),
           },
           { merge: true }
         );
 
-      return sendJson(req, res, 200, { ok: true, id: subId, mode: "strong" });
+      return sendJson(req, res, 200, { ok: true, id: subId, mode: strength, prefs });
     }
 
     if (path === "/api/push/unsubscribe" && req.method === "POST") {
