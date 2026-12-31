@@ -73,7 +73,6 @@ const HUB_DISPLAY_LABEL: Record<string, string> = {
   beyond: "STF Huts",
 };
 
-type HikeQuickFilter = "all" | "abisko" | "bjorkliden" | "stf-huts" | "short";
 type TourAreaFilter = "all" | "abisko" | "bjorkliden";
 
 function matchesAbiskoHub(hub: string): boolean {
@@ -95,7 +94,6 @@ export function ExploreTab({
   onLocateOnMap,
   focusItemId,
 }: ExploreTabProps) {
-  const [hikeFilter, setHikeFilter] = useState<HikeQuickFilter>("all");
   const [tourArea, setTourArea] = useState<TourAreaFilter>("all");
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
@@ -164,15 +162,7 @@ export function ExploreTab({
   const seasonalHikes = HIKES.filter((h) => h.seasons.includes(activeSeason));
   const offSeasonHikes = HIKES.filter((h) => !h.seasons.includes(activeSeason));
 
-  const filteredHikes = seasonalHikes.filter((h) => {
-    if (hikeFilter === "abisko") return matchesAbiskoHub(h.hub);
-    if (hikeFilter === "bjorkliden") return h.hub === "bjorkliden";
-    if (hikeFilter === "stf-huts") {
-      return h.tag === "Kungsleden" || h.tag === "STF Hut Trail";
-    }
-    if (hikeFilter === "short") return h.under2h;
-    return true;
-  });
+  const filteredHikes = seasonalHikes;
 
   const featuredHike = filteredHikes[0] ?? null;
   const remainingHikes = filteredHikes.slice(1);
@@ -520,42 +510,6 @@ export function ExploreTab({
       {/* 1. TRAILS & KUNGSLEDEN */}
       {subTab === "hikes" && (
         <section className="space-y-2.5" aria-label="Season-matched trails">
-          {/* Area + Quick Filters */}
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto px-0.5">
-            {(
-              [
-                { id: "all", label: `All (${seasonalHikes.length})` },
-                { id: "abisko", label: "Abisko" },
-                { id: "bjorkliden", label: "Björkliden" },
-                { id: "stf-huts", label: "STF Huts" },
-                { id: "short", label: "< 2h" },
-              ] as const
-            ).map((f) => {
-              const active = hikeFilter === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setHikeFilter(f.id)}
-                  className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors"
-                  style={{
-                    background: active
-                      ? "var(--text-primary)"
-                      : "var(--bg-surface-solid)",
-                    color: active
-                      ? "var(--bg-surface-solid)"
-                      : "var(--text-secondary)",
-                    borderColor: active
-                      ? "var(--text-primary)"
-                      : "var(--border-subtle)",
-                  }}
-                >
-                  {f.label}
-                </button>
-              );
-            })}
-          </div>
-
           {/* Slim 1-Line Gear Link */}
           <button
             type="button"
