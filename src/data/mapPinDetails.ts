@@ -1,4 +1,10 @@
-import type { MapPin, SeasonId } from "@/lib/types";
+import type {
+  AuroraSubTabId,
+  ExploreSubTabId,
+  MapPin,
+  SeasonId,
+} from "@/lib/types";
+import type { NatureTopicId } from "./natureDeepDive";
 import { getSeasonalPhoto } from "@/lib/seasons";
 import { HIKES } from "./hikes";
 import { EAT_PLACES, STAY_PLACES } from "./stayAndEat";
@@ -10,6 +16,11 @@ export interface MapDetailBadge {
   tone?: "easy" | "moderate" | "hard" | "accent" | "neutral";
 }
 
+export type MapPinInAppLink =
+  | { kind: "explore"; sub: ExploreSubTabId; itemId?: string; label: string }
+  | { kind: "aurora"; sub: AuroraSubTabId; label: string }
+  | { kind: "nature"; topic: NatureTopicId; label: string };
+
 export interface MapPinRichDetail {
   title: string;
   hub: string;
@@ -20,6 +31,7 @@ export interface MapPinRichDetail {
   gpxRoute?: TrailRouteLine;
   actionUrl?: string;
   actionLabel?: string;
+  inAppLink?: MapPinInAppLink;
 }
 
 const SIGHT_AND_EXTRA_DETAILS: Record<
@@ -417,6 +429,43 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   },
 };
 
+function resolveExtraInAppLink(pin: MapPin): MapPinInAppLink | undefined {
+  if (pin.layer === "aurora") {
+    return { kind: "aurora", sub: "spots", label: "Aurora forecast & spots" };
+  }
+  if (pin.layer === "transport") {
+    return { kind: "explore", sub: "transport", label: "Travel & timetables" };
+  }
+  if (pin.icon === "gear" || pin.id === "map-fjallboden") {
+    return { kind: "explore", sub: "seasons", label: "Gear & tips" };
+  }
+  if (pin.icon === "ski") {
+    const skiMatch = SKI_OPTIONS.find((s) =>
+      pin.label.toLowerCase().includes(s.name.split(" ")[0].toLowerCase())
+    );
+    return {
+      kind: "explore",
+      sub: "ski",
+      itemId: skiMatch?.id,
+      label: "Ski & lift details",
+    };
+  }
+  if (pin.id === "map-samevistet") {
+    return { kind: "nature", topic: "sami", label: "About Sámi heritage" };
+  }
+  if (
+    pin.id === "map-naturum" ||
+    pin.id === "map-explorer-points" ||
+    pin.id === "map-delta-sanctuary"
+  ) {
+    return { kind: "nature", topic: "rules", label: "National Park guide" };
+  }
+  if (pin.layer === "sights") {
+    return { kind: "nature", topic: "mountains", label: "Nature & valley guide" };
+  }
+  return undefined;
+}
+
 export function getMapPinDetail(
   pin: MapPin,
   activeSeason: SeasonId = "winter"
@@ -454,6 +503,12 @@ export function getMapPinDetail(
         about: hike.summary,
         note: seasonGear ?? hike.localTip,
         gpxRoute: route,
+        inAppLink: {
+          kind: "explore",
+          sub: "hikes",
+          itemId: hike.id,
+          label: "Full trail details",
+        },
       };
     }
   }
@@ -488,6 +543,12 @@ export function getMapPinDetail(
       note: stay.seasonOpen ? `Open: ${stay.seasonOpen}` : stay.bestFor,
       actionUrl: stay.url,
       actionLabel: stay.isMountainHut ? "STF Cabin" : "Website",
+      inAppLink: {
+        kind: "explore",
+        sub: "stay",
+        itemId: stay.id,
+        label: stay.isMountainHut ? "Full cabin details" : "Full stay details",
+      },
     };
   }
 
@@ -524,6 +585,12 @@ export function getMapPinDetail(
       note: eat.mustKnow,
       actionUrl,
       actionLabel: actionUrl ? "Website" : undefined,
+      inAppLink: {
+        kind: "explore",
+        sub: "eat",
+        itemId: eat.id,
+        label: "Full place details",
+      },
     };
   }
 
@@ -535,6 +602,7 @@ export function getMapPinDetail(
       hub: pin.hub,
       ...extra,
       image: extra.image ? getSeasonalPhoto(extra.image, activeSeason) : undefined,
+      inAppLink: resolveExtraInAppLink(pin),
     };
   }
 
@@ -550,6 +618,7 @@ export function getMapPinDetail(
       : undefined,
     badges: [{ label: pin.walkNote, tone: "neutral" }],
     about: pin.subtitle,
+    inAppLink: resolveExtraInAppLink(pin),
   };
 }
 

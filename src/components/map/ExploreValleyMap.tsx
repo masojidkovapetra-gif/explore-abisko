@@ -44,12 +44,13 @@ import {
 import {
   getMapPinDetail,
   type MapDetailBadge,
+  type MapPinInAppLink,
 } from "@/data/mapPinDetails";
 
 interface ExploreValleyMapProps {
   selectedPinId?: string;
   onSelectPin?: (pinId: string) => void;
-  onOpenHikeDetails?: (hikeId: string) => void;
+  onOpenInApp?: (link: MapPinInAppLink) => void;
   defaultLayer?: MapLayerId;
   fullBleed?: boolean;
   activeSeason?: SeasonId;
@@ -363,7 +364,7 @@ function createUserLocationIcon(): L.DivIcon {
 export function ExploreValleyMap({
   selectedPinId: controlledPinId,
   onSelectPin,
-  onOpenHikeDetails,
+  onOpenInApp,
   defaultLayer = "all",
   fullBleed = false,
   activeSeason = "winter",
@@ -1476,18 +1477,18 @@ export function ExploreValleyMap({
 
             {/* Clean Action Row */}
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
-              {selectedPin.hikeId && onOpenHikeDetails && (
+              {selectedDetail.inAppLink && onOpenInApp && (
                 <button
                   type="button"
-                  id="map-open-hike-details-btn"
-                  onClick={() => onOpenHikeDetails(selectedPin.hikeId!)}
+                  id="map-open-details-btn"
+                  onClick={() => onOpenInApp(selectedDetail.inAppLink!)}
                   className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold transition-transform active:scale-95"
                   style={{
                     background: "var(--season-primary)",
                     color: "var(--season-ink)",
                   }}
                 >
-                  <span>Full trail details</span>
+                  <span>{selectedDetail.inAppLink.label}</span>
                   <ArrowUpRight strokeWidth={2} className="h-3.5 w-3.5" />
                 </button>
               )}
@@ -1509,11 +1510,19 @@ export function ExploreValleyMap({
                   href={selectedDetail.actionUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
-                  style={{
-                    background: "var(--season-primary)",
-                    color: "var(--season-ink)",
-                  }}
+                  className={
+                    selectedDetail.inAppLink
+                      ? "inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3.5 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
+                      : "inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
+                  }
+                  style={
+                    selectedDetail.inAppLink
+                      ? undefined
+                      : {
+                          background: "var(--season-primary)",
+                          color: "var(--season-ink)",
+                        }
+                  }
                 >
                   <span>{selectedDetail.actionLabel ?? "Website"}</span>
                   <ExternalLink strokeWidth={1.9} className="h-3.5 w-3.5" />

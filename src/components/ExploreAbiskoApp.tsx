@@ -624,7 +624,15 @@ export function ExploreAbiskoApp() {
           <ExploreValleyMap
             selectedPinId={selectedMapPinId}
             onSelectPin={setSelectedMapPinId}
-            onOpenHikeDetails={(hikeId) => handleOpenExplore("hikes", hikeId)}
+            onOpenInApp={(link) => {
+              if (link.kind === "explore") {
+                handleOpenExplore(link.sub, link.itemId);
+              } else if (link.kind === "aurora") {
+                navigateTo({ tab: "aurora", auroraSub: link.sub }, true);
+              } else if (link.kind === "nature") {
+                handleOpenNatureTopic(link.topic);
+              }
+            }}
             defaultLayer="all"
             fullBleed
             activeSeason={activeSeason}
