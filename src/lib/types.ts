@@ -2,7 +2,7 @@ export type MainTabId = "today" | "aurora" | "explore" | "map" | "nature";
 
 export type AuroraSubTabId = "now" | "spots" | "camera" | "sky";
 
-export type GuideSubTabId = "stay" | "eat" | "transport" | "seasons" | "stories";
+export type GuideSubTabId = "stay" | "eat" | "transport" | "seasons";
 
 export type ExploreSubTabId = "hikes" | "ski" | "activities" | GuideSubTabId;
 

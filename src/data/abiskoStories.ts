@@ -15,38 +15,6 @@ export interface StoryChapter {
 
 export const ABISKO_STORIES: StoryChapter[] = [
   {
-    id: "national-park-highlights",
-    title: "Abisko National Park — 5 Things Not to Miss",
-    subtitle: "Official highlights, winter snow travel & Arctic climate insights",
-    image: "./images/nature-canyon.jpg",
-    entries: [
-      {
-        id: "park-five-musts",
-        title: "The Official Top 5 in Abisko National Park",
-        tag: "Don't Miss",
-        body: "1) Abisko Canyon — Abiskojåkka gushing between steep cliffs & winter ice formations. 2) Explorer Points — 9 nearby outdoor discovery stops around STF, the canyon & shore. 3) Naturum Abisko — free exhibitions, shop, library, ranger tips & an outdoor 3-D model of the park. 4) Arctic Cold — see how animals and people thrive in sub-zero air. 5) Northern Lights in winter & Midnight Sun in summer.",
-      },
-      {
-        id: "park-travelling-on-snow",
-        title: "Travelling on Snow (Skis, Snowshoes & Wildlife)",
-        tag: "Winter Craft",
-        body: "Animals in Abisko survive winter with thick coats and broad furred or feathered paws (like willow grouse and mountain hare) that act like natural snowshoes. For people, snow opens up a roadless landscape — on skis, snowshoes, or snowmobile. In the past everyone skied; today many visitors explore the valley on snowshoes.",
-      },
-      {
-        id: "park-life-under-snow",
-        title: "Life Under the Surface (Lemmings & Subnivean Tunnels)",
-        tag: "Winter Ecology",
-        body: "All winter, lemmings and small rodents live in a hidden network of tunnels beneath the snowpack where they find warmth, shelter, and food. This vital habitat is increasingly threatened during milder winters when temperatures rise above freezing, rain or meltwater sinks in, and then refreezes into solid ice crusts.",
-      },
-      {
-        id: "park-changing-landscape",
-        title: "A Changing Mountain Landscape",
-        tag: "Climate Science",
-        body: "Abisko's climate is changing noticeably, especially in winter. Climate models indicate milder, shorter winters with more precipitation. Scientists at the Abisko Research Station — alongside Sámi herders and locals who have lived here for generations — closely monitor how tundra plants, permafrost, and wildlife are adapting.",
-      },
-    ],
-  },
-  {
     id: "locals-village-life",
     title: "Locals & Life at 68.35° N",
     subtitle: "A tiny village of ~150 people built along the Iron Ore Line",

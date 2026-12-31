@@ -29,7 +29,6 @@ import { GuideTab } from "@/components/guide/GuideTab";
 import {
   CloudberryIcon,
   KungsledenGateIcon,
-  LapportenIcon,
   StfCabinIcon,
   WinterCrossIcon,
   type AbiskoIconComponent,
@@ -52,7 +51,6 @@ const GUIDE_SUB_TABS: readonly GuideSubTabId[] = [
   "eat",
   "transport",
   "seasons",
-  "stories",
 ];
 
 function isGuideSubTab(sub: ExploreSubTabId): sub is GuideSubTabId {
@@ -147,7 +145,6 @@ export function ExploreTab({
     { id: "eat", label: "Eat", Icon: CloudberryIcon },
     { id: "transport", label: "Travel", Icon: TrainFront },
     { id: "seasons", label: "Good to Know", Icon: Backpack },
-    { id: "stories", label: "About", Icon: LapportenIcon },
   ];
 
   const handleSelectSubTab = (next: ExploreSubTabId) => {
@@ -488,7 +485,11 @@ export function ExploreTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectSubTab(id)}
-                className="flex flex-col items-center justify-center gap-1 rounded-2xl border py-2.5 text-[11px] font-bold transition-all active:scale-95"
+                className={`flex items-center justify-center rounded-2xl border py-2.5 text-[11px] font-bold transition-all active:scale-95 ${
+                  id === "seasons"
+                    ? "col-span-2 flex-row gap-1.5"
+                    : "flex-col gap-1"
+                }`}
                 style={{
                   background: active
                     ? "var(--season-primary)"

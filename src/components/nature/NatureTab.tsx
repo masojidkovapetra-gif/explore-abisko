@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  Landmark,
   MoonStar,
   ShieldAlert,
   Sparkles,
@@ -14,6 +15,7 @@ import {
 import type { SeasonId } from "@/lib/types";
 import { getSeasonalPhoto, getSeasonProfile } from "@/lib/seasons";
 import { PARK_RULES } from "@/data/natureAndPlan";
+import { ABISKO_STORIES } from "@/data/abiskoStories";
 import {
   ABISKO_PARK_LANDMARKS,
   ABISKO_PARK_STATS,
@@ -68,6 +70,7 @@ const CHAPTERS: {
   { id: "water", label: "Waters", Icon: Waves },
   { id: "sami", label: "Sámi", Icon: LavvuSamiIcon },
   { id: "aurora", label: "Aurora Lore", Icon: AuroraCurtainIcon },
+  { id: "history", label: "History", Icon: Landmark },
 ];
 
 export function NatureTab({
@@ -425,7 +428,7 @@ export function NatureTab({
                   setExpandedId(null);
                   setShowOffSeasonFlora(false);
                 }}
-                className={`flex flex-col items-center justify-center gap-1 rounded-2xl border py-2.5 text-[11px] font-bold transition-all active:scale-95 ${id === "aurora" ? "col-span-2 flex-row gap-1.5" : ""}`}
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border py-2.5 text-[11px] font-bold transition-all active:scale-95"
                 style={{
                   background: active
                     ? "var(--season-primary)"
@@ -1601,6 +1604,94 @@ export function NatureTab({
               ))}
             </div>
           </article>
+        </section>
+      )}
+
+      {/* 8. HISTORY & LOCALS — Village Life, Railway & STF Heritage */}
+      {topic === "history" && (
+        <section className="space-y-3.5" aria-label="Abisko history and local life">
+          {ABISKO_STORIES.map((chapter) => (
+            <div key={chapter.id} className="space-y-2.5">
+              <article className="surface-card overflow-hidden">
+                <div className="relative h-48 w-full overflow-hidden">
+                  <img
+                    src={getSeasonalPhoto(chapter.image, activeSeason)}
+                    alt={chapter.title}
+                    loading="lazy"
+                    className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(10,12,16,0.12) 25%, rgba(10,12,16,0.86) 100%)",
+                    }}
+                  />
+                  <span className="mono-num absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
+                    <Landmark strokeWidth={2} className="h-3 w-3 text-amber-200" />
+                    <span>
+                      {chapter.id === "locals-village-life"
+                        ? "Local Life · 68°N"
+                        : "Since 1902"}
+                    </span>
+                  </span>
+                  <div className="absolute inset-x-4 bottom-3.5 text-white">
+                    <h2 className="font-display text-xl leading-tight font-extrabold text-white">
+                      {chapter.title}
+                    </h2>
+                    <p className="mt-0.5 text-[11.5px] text-white/85">
+                      {chapter.subtitle}
+                    </p>
+                  </div>
+                </div>
+              </article>
+
+              <div className="space-y-2">
+                {chapter.entries.map((entry) => {
+                  const isOpen = expandedId === entry.id;
+                  return (
+                    <article key={entry.id} className="surface-card overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(entry.id)}
+                        aria-expanded={isOpen}
+                        className="flex w-full items-center justify-between gap-3 p-3.5 text-left"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                            style={{
+                              background:
+                                "color-mix(in srgb, var(--season-primary) 12%, transparent 88%)",
+                              color: "var(--season-primary)",
+                            }}
+                          >
+                            {entry.tag}
+                          </span>
+                          <p className="mt-1 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                            {entry.title}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-[var(--text-muted)]">
+                          {isOpen ? (
+                            <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isOpen && (
+                        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {entry.body}
+                        </div>
+                      )}
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </section>
       )}
     </div>
