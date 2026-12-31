@@ -16,6 +16,7 @@ import { fetchAuroraLive, fetchWeatherLive } from "@/lib/liveFeeds";
 import { evaluateVerdict } from "@/lib/verdict";
 import { detectSeasonForDate } from "@/lib/seasons";
 import { loadSavedIds, saveIds } from "@/lib/bookmarks";
+import { loadAppPrefs, saveAppPrefs, type AppPrefs } from "@/lib/appPrefs";
 import { TopBar } from "./layout/TopBar";
 import { BottomNav } from "./layout/BottomNav";
 import { TodayTab } from "./today/TodayTab";
@@ -155,6 +156,10 @@ function resolveInitialNav(): NavView {
       ) {
         return { ...INITIAL_NAV, tab: tabParam };
       }
+      const savedStart = loadAppPrefs().defaultTab;
+      if (savedStart && savedStart !== "today") {
+        return { ...INITIAL_NAV, tab: savedStart };
+      }
     } catch {
       // Ignore URL parse errors
     }
@@ -178,7 +183,9 @@ export function ExploreAbiskoApp() {
   const [themePref, setThemePref] = useState<ThemePreference>(() =>
     loadThemePref()
   );
+  const [appPrefs, setAppPrefs] = useState<AppPrefs>(() => loadAppPrefs());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsFocusSection, setSettingsFocusSection] = useState<"alerts" | null>(null);
   const [alertsFromSettingsOpen, setAlertsFromSettingsOpen] = useState(false);
   const [dataMode, setDataMode] = useState<DataMode>("live");
   const [nowDate, setNowDate] = useState<Date>(() => new Date());
@@ -248,6 +255,19 @@ export function ExploreAbiskoApp() {
     }
   }, []);
 
+  const handleUpdateAppPrefs = useCallback((patch: Partial<AppPrefs>) => {
+    setAppPrefs((prev) => {
+      const next: AppPrefs = { ...prev, ...patch };
+      saveAppPrefs(next);
+      return next;
+    });
+  }, []);
+
+  const handleOpenSettings = useCallback((section: "alerts" | null = null) => {
+    setSettingsFocusSection(section);
+    setSettingsOpen(true);
+  }, []);
+
   const handleToggleSave = useCallback((id: string) => {
     setSavedIds((prev) => {
       const next = prev.includes(id)
@@ -256,6 +276,11 @@ export function ExploreAbiskoApp() {
       saveIds(next);
       return next;
     });
+  }, []);
+
+  const handleClearSaved = useCallback(() => {
+    setSavedIds([]);
+    saveIds([]);
   }, []);
 
   useEffect(() => {
@@ -512,7 +537,7 @@ export function ExploreAbiskoApp() {
       <TopBar
         activeTab={activeTab}
         onGoHome={handleGoHome}
-        onOpenSettings={() => setSettingsOpen(true)}
+        onOpenSettings={() => handleOpenSettings(null)}
         localTimeStr={astronomy.localTimeStr}
         isOffline={isOffline}
         savedCount={savedIds.length}
@@ -552,6 +577,8 @@ export function ExploreAbiskoApp() {
             onLocateOnMap={handleLocateOnMap}
             savedIds={savedIds}
             onToggleSave={handleToggleSave}
+            tempUnit={appPrefs.tempUnit}
+            windUnit={appPrefs.windUnit}
           />
         )}
 
@@ -568,8 +595,11 @@ export function ExploreAbiskoApp() {
             dataMode={dataMode}
             isRefreshing={isRefreshing}
             lastSyncedAt={lastSyncedAt}
+            tempUnit={appPrefs.tempUnit}
+            windUnit={appPrefs.windUnit}
             onRefreshLive={() => void fetchLiveFeeds()}
             onSelectDataMode={setDataMode}
+            onOpenAlertSettings={() => handleOpenSettings("alerts")}
           />
         )}
 
@@ -618,10 +648,20 @@ export function ExploreAbiskoApp() {
 
       <SettingsModal
         open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
+        focusSection={settingsFocusSection}
+        onClose={() => {
+          setSettingsOpen(false);
+          setSettingsFocusSection(null);
+        }}
         themePref={themePref}
         onSelectTheme={handleSelectTheme}
+        appPrefs={appPrefs}
+        onUpdateAppPrefs={handleUpdateAppPrefs}
         onOpenAuroraAlerts={() => setAlertsFromSettingsOpen(true)}
+        onRefreshLive={() => void fetchLiveFeeds()}
+        isRefreshing={isRefreshing}
+        savedCount={savedIds.length}
+        onClearSaved={handleClearSaved}
       />
 
       <AuroraAlertModal

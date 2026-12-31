@@ -24,12 +24,16 @@ import type {
   VerdictResult,
   WeatherSnapshot,
 } from "@/lib/types";
+import type { TempUnit, WindUnit } from "@/lib/appPrefs";
+import { formatTempValue, formatWindValue } from "@/lib/appPrefs";
 import { AuroraCurtainIcon } from "@/components/icons/AbiskoIcons";
 
 interface AuroraTimelineCardProps {
   plan: AuroraTonightPlan;
   verdict: VerdictResult;
   weather: WeatherSnapshot;
+  tempUnit?: TempUnit;
+  windUnit?: WindUnit;
   onOpenSpots: () => void;
   isRefreshing?: boolean;
   onRefreshLive?: () => void;
@@ -38,11 +42,15 @@ interface AuroraTimelineCardProps {
 function LivingLapportenSky({
   mode,
   weather,
+  tempUnit = "C",
+  windUnit = "ms",
   isRefreshing,
   onRefreshLive,
 }: {
   mode: SkyVisualMode;
   weather: WeatherSnapshot;
+  tempUnit?: TempUnit;
+  windUnit?: WindUnit;
   isRefreshing?: boolean;
   onRefreshLive?: () => void;
 }) {
@@ -219,14 +227,11 @@ function LivingLapportenSky({
           <div className="mono-num flex items-center gap-1.5 whitespace-nowrap rounded-full bg-black/52 px-2.5 py-1 text-[10.5px] font-semibold text-white/92 ring-1 ring-white/15 backdrop-blur-md">
             <span className="inline-flex items-center gap-0.5">
               <Thermometer className="h-3 w-3 shrink-0 text-sky-300" />
-              {weather.temperatureC > 0
-                ? `+${weather.temperatureC}`
-                : weather.temperatureC}
-              °C
+              {formatTempValue(weather.temperatureC, tempUnit)}
             </span>
             <span className="inline-flex items-center gap-0.5">
               <Wind className="h-3 w-3 shrink-0 text-sky-200" />
-              {weather.windSpeedMs.toFixed(1)}m/s
+              {formatWindValue(weather.windSpeedMs, windUnit)}
             </span>
           </div>
 
@@ -330,6 +335,8 @@ export function AuroraTimelineCard({
   plan,
   verdict,
   weather,
+  tempUnit = "C",
+  windUnit = "ms",
   onOpenSpots,
   isRefreshing,
   onRefreshLive,
@@ -381,6 +388,8 @@ export function AuroraTimelineCard({
       <LivingLapportenSky
         mode={verdict.skyVisual}
         weather={weather}
+        tempUnit={tempUnit}
+        windUnit={windUnit}
         isRefreshing={isRefreshing}
         onRefreshLive={onRefreshLive}
       />

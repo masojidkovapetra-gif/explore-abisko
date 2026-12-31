@@ -24,6 +24,8 @@ import { MoonCard } from "./MoonCard";
 import { TechDrawer } from "./TechDrawer";
 import { LiveWebcamCard } from "./LiveWebcamCard";
 
+import type { TempUnit, WindUnit } from "@/lib/appPrefs";
+
 interface NowTabProps {
   verdict: VerdictResult;
   tonightVerdict: VerdictResult;
@@ -34,6 +36,8 @@ interface NowTabProps {
   dataMode: DataMode;
   isRefreshing: boolean;
   lastSyncedAt: string | null;
+  tempUnit?: TempUnit;
+  windUnit?: WindUnit;
   onRefreshLive: () => void;
   onSelectDataMode: (mode: DataMode) => void;
   onOpenSpots: () => void;
@@ -48,6 +52,8 @@ export function NowTab({
   dataMode,
   isRefreshing,
   lastSyncedAt,
+  tempUnit = "C",
+  windUnit = "ms",
   onRefreshLive,
   onSelectDataMode,
   onOpenSpots,
@@ -158,6 +164,8 @@ export function NowTab({
             plan={tonightPlan}
             verdict={verdict}
             weather={weather}
+            tempUnit={tempUnit}
+            windUnit={windUnit}
             onOpenSpots={onOpenSpots}
             isRefreshing={isRefreshing}
             onRefreshLive={isLive ? onRefreshLive : undefined}

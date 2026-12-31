@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Bell,
   Check,
+  Compass,
   Eye,
   Heart,
   Moon,
+  RefreshCw,
   Settings,
   Sun,
   SunMoon,
+  Trash2,
   X,
 } from "lucide-react";
 import type {
@@ -20,14 +23,22 @@ import {
   saveAuroraAlertPrefs,
   syncAuroraAlertPrefsToServer,
 } from "@/lib/pushAlerts";
+import type { AppPrefs, DefaultStartTab } from "@/lib/appPrefs";
 import { LapportenIcon } from "@/components/icons/AbiskoIcons";
 
 interface SettingsModalProps {
   open: boolean;
+  focusSection?: "alerts" | null;
   onClose: () => void;
   themePref: ThemePreference;
   onSelectTheme: (pref: ThemePreference) => void;
+  appPrefs: AppPrefs;
+  onUpdateAppPrefs: (patch: Partial<AppPrefs>) => void;
   onOpenAuroraAlerts: () => void;
+  onRefreshLive: () => void;
+  isRefreshing: boolean;
+  savedCount: number;
+  onClearSaved: () => void;
 }
 
 const THEME_OPTIONS: {
@@ -65,17 +76,41 @@ const CLEAR_SKY_OPTIONS: { value: number; label: string }[] = [
   { value: 85, label: "85%+ clear" },
 ];
 
+const START_TAB_OPTIONS: { id: DefaultStartTab; label: string }[] = [
+  { id: "today", label: "Today" },
+  { id: "aurora", label: "Aurora" },
+  { id: "explore", label: "Explore" },
+  { id: "map", label: "Map" },
+];
+
 export function SettingsModal({
   open,
+  focusSection,
   onClose,
   themePref,
   onSelectTheme,
+  appPrefs,
+  onUpdateAppPrefs,
   onOpenAuroraAlerts,
+  onRefreshLive,
+  isRefreshing,
+  savedCount,
+  onClearSaved,
 }: SettingsModalProps) {
   const [prefs, setPrefs] = useState<AuroraAlertPrefs>(() =>
     loadAuroraAlertPrefs()
   );
   const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    if (!open || focusSection !== "alerts") return;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById("settings-aurora-alerts")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [open, focusSection]);
 
   if (!open) return null;
 
@@ -168,7 +203,8 @@ export function SettingsModal({
 
           {/* 2. Aurora Notification Preferences */}
           <section
-            className="space-y-3 border-t border-[var(--border-subtle)] pt-4"
+            id="settings-aurora-alerts"
+            className="scroll-mt-16 space-y-3 border-t border-[var(--border-subtle)] pt-4"
             aria-label="Aurora alert preferences"
           >
             <div className="flex items-center justify-between">
@@ -214,9 +250,7 @@ export function SettingsModal({
                       <div className="text-[11px] font-bold">{opt.label}</div>
                       <div
                         className="mt-0.5 text-[9.5px]"
-                        style={{
-                          opacity: active ? 0.85 : 0.65,
-                        }}
+                        style={{ opacity: active ? 0.85 : 0.65 }}
                       >
                         {opt.hint}
                       </div>
@@ -307,22 +341,159 @@ export function SettingsModal({
                   strokeWidth={2}
                   className="h-3.5 w-3.5 text-[var(--season-primary)]"
                 />
-                <span>Manage lock-screen push alerts</span>
+                <span>Turn on / test push notifications</span>
               </span>
               <span className="text-[var(--text-muted)]">→</span>
             </button>
           </section>
 
-          {/* 3. About Petra */}
+          {/* 3. Units & Start Screen */}
+          <section
+            className="space-y-3 border-t border-[var(--border-subtle)] pt-4"
+            aria-label="Units and start screen"
+          >
+            <h3 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+              <Compass strokeWidth={2} className="h-3.5 w-3.5" />
+              <span>Units &amp; Start Screen</span>
+            </h3>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  Temperature
+                </p>
+                <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-1">
+                  {(["C", "F"] as const).map((unit) => {
+                    const active = appPrefs.tempUnit === unit;
+                    return (
+                      <button
+                        key={unit}
+                        type="button"
+                        onClick={() => onUpdateAppPrefs({ tempUnit: unit })}
+                        aria-pressed={active}
+                        className="rounded-lg py-1.5 text-xs font-bold transition-all"
+                        style={{
+                          background: active
+                            ? "var(--season-primary)"
+                            : "transparent",
+                          color: active
+                            ? "var(--season-ink)"
+                            : "var(--text-secondary)",
+                        }}
+                      >
+                        °{unit}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                  Wind speed
+                </p>
+                <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-1">
+                  {(
+                    [
+                      { id: "ms", label: "m/s" },
+                      { id: "kmh", label: "km/h" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = appPrefs.windUnit === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => onUpdateAppPrefs({ windUnit: opt.id })}
+                        aria-pressed={active}
+                        className="rounded-lg py-1.5 text-xs font-bold transition-all"
+                        style={{
+                          background: active
+                            ? "var(--season-primary)"
+                            : "transparent",
+                          color: active
+                            ? "var(--season-ink)"
+                            : "var(--text-secondary)",
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                Open app on
+              </p>
+              <div className="grid grid-cols-4 gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-1">
+                {START_TAB_OPTIONS.map((opt) => {
+                  const active = appPrefs.defaultTab === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => onUpdateAppPrefs({ defaultTab: opt.id })}
+                      aria-pressed={active}
+                      className="rounded-lg py-1.5 text-[11px] font-bold transition-all"
+                      style={{
+                        background: active
+                          ? "var(--season-primary)"
+                          : "transparent",
+                        color: active
+                          ? "var(--season-ink)"
+                          : "var(--text-secondary)",
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* 4. Data & Saved */}
+          <section
+            className="grid grid-cols-2 gap-2 border-t border-[var(--border-subtle)] pt-4"
+            aria-label="Data and saved places"
+          >
+            <button
+              type="button"
+              onClick={onRefreshLive}
+              disabled={isRefreshing}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11.5px] font-bold text-[var(--text-primary)] transition-transform active:scale-95 disabled:opacity-60"
+            >
+              <RefreshCw
+                strokeWidth={2}
+                className={`h-3.5 w-3.5 ${isRefreshing ? "animate-spin" : ""}`}
+              />
+              <span>{isRefreshing ? "Refreshing…" : "Refresh live"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClearSaved}
+              disabled={savedCount === 0}
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-3 py-2 text-[11.5px] font-bold text-[var(--text-secondary)] transition-transform active:scale-95 disabled:opacity-45"
+            >
+              <Trash2 strokeWidth={2} className="h-3.5 w-3.5" />
+              <span>Clear saved ({savedCount})</span>
+            </button>
+          </section>
+
+          {/* 5. Who's behind the app */}
           <section
             className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4"
-            aria-label="About Petra"
+            aria-label="Who is behind the app"
           >
             <h3 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--text-muted)]">
               <Heart strokeWidth={2} className="h-3.5 w-3.5 text-rose-400" />
-              <span>About me</span>
+              <span>Who&apos;s behind the app</span>
             </h3>
-            <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-4">
+            <div className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-4">
               <div className="flex items-center gap-2.5">
                 <span
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-surface-solid)]"

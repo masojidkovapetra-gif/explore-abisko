@@ -13,14 +13,12 @@ import type {
   VerdictResult,
   WeatherSnapshot,
 } from "@/lib/types";
+import type { TempUnit, WindUnit } from "@/lib/appPrefs";
 import { getActivePushSubscription } from "@/lib/pushAlerts";
 import { NowTab } from "@/components/now/NowTab";
-import { AuroraAlertModal } from "@/components/now/AuroraAlertCard";
 import { SpotsTab } from "@/components/spots/SpotsTab";
 import { CameraTab } from "@/components/camera/CameraTab";
 import { SkyTab } from "@/components/sky/SkyTab";
-
-const ALERT_PROMPT_STORAGE_KEY = "explore-abisko-aurora-alert-prompt-v1";
 
 interface AuroraHubTabProps {
   subTab: AuroraSubTabId;
@@ -34,8 +32,11 @@ interface AuroraHubTabProps {
   dataMode: DataMode;
   isRefreshing: boolean;
   lastSyncedAt: string | null;
+  tempUnit?: TempUnit;
+  windUnit?: WindUnit;
   onRefreshLive: () => void;
   onSelectDataMode: (mode: DataMode) => void;
+  onOpenAlertSettings: () => void;
 }
 
 const SUB_TABS: {
@@ -61,53 +62,23 @@ export function AuroraHubTab({
   dataMode,
   isRefreshing,
   lastSyncedAt,
+  tempUnit = "C",
+  windUnit = "ms",
   onRefreshLive,
   onSelectDataMode,
+  onOpenAlertSettings,
 }: AuroraHubTabProps) {
-  const [alertsModalOpen, setAlertsModalOpen] = useState(false);
   const [alertsActive, setAlertsActive] = useState(false);
 
-  // Check subscription & gently show the Strong Aurora Alerts popup once when opening the Aurora page
   useEffect(() => {
     let cancelled = false;
-    let promptTimer: ReturnType<typeof setTimeout> | null = null;
-
     void getActivePushSubscription().then((sub) => {
-      if (cancelled) return;
-      const subscribed = Boolean(sub);
-      setAlertsActive(subscribed);
-
-      if (!subscribed) {
-        let alreadyPrompted = false;
-        try {
-          alreadyPrompted =
-            localStorage.getItem(ALERT_PROMPT_STORAGE_KEY) === "1";
-        } catch {
-          // Ignore storage restrictions
-        }
-
-        if (!alreadyPrompted) {
-          promptTimer = setTimeout(() => {
-            if (!cancelled) setAlertsModalOpen(true);
-          }, 380);
-        }
-      }
+      if (!cancelled) setAlertsActive(Boolean(sub));
     });
-
     return () => {
       cancelled = true;
-      if (promptTimer) clearTimeout(promptTimer);
     };
   }, []);
-
-  const handleCloseAlertsModal = () => {
-    setAlertsModalOpen(false);
-    try {
-      localStorage.setItem(ALERT_PROMPT_STORAGE_KEY, "1");
-    } catch {
-      // Ignore storage restrictions
-    }
-  };
 
   return (
     <div className="space-y-4">
@@ -143,7 +114,7 @@ export function AuroraHubTab({
           })}
         </div>
 
-        {/* Dedicated Strong Aurora Alerts Bell Button (rings when aurora is active!) */}
+        {/* Dedicated Aurora Alerts Bell Button — opens Settings → Aurora Alerts */}
         {(() => {
           const ai = aurora.abiskoCameraAi;
           const cameraSeesAurora = Boolean(
@@ -157,18 +128,18 @@ export function AuroraHubTab({
             <button
               type="button"
               id="aurora-alerts-bell-btn"
-              onClick={() => setAlertsModalOpen(true)}
+              onClick={onOpenAlertSettings}
               title={
                 isAuroraLive
-                  ? "Aurora active now! Tap for Strong Aurora Alerts"
+                  ? "Aurora active now! Tap to open alert settings"
                   : alertsActive
-                    ? "Strong Aurora Alerts: ON — tap to manage"
-                    : "Set up Strong Aurora lock-screen alerts"
+                    ? "Aurora Alerts: ON — tap to open Settings"
+                    : "Open Aurora Alert settings"
               }
               aria-label={
                 isAuroraLive
-                  ? "Aurora active now — Strong Aurora Alerts"
-                  : "Strong Aurora Alerts"
+                  ? "Aurora active now — open alert settings"
+                  : "Open Aurora Alert settings"
               }
               className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition-all active:scale-95 ${
                 isAuroraLive
@@ -217,6 +188,8 @@ export function AuroraHubTab({
           dataMode={dataMode}
           isRefreshing={isRefreshing}
           lastSyncedAt={lastSyncedAt}
+          tempUnit={tempUnit}
+          windUnit={windUnit}
           onRefreshLive={onRefreshLive}
           onSelectDataMode={onSelectDataMode}
           onOpenSpots={() => onChangeSubTab("spots")}
@@ -228,12 +201,6 @@ export function AuroraHubTab({
       {subTab === "camera" && <CameraTab />}
 
       {subTab === "sky" && <SkyTab astronomy={astronomy} weather={weather} />}
-
-      <AuroraAlertModal
-        open={alertsModalOpen}
-        onClose={handleCloseAlertsModal}
-        onSubscriptionChange={setAlertsActive}
-      />
     </div>
   );
 }

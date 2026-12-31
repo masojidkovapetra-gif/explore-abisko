@@ -43,6 +43,12 @@ import type {
   WeatherSnapshot,
 } from "@/lib/types";
 import { computeFeelsLikeC, windCompassLabel } from "@/lib/liveFeeds";
+import {
+  formatTempValue,
+  formatWindValue,
+  type TempUnit,
+  type WindUnit,
+} from "@/lib/appPrefs";
 import { buildAuroraTonightPlan } from "@/lib/auroraTimeline";
 import {
   getLayeringAdvice,
@@ -222,6 +228,8 @@ interface TodayTabProps {
   onLocateOnMap: (pinId?: string) => void;
   savedIds: string[];
   onToggleSave: (id: string) => void;
+  tempUnit?: TempUnit;
+  windUnit?: WindUnit;
 }
 
 interface TodayIdea {
@@ -540,6 +548,8 @@ export function TodayTab({
   onLocateOnMap,
   savedIds,
   onToggleSave,
+  tempUnit = "C",
+  windUnit = "ms",
 }: TodayTabProps) {
   const [selectedFavId, setSelectedFavId] = useState<string | null>(null);
   const [activePanel, setActivePanel] = useState<
@@ -906,7 +916,7 @@ export function TodayTab({
               title="Open live Abisko weather & forecast"
             >
               <CurrentWeatherIcon strokeWidth={2} className="h-3.5 w-3.5 text-sky-300" />
-              <span>{formatTemp(weather.temperatureC)}C</span>
+              <span>{formatTempValue(weather.temperatureC, tempUnit)}</span>
               <ChevronDown strokeWidth={2.2} className="h-3.5 w-3.5 text-sky-200" />
             </button>
           </div>
@@ -977,7 +987,7 @@ export function TodayTab({
             <div className="relative mt-2">
               <div className="flex items-baseline gap-1.5">
                 <span className="mono-num text-[28px] leading-none font-extrabold tracking-tight text-white drop-shadow-xs">
-                  {formatTemp(weather.temperatureC)}
+                  {formatTempValue(weather.temperatureC, tempUnit)}
                 </span>
                 <span className="text-[11px] font-bold text-sky-100/95">
                   {currentWeatherInfo.label}
@@ -995,7 +1005,8 @@ export function TodayTab({
                 />
               </div>
               <p className="mono-num text-[9.5px] font-semibold tracking-tight text-white/88">
-                Feels {formatTemp(liveFeelsLike)} · {weather.windSpeedMs}m/s {windDir}
+                Feels {formatTempValue(liveFeelsLike, tempUnit)} ·{" "}
+                {formatWindValue(weather.windSpeedMs, windUnit)} {windDir}
               </p>
             </div>
           </button>
