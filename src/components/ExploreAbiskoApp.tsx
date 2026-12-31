@@ -624,6 +624,7 @@ export function ExploreAbiskoApp() {
           <ExploreValleyMap
             selectedPinId={selectedMapPinId}
             onSelectPin={setSelectedMapPinId}
+            onOpenHikeDetails={(hikeId) => handleOpenExplore("hikes", hikeId)}
             defaultLayer="all"
             fullBleed
             activeSeason={activeSeason}

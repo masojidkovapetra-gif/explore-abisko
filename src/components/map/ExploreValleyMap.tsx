@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import {
+  ArrowUpRight,
   Backpack,
   BedDouble,
   Camera,
@@ -48,6 +49,7 @@ import {
 interface ExploreValleyMapProps {
   selectedPinId?: string;
   onSelectPin?: (pinId: string) => void;
+  onOpenHikeDetails?: (hikeId: string) => void;
   defaultLayer?: MapLayerId;
   fullBleed?: boolean;
   activeSeason?: SeasonId;
@@ -361,6 +363,7 @@ function createUserLocationIcon(): L.DivIcon {
 export function ExploreValleyMap({
   selectedPinId: controlledPinId,
   onSelectPin,
+  onOpenHikeDetails,
   defaultLayer = "all",
   fullBleed = false,
   activeSeason = "winter",
@@ -1458,30 +1461,46 @@ export function ExploreValleyMap({
               </div>
             </div>
 
-            {/* Short About Description */}
-            <p className="mt-2.5 line-clamp-3 text-[12px] leading-relaxed text-[var(--text-secondary)]">
-              {selectedDetail.about}
-            </p>
-
-            {selectedDetail.note && (
-              <p className="mt-1 line-clamp-1 text-[10.5px] text-[var(--text-muted)]">
-                {selectedDetail.note}
+            {/* Full Scrollable Description & Seasonal Note */}
+            <div className="mt-2.5 max-h-36 space-y-1.5 overflow-y-auto pr-0.5">
+              <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                {selectedDetail.about}
               </p>
-            )}
+
+              {selectedDetail.note && (
+                <p className="text-[11px] leading-snug text-[var(--text-muted)]">
+                  {selectedDetail.note}
+                </p>
+              )}
+            </div>
 
             {/* Clean Action Row */}
             <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
-              {selectedDetail.gpxRoute && (
+              {selectedPin.hikeId && onOpenHikeDetails && (
                 <button
                   type="button"
-                  onClick={() => downloadTrailGpx(selectedDetail.gpxRoute!)}
-                  className="mono-num inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
+                  id="map-open-hike-details-btn"
+                  onClick={() => onOpenHikeDetails(selectedPin.hikeId!)}
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold transition-transform active:scale-95"
                   style={{
                     background: "var(--season-primary)",
                     color: "var(--season-ink)",
                   }}
                 >
-                  <Download strokeWidth={2} className="h-3.5 w-3.5" />
+                  <span>Full trail details</span>
+                  <ArrowUpRight strokeWidth={2} className="h-3.5 w-3.5" />
+                </button>
+              )}
+              {selectedDetail.gpxRoute && (
+                <button
+                  type="button"
+                  onClick={() => downloadTrailGpx(selectedDetail.gpxRoute!)}
+                  className="mono-num inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3.5 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
+                >
+                  <Download
+                    strokeWidth={2}
+                    className="h-3.5 w-3.5 text-[var(--season-primary)]"
+                  />
                   <span>GPX ({selectedDetail.gpxRoute.distanceKm} km)</span>
                 </button>
               )}
