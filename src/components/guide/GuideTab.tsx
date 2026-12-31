@@ -676,7 +676,7 @@ export function GuideTab({
       {subTab === "transport" && (
         <section className="space-y-3.5" aria-label="Trains, buses, and taxi">
           {/* 1. Interactive A -> B Travel Route Planner */}
-          <TransportRoutePlanner />
+          <TransportRoutePlanner activeSeason={activeSeason} />
 
           {/* 2. All Transport Services & Direct Ticket Directory */}
           <div className="space-y-2.5 pt-2">
