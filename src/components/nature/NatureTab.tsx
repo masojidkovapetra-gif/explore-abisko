@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  CalendarDays,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -13,7 +14,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { SeasonId } from "@/lib/types";
-import { getSeasonalPhoto, getSeasonProfile } from "@/lib/seasons";
+import { SEASONS, getSeasonalPhoto, getSeasonProfile } from "@/lib/seasons";
 import { PARK_RULES } from "@/data/natureAndPlan";
 import { ABISKO_STORIES } from "@/data/abiskoStories";
 import {
@@ -56,6 +57,7 @@ interface NatureTabProps {
   activeSeason: SeasonId;
   topic: NatureTopicId;
   onChangeTopic: (topic: NatureTopicId) => void;
+  onSelectSeason?: (season: SeasonId) => void;
 }
 
 const CHAPTERS: {
@@ -71,12 +73,14 @@ const CHAPTERS: {
   { id: "sami", label: "Sámi", Icon: LavvuSamiIcon },
   { id: "aurora", label: "Aurora Lore", Icon: AuroraCurtainIcon },
   { id: "history", label: "History", Icon: Landmark },
+  { id: "seasons", label: "Seasons", Icon: CalendarDays },
 ];
 
 export function NatureTab({
   activeSeason,
   topic,
   onChangeTopic,
+  onSelectSeason,
 }: NatureTabProps) {
   const [animalFilter, setAnimalFilter] = useState<
     "All" | "Mammals" | "Birds" | "Lake"
@@ -410,7 +414,7 @@ export function NatureTab({
         </div>
 
         <div
-          className="grid grid-cols-4 gap-1.5"
+          className="grid grid-cols-3 gap-1.5"
           role="tablist"
           aria-label="Nature chapters"
         >
@@ -1692,6 +1696,107 @@ export function NatureTab({
               </div>
             </div>
           ))}
+        </section>
+      )}
+
+      {/* 9. SEASONS — Year-Round Arctic Guide */}
+      {topic === "seasons" && (
+        <section className="space-y-3" aria-label="What to expect by season">
+          <div className="px-0.5">
+            <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+              Year-round guide
+            </p>
+            <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
+              What to Expect by Season
+            </h2>
+          </div>
+
+          {SEASONS.map((s) => {
+            const isActive = s.id === activeSeason;
+            const isOpen = expandedId === `nat-season-${s.id}`;
+            return (
+              <article
+                key={s.id}
+                className="surface-card overflow-hidden"
+                style={{
+                  borderColor: isActive ? "var(--season-primary)" : undefined,
+                  borderWidth: isActive ? "1.5px" : undefined,
+                }}
+              >
+                <div className="relative h-40 w-full overflow-hidden">
+                  <img
+                    src={s.heroImage}
+                    alt={s.heroAlt}
+                    loading="lazy"
+                    className="night-media-filter h-full w-full object-cover"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(180deg, rgba(16,16,14,0.12) 0%, rgba(16,16,14,0.82) 100%)",
+                    }}
+                  />
+                  <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
+                    <span className="mono-num rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
+                      {s.months} · {s.typicalTempC}
+                    </span>
+                    {onSelectSeason && (
+                      <button
+                        type="button"
+                        onClick={() => onSelectSeason(s.id)}
+                        className="rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md"
+                        style={{
+                          background: isActive
+                            ? "var(--season-primary)"
+                            : "rgba(255,255,255,0.22)",
+                          color: "#ffffff",
+                        }}
+                      >
+                        {isActive ? "Active" : "Preview"}
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(`nat-season-${s.id}`)}
+                    className="absolute inset-x-4 bottom-3 text-left text-white"
+                  >
+                    <h3 className="font-display text-lg font-bold text-white">
+                      {s.name}
+                    </h3>
+                    <p className="text-xs text-white/85">{s.tagline}</p>
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => toggleExpand(`nat-season-${s.id}`)}
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-xs text-[var(--text-secondary)]"
+                >
+                  <span>
+                    {s.daylight} · Aurora: {s.auroraChance}
+                  </span>
+                  {isOpen ? (
+                    <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                  ) : (
+                    <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <ul className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs text-[var(--text-secondary)]">
+                    {s.whatToExpect.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            );
+          })}
         </section>
       )}
     </div>

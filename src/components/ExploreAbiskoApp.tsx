@@ -610,6 +610,7 @@ export function ExploreAbiskoApp() {
             activeSeason={activeSeason}
             topic={natureTopic}
             onChangeTopic={(t) => navigateTo({ natureTopic: t }, false)}
+            onSelectSeason={(s) => setSelectedSeason(s)}
           />
         )}
       </main>

@@ -8,6 +8,7 @@ export type NatureTopicId =
   | "aurora"
   | "sami"
   | "history"
+  | "seasons"
   | "rules";
 
 export type ArcticAnimalTrackType =
