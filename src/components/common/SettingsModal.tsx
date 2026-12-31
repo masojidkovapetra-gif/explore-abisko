@@ -3,6 +3,8 @@ import {
   Bell,
   Check,
   Compass,
+  Database,
+  ExternalLink,
   Eye,
   Heart,
   Moon,
@@ -484,7 +486,73 @@ export function SettingsModal({
             </button>
           </section>
 
-          {/* 5. Who's behind the app */}
+          {/* 5. Data & Sources */}
+          <section
+            className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4"
+            aria-label="Data and sources"
+          >
+            <h3 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--text-muted)]">
+              <Database strokeWidth={2} className="h-3.5 w-3.5" />
+              <span>Data &amp; sources</span>
+            </h3>
+            <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] text-[11.5px]">
+              {[
+                {
+                  category: "Weather & clouds",
+                  name: "MET Norway · Open-Meteo",
+                  url: "https://api.met.no/",
+                },
+                {
+                  category: "Aurora & solar wind",
+                  name: "NOAA SWPC (Kp, Bz, speed)",
+                  url: "https://www.swpc.noaa.gov/",
+                },
+                {
+                  category: "Abisko all-sky AI",
+                  name: "Tromsø AI · UEC",
+                  url: "https://tromsoe-ai.cei.uec.ac.jp/#/",
+                },
+                {
+                  category: "Live webcam",
+                  name: "Lights Over Lapland",
+                  url: "https://lightsoverlapland.com/aurora-webcam/",
+                },
+                {
+                  category: "Huts, trails & ski",
+                  name: "STF Abisko · Björkliden",
+                  url: "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/",
+                },
+                {
+                  category: "Map & trails",
+                  name: "OpenStreetMap",
+                  url: "https://www.openstreetmap.org/",
+                },
+              ].map((src) => (
+                <a
+                  key={src.category}
+                  href={src.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-2 px-3.5 py-2 transition-opacity hover:opacity-80"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                      {src.category}
+                    </p>
+                    <p className="truncate font-semibold text-[var(--text-primary)]">
+                      {src.name}
+                    </p>
+                  </div>
+                  <ExternalLink
+                    strokeWidth={2}
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]"
+                  />
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {/* 6. Who's behind the app */}
           <section
             className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4"
             aria-label="Who is behind the app"
