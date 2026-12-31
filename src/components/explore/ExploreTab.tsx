@@ -4,6 +4,7 @@ import {
   Backpack,
   Bookmark,
   ChevronDown,
+  ChevronLeft,
   ChevronUp,
   Compass,
   Download,
@@ -44,6 +45,7 @@ interface ExploreTabProps {
   onOpenGearGuide?: () => void;
   onLocateOnMap: (pinId?: string) => void;
   focusItemId?: string | null;
+  onClearFocus?: () => void;
 }
 
 const GUIDE_SUB_TABS: readonly GuideSubTabId[] = [
@@ -91,6 +93,7 @@ export function ExploreTab({
   onOpenGearGuide,
   onLocateOnMap,
   focusItemId,
+  onClearFocus,
 }: ExploreTabProps) {
   const [tourArea, setTourArea] = useState<TourAreaFilter>("all");
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
@@ -450,6 +453,114 @@ export function ExploreTab({
       </article>
     );
   };
+
+  const focusedHike =
+    subTab === "hikes" && focusItemId
+      ? HIKES.find((h) => h.id === focusItemId) ?? null
+      : null;
+
+  if (focusedHike) {
+    const isSaved = savedIds.includes(focusedHike.id);
+    const displayTitle =
+      isSnowSeason && focusedHike.winterName
+        ? focusedHike.winterName
+        : focusedHike.name;
+    const isOffSeason = !focusedHike.seasons.includes(activeSeason);
+    const gearLine =
+      focusedHike.gearBySeason[activeSeason] ??
+      focusedHike.gearBySeason[focusedHike.seasons[0] ?? "summer"] ??
+      "Dress for Arctic conditions & check weather";
+    const areaLabel = getHikeAreaLabel(focusedHike);
+    const shortDist = focusedHike.distanceKm.split("·")[0].trim();
+
+    return (
+      <div className="space-y-3" id={`explore-item-${focusedHike.id}`}>
+        <div className="flex items-center justify-between gap-2">
+          <button
+            type="button"
+            id="focused-hike-back-btn"
+            onClick={() => onClearFocus?.()}
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--text-primary)] transition-transform active:scale-95"
+          >
+            <ChevronLeft strokeWidth={2.2} className="h-3.5 w-3.5" />
+            <span>All {isSnowSeason ? "trails" : "hikes"}</span>
+          </button>
+          <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--text-secondary)]">
+            {areaLabel}
+          </span>
+        </div>
+
+        <article className="surface-card overflow-hidden">
+          <div className="relative h-56 w-full overflow-hidden">
+            <img
+              src={getSeasonalPhoto(
+                focusedHike.image,
+                isOffSeason
+                  ? (focusedHike.seasons[0] ?? activeSeason)
+                  : activeSeason,
+                focusedHike.seasonalImages
+              )}
+              alt={displayTitle}
+              className="night-media-filter h-full w-full object-cover"
+            />
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(to top, rgba(6,10,16,0.88) 0%, rgba(6,10,16,0.2) 55%, transparent 100%)",
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => onToggleSave(focusedHike.id)}
+              aria-label={isSaved ? "Remove bookmark" : "Save trail"}
+              className="absolute top-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-md transition-transform active:scale-95"
+            >
+              <Bookmark
+                strokeWidth={2}
+                className="h-4 w-4"
+                fill={isSaved ? "var(--season-primary)" : "none"}
+                color={isSaved ? "var(--season-primary)" : "#FFFFFF"}
+              />
+            </button>
+            <div className="absolute inset-x-4 bottom-3.5 text-white">
+              <div className="mb-1.5 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                <span className="rounded-full bg-white/20 px-2 py-0.5 backdrop-blur-xs">
+                  {focusedHike.difficulty}
+                </span>
+                <span className="mono-num rounded-full bg-white/20 px-2 py-0.5 backdrop-blur-xs">
+                  {shortDist}
+                </span>
+                <span className="mono-num rounded-full bg-white/20 px-2 py-0.5 backdrop-blur-xs">
+                  {focusedHike.duration}
+                </span>
+                {focusedHike.elevationGainM > 0 && (
+                  <span className="mono-num rounded-full bg-white/20 px-2 py-0.5 backdrop-blur-xs">
+                    +{focusedHike.elevationGainM} m
+                  </span>
+                )}
+              </div>
+              <h1 className="font-display text-[21px] leading-tight font-extrabold drop-shadow-xs">
+                {displayTitle}
+              </h1>
+            </div>
+          </div>
+
+          {isOffSeason && (
+            <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] bg-amber-500/12 px-4 py-2 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              <AlertTriangle strokeWidth={2} className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                Not recommended in {season.shortName.toLowerCase()} — best in{" "}
+                {focusedHike.seasons.join(" / ")}.
+              </span>
+            </div>
+          )}
+
+          {renderHikeExpanded(focusedHike, gearLine)}
+        </article>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3.5">

@@ -617,6 +617,7 @@ export function ExploreAbiskoApp() {
             onOpenGearGuide={handleOpenGearGuide}
             onLocateOnMap={handleLocateOnMap}
             focusItemId={focusExploreItemId}
+            onClearFocus={() => setFocusExploreItemId(null)}
           />
         )}
 
@@ -627,6 +628,7 @@ export function ExploreAbiskoApp() {
             onOpenInApp={(link) => {
               if (link.kind === "explore") {
                 handleOpenExplore(link.sub, link.itemId);
+                window.scrollTo({ top: 0, behavior: "auto" });
               } else if (link.kind === "aurora") {
                 navigateTo({ tab: "aurora", auroraSub: link.sub }, true);
               } else if (link.kind === "nature") {
