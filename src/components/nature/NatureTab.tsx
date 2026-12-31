@@ -26,9 +26,11 @@ import {
   SEASON_WILDLIFE_INTRO,
   TORNETRASK_STATS,
   WATER_FEATURES,
+  type ArcticAnimal,
   type ArcticFlower,
   type NatureTopicId,
 } from "@/data/natureDeepDive";
+import { AnimalTrackCard } from "./AnimalTrackCard";
 import {
   AuroraCurtainIcon,
   CloudberryIcon,
@@ -159,13 +161,31 @@ export function NatureTab({
           </button>
 
           {isOpen && (
-            <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+            <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
               <p
                 className="font-bold leading-snug"
                 style={{ color: "var(--season-primary)" }}
               >
                 {season.shortName}: {plant.seasonStatus[activeSeason]}
               </p>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+                  <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Height
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                    {plant.height}
+                  </p>
+                </div>
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+                  <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Status
+                  </p>
+                  <p className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                    {plant.protection}
+                  </p>
+                </div>
+              </div>
               <p className="text-[var(--text-secondary)]">
                 <strong className="font-bold text-[var(--text-primary)]">
                   Where:{" "}
@@ -174,6 +194,12 @@ export function NatureTab({
               </p>
               <p className="leading-relaxed text-[var(--text-secondary)]">
                 {plant.note}
+              </p>
+              <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)]/80 px-3 py-2 text-[11px] leading-snug text-[var(--text-secondary)]">
+                <strong className="font-bold text-[var(--season-primary)]">
+                  Good to notice:{" "}
+                </strong>
+                {plant.funFact}
               </p>
             </div>
           )}
@@ -228,13 +254,31 @@ export function NatureTab({
         </button>
 
         {isOpen && (
-          <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+          <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
             <p
               className="font-bold leading-snug"
               style={{ color: "var(--season-primary)" }}
             >
               {season.shortName}: {plant.seasonStatus[activeSeason]}
             </p>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+                <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  Height
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                  {plant.height}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+                <p className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  Status
+                </p>
+                <p className="mt-0.5 text-[11px] font-semibold text-[var(--text-primary)]">
+                  {plant.protection}
+                </p>
+              </div>
+            </div>
             <p className="text-[var(--text-secondary)]">
               <strong className="font-bold text-[var(--text-primary)]">
                 Where:{" "}
@@ -244,11 +288,72 @@ export function NatureTab({
             <p className="leading-relaxed text-[var(--text-secondary)]">
               {plant.note}
             </p>
+            <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)]/80 px-3 py-2 text-[11px] leading-snug text-[var(--text-secondary)]">
+              <strong className="font-bold text-[var(--season-primary)]">
+                Good to notice:{" "}
+              </strong>
+              {plant.funFact}
+            </p>
           </div>
         )}
       </article>
     );
   };
+
+  const renderAnimalDetails = (animal: ArcticAnimal) => (
+    <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+      <p
+        className="font-bold leading-snug"
+        style={{ color: "var(--season-primary)" }}
+      >
+        {season.shortName}: {animal.seasonNote[activeSeason]}
+      </p>
+
+      <div className="grid grid-cols-3 gap-1.5">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+          <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Size
+          </p>
+          <p className="mt-0.5 text-[10.5px] leading-tight font-semibold text-[var(--text-primary)]">
+            {animal.size}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+          <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Diet
+          </p>
+          <p className="mt-0.5 text-[10.5px] leading-tight font-semibold text-[var(--text-primary)]">
+            {animal.diet}
+          </p>
+        </div>
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-2">
+          <p className="text-[9px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Best time
+          </p>
+          <p className="mt-0.5 text-[10.5px] leading-tight font-semibold text-[var(--text-primary)]">
+            {animal.bestTime}
+          </p>
+        </div>
+      </div>
+
+      <AnimalTrackCard
+        trackType={animal.trackType}
+        title={animal.trackTitle}
+        sizeLabel={animal.trackSize}
+        description={animal.trackDescription}
+      />
+
+      <p className="text-[var(--text-secondary)]">
+        <strong className="font-bold text-[var(--text-primary)]">
+          Where to look:{" "}
+        </strong>
+        {animal.habitat}
+      </p>
+      <p className="leading-relaxed text-[var(--text-secondary)]">
+        {animal.note}
+      </p>
+    </div>
+  );
 
   return (
     <div className="space-y-3.5">
@@ -398,25 +503,7 @@ export function NatureTab({
                     </div>
                   </button>
 
-                  {isOpen && (
-                    <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                      <p
-                        className="font-bold leading-snug"
-                        style={{ color: "var(--season-primary)" }}
-                      >
-                        {season.shortName}: {animal.seasonNote[activeSeason]}
-                      </p>
-                      <p className="text-[var(--text-secondary)]">
-                        <strong className="font-bold text-[var(--text-primary)]">
-                          Where to look:{" "}
-                        </strong>
-                        {animal.habitat}
-                      </p>
-                      <p className="leading-relaxed text-[var(--text-secondary)]">
-                        {animal.note}
-                      </p>
-                    </div>
-                  )}
+                  {isOpen && renderAnimalDetails(animal)}
                 </article>
               );
             }
@@ -464,25 +551,7 @@ export function NatureTab({
                   </div>
                 </button>
 
-                {isOpen && (
-                  <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                    <p
-                      className="font-bold leading-snug"
-                      style={{ color: "var(--season-primary)" }}
-                    >
-                      {season.shortName}: {animal.seasonNote[activeSeason]}
-                    </p>
-                    <p className="text-[var(--text-secondary)]">
-                      <strong className="font-bold text-[var(--text-primary)]">
-                        Where to look:{" "}
-                      </strong>
-                      {animal.habitat}
-                    </p>
-                    <p className="leading-relaxed text-[var(--text-secondary)]">
-                      {animal.note}
-                    </p>
-                  </div>
-                )}
+                {isOpen && renderAnimalDetails(animal)}
               </article>
             );
           })}

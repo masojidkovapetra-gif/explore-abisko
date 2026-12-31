@@ -9,6 +9,14 @@ export type NatureTopicId =
   | "sami"
   | "rules";
 
+export type ArcticAnimalTrackType =
+  | "moose"
+  | "reindeer"
+  | "arctic-fox"
+  | "ptarmigan"
+  | "golden-eagle"
+  | "arctic-char";
+
 export interface ArcticAnimal {
   id: string;
   name: string;
@@ -20,6 +28,13 @@ export interface ArcticAnimal {
   seasonNote: Record<SeasonId, string>;
   habitat: string;
   note: string;
+  size: string;
+  diet: string;
+  bestTime: string;
+  trackType: ArcticAnimalTrackType;
+  trackTitle: string;
+  trackSize: string;
+  trackDescription: string;
 }
 
 export interface MountainPeak {
@@ -54,6 +69,9 @@ export interface ArcticFlower {
   seasonStatus: Record<SeasonId, string>;
   where: string;
   note: string;
+  height: string;
+  protection: string;
+  funFact: string;
 }
 
 export interface WaterFeature {
@@ -129,6 +147,13 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     },
     habitat: "Birch forest around Lake Njakajaure, Abisko Canyon & E10 at dusk",
     note: "Because Abisko gets little precipitation and snow cover is seldom deep, moose do unusually well here all winter. Feel free to admire them — never stress them and always keep a calm, safe distance.",
+    size: "1.7–2.1 m shoulder · up to 500 kg",
+    diet: "Birch twigs, willow shoots, aquatic plants",
+    bestTime: "Dawn & dusk",
+    trackType: "moose",
+    trackTitle: "Moose track in snow",
+    trackSize: "12–16 cm",
+    trackDescription: "Large, pointed heart-shaped cloven hooves with deep stride. In soft snow, two rear dewclaws leave distinct oval dots behind the main print.",
   },
   {
     id: "ptarmigan",
@@ -146,6 +171,13 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     },
     habitat: "Birch forest around STF, Njakajaure & Stornabben",
     note: "Willow grouse (Lagopus lagopus) grow snow-white winter plumage and broad feathered feet that spread their weight on deep snow. Sharp eyes can spot them and their tracks across winter birch woods.",
+    size: "35–43 cm · ~550 g",
+    diet: "Birch buds, willow twigs, berries & insects",
+    bestTime: "Bright midday",
+    trackType: "ptarmigan",
+    trackTitle: "Grouse snow track",
+    trackSize: "4–5 cm",
+    trackDescription: "Neat winding chain of 3 fanned toes with feathered edges that soften the print. Often leads to small snow roost holes or wing-brush marks.",
   },
   {
     id: "reindeer",
@@ -163,6 +195,13 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     },
     habitat: "Alpine slopes, Lapporten ridges, Torneträsk shore & E10 roadside",
     note: "All reindeer in Sweden are semi-domesticated and owned by Sámi herders (Gabna & Laevas communities here). Never chase, surround, or feed them.",
+    size: "0.9–1.2 m shoulder · 70–150 kg",
+    diet: "Reindeer lichen (Cladonia), sedges, fungi",
+    bestTime: "All day on open fells",
+    trackType: "reindeer",
+    trackTitle: "Reindeer hoof print",
+    trackSize: "8–11 cm",
+    trackDescription: "Wide, rounded crescent-shaped halves that splay like natural snowshoes — noticeably rounder and broader than a moose's pointed print.",
   },
   {
     id: "golden-eagle",
@@ -180,6 +219,13 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     },
     habitat: "Thermal updrafts along Mt. Njullá, Canyon cliffs & Lapporten",
     note: "Wingspan over 2 meters — scan the ridge silhouettes above Abisko Canyon on crisp, breezy mornings.",
+    size: "190–225 cm wingspan",
+    diet: "Mountain hares, grouse, lemmings, carrion",
+    bestTime: "Clear windy mornings",
+    trackType: "golden-eagle",
+    trackTitle: "Flight silhouette",
+    trackSize: "~210 cm span",
+    trackDescription: "Rarely leaves tracks on snow — look up for long straight wings held in a shallow upward 'V' (dihedral) gliding along cliff updrafts.",
   },
   {
     id: "arctic-fox",
@@ -197,6 +243,13 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     },
     habitat: "High open alpine tundra above the 600 m birch treeline",
     note: "Strictly protected and endangered in Scandinavia; turns snowy white in winter and brown-grey in summer. Observe only from afar with binoculars.",
+    size: "50–60 cm body · 3–5 kg",
+    diet: "Lemmings, voles, birds & winter carrion",
+    bestTime: "Quiet tundra mornings",
+    trackType: "arctic-fox",
+    trackTitle: "Arctic fox paw print",
+    trackSize: "4–5.5 cm",
+    trackDescription: "Compact rounded oval with 4 toe pads. In winter, thick insulating fur covers the sole, leaving a slightly blurred straight-line trail across open snow.",
   },
   {
     id: "arctic-char",
@@ -214,6 +267,13 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     },
     habitat: "Cold, oxygen-rich depths of Lake Torneträsk & alpine tarns",
     note: "Relict Ice Age salmonid famous for its vivid coral-orange belly and delicate Arctic flavor (fishing permits required outside park limits).",
+    size: "30–55 cm typical",
+    diet: "Plankton, aquatic insects & small fish",
+    bestTime: "Mar–Apr ice · Jul–Aug",
+    trackType: "arctic-char",
+    trackTitle: "Profile & depth zone",
+    trackSize: "5–40 m depth",
+    trackDescription: "Spot the slender, dark-backed silhouette with pale spots and glowing coral-orange belly in clear cold water or beneath Torneträsk's spring ice.",
   },
 ];
 
@@ -316,6 +376,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Valley floor around STF, Njakajaure & slopes up to 600 m",
     note: "Abisko's twisted mountain birches survive extreme cold by storing energy in deep root networks and flexing under heavy snow loads. Never break even dead branches inside the National Park.",
+    height: "2–8 m (dwarf birch 20–50 cm)",
+    protection: "Protected in park — don't break branches",
+    funFact: "Every 10–12 years, autumnal moth caterpillars defoliate parts of the valley — and the resilient birches regrow from their roots.",
   },
   {
     id: "reindeer-lichen",
@@ -333,6 +396,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Wind-swept alpine ridges, boulders & dry birch forest floor",
     note: "Lichens are a symbiosis of fungus and algae that grow just millimeters per year — some crust lichens on Kärkevagge boulders are centuries old. Reindeer dig through winter snow to graze Cladonia.",
+    height: "3–10 cm (crusts flat on rock)",
+    protection: "Fragile — stay on trails",
+    funFact: "A single dry step on crisp lichen breaks years of slow growth; stay on worn paths and boardwalks whenever possible.",
   },
   {
     id: "crowberry-heath",
@@ -350,6 +416,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Dry mountain heath along Stornabben, Njakajaure & Kungsleden",
     note: "One of Abisko's toughest evergreen dwarf shrubs. Snow acts as a thermal blanket keeping the subnivean ground near 0°C even when winter air hits −25°C; its berries survive winter frozen and taste sweeter after thaw.",
+    height: "10–25 cm mat",
+    protection: "Berries legal to pick",
+    funFact: "Crowberry leaves release natural compounds into the soil that slow competing plants, helping it dominate dry Arctic ridges.",
   },
   {
     id: "purple-saxifrage",
@@ -367,6 +436,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Gravel banks, rocky canyon cliffs & melting snow edges",
     note: "One of the earliest flowers to bloom in the Arctic, carpeting bare slate in vivid magenta cushions while snow drifts linger right beside it.",
+    height: "3–8 cm cushion",
+    protection: "Protected — admire only",
+    funFact: "Its tight low cushion traps solar heat up to 10°C warmer than the surrounding air so bees can visit early in spring.",
   },
   {
     id: "lapland-rhododendron",
@@ -384,6 +456,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Lime-rich dry ridges on Mt. Njullá (Blomsterbacken) & Ridonjira",
     note: "Abisko's botanical crown jewel — a miniature 5–15 cm evergreen shrub bursting with fragrant violet-pink blooms right after snowmelt. Strictly protected: never pick.",
+    height: "5–15 cm shrub",
+    protection: "Strictly protected — never pick",
+    funFact: "Unlike tall garden rhododendrons, this Arctic miniature grows slowly along wind-blasted limestone crests and can live for decades.",
   },
   {
     id: "mountain-avens",
@@ -401,6 +476,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Wind-swept alpine ridges & rocky slopes above 600 m",
     note: "Creamy 8-petaled white flowers whose feathery seed heads gave their name to the Ice Age 'Younger Dryas' climate era.",
+    height: "5–12 cm mat",
+    protection: "Protected in park — admire only",
+    funFact: "Its parabolic white petals rotate slightly to track the Midnight Sun, warming insects that rest inside the bloom.",
   },
   {
     id: "arctic-orchids",
@@ -418,6 +496,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Calcareous meadows on Mt. Njullá, Ridonjira & Njakajaure bogs",
     note: "Abisko's limestone-rich soil supports over a dozen wild orchid species — one of the main reasons the National Park was protected in 1909.",
+    height: "10–25 cm",
+    protection: "Strictly protected — never pick",
+    funFact: "Orchid seeds contain no food reserve — they depend on specific soil fungi to germinate and can take years before flowering once.",
   },
   {
     id: "cloudberry",
@@ -435,6 +516,9 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     },
     where: "Moist alpine bogs & boardwalk edges near Njakajaure",
     note: "Known as 'Lapland's Gold' — rich in vitamin C. Visitors ARE allowed to pick ripe berries inside the National Park (never pick flowers!).",
+    height: "10–20 cm",
+    protection: "Ripe berries legal to pick",
+    funFact: "Cloudberry plants are male or female — each bog patch needs both to pollinate, and a late June frost can wipe out an entire harvest.",
   },
 ];
 

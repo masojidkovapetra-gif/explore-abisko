@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ExternalLink, Radio, RefreshCw, Sparkles, Video } from "lucide-react";
 
 type CamTab = "allsky" | "bjorkliden";
@@ -6,28 +6,53 @@ type CamTab = "allsky" | "bjorkliden";
 const BJORKLIDEN_LIVE_EMBED =
   "https://www.youtube-nocookie.com/embed/0pE2DNIcqoI?rel=0&modestbranding=1&playsinline=1";
 
+function formatClock(ms: number): string {
+  return new Date(ms).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
 export function LiveWebcamCard() {
   const [activeCam, setActiveCam] = useState<CamTab>("allsky");
-  const [cacheBust, setCacheBust] = useState<number>(() =>
-    Math.floor(Date.now() / 60_000)
-  );
+  const [cacheBust, setCacheBust] = useState<number>(() => Date.now());
   const [imgError, setImgError] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const timeoutRef = useRef<number | null>(null);
+
+  const clearTimer = () => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+  };
 
   // Auto-refresh IRF All-Sky live camera image every 60 seconds
   useEffect(() => {
     if (activeCam !== "allsky") return;
     const timer = setInterval(() => {
-      setCacheBust(Math.floor(Date.now() / 60_000));
+      setIsRefreshing(true);
+      setCacheBust(Date.now());
       setImgError(false);
+      clearTimer();
+      timeoutRef.current = window.setTimeout(() => setIsRefreshing(false), 6000);
     }, 60_000);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+      clearTimer();
+    };
   }, [activeCam]);
 
   const allSkySrc = `https://www.irf.se/alis/allsky/krn/latest_medium.jpeg?t=${cacheBust}`;
 
   const handleRefreshAllSky = () => {
-    setCacheBust(Date.now());
+    setIsRefreshing(true);
     setImgError(false);
+    setCacheBust(Date.now());
+    clearTimer();
+    timeoutRef.current = window.setTimeout(() => setIsRefreshing(false), 6000);
   };
 
   return (
@@ -67,11 +92,15 @@ export function LiveWebcamCard() {
           <button
             type="button"
             onClick={handleRefreshAllSky}
+            disabled={isRefreshing}
             aria-label="Refresh live all-sky camera"
-            className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] transition-all hover:text-[var(--text-primary)] active:scale-95 disabled:opacity-75"
           >
-            <RefreshCw strokeWidth={1.9} className="h-3 w-3" />
-            <span>Refresh</span>
+            <RefreshCw
+              strokeWidth={1.9}
+              className={`h-3 w-3 ${isRefreshing ? "animate-spin text-[var(--accent-go)]" : ""}`}
+            />
+            <span>{isRefreshing ? "Updating…" : "Refresh"}</span>
           </button>
         )}
       </div>
@@ -128,12 +157,27 @@ export function LiveWebcamCard() {
             <img
               src={allSkySrc}
               alt="Live 360° all-sky aurora camera from Swedish Institute of Space Physics (IRF Kiruna)"
-              onError={() => setImgError(true)}
-              className="h-full w-full object-contain"
+              onLoad={() => {
+                clearTimer();
+                setIsRefreshing(false);
+                setLastUpdated(formatClock(Date.now()));
+              }}
+              onError={() => {
+                clearTimer();
+                setIsRefreshing(false);
+                setImgError(true);
+              }}
+              className={`h-full w-full object-contain transition-opacity duration-300 ${
+                isRefreshing ? "opacity-60" : "opacity-100"
+              }`}
             />
           )}
           <span className="pointer-events-none absolute bottom-2.5 left-3 rounded-full bg-black/72 px-2.5 py-0.5 text-[10px] font-semibold text-white/92 backdrop-blur-sm">
-            Updates every 60s · IRF Sony α7s
+            {isRefreshing
+              ? "Checking IRF Kiruna…"
+              : lastUpdated
+                ? `Checked ${lastUpdated} · IRF updates ~60s`
+                : "Updates ~60s · IRF Sony α7s"}
           </span>
         </div>
       ) : (
