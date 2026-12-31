@@ -75,7 +75,7 @@ function LivingLapportenSky({
       : "#94A3B8";
 
   return (
-    <div className="night-media-filter relative h-40 w-full overflow-hidden border-b border-white/8">
+    <div className="night-media-filter relative h-32 w-full overflow-hidden border-b border-white/8">
       <svg
         aria-hidden="true"
         viewBox="0 0 600 190"
@@ -364,13 +364,20 @@ export function AuroraTimelineCard({
         ? Clock
         : CloudOff;
 
+  const quickAnswer =
+    verdict.tone === "go"
+      ? "Go out now"
+      : verdict.tone === "wait"
+        ? "Wait — check later"
+        : "Stay in for now";
+
   return (
     <section
       id="aurora-tonight-timeline"
       aria-label="Aurora tonight forecast and hourly timeline"
       className="surface-card overflow-hidden"
     >
-      {/* 1. Atmospheric Live Lapporten Sky Visual */}
+      {/* 1. Signature Abisko Lapporten Night Sky Visual */}
       <LivingLapportenSky
         mode={verdict.skyVisual}
         weather={weather}
@@ -378,34 +385,34 @@ export function AuroraTimelineCard({
         onRefreshLive={onRefreshLive}
       />
 
-      <div className="relative -mt-5 space-y-4 px-4 pb-5 sm:px-5">
-        {/* 2. Clear 1-Second Verdict + Best Window Headline */}
+      <div className="relative -mt-4 space-y-3.5 px-4 pb-4 sm:px-5">
+        {/* 2. Instant First-Look Decision */}
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] py-1 pr-3 pl-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] py-1 pr-3 pl-1.5 shadow-xs">
             <span
-              className="flex h-6 w-6 items-center justify-center rounded-full"
+              className="flex h-5 w-5 items-center justify-center rounded-full"
               style={{ background: toneSoft, color: toneAccent }}
             >
-              <StatusIcon className="h-3.5 w-3.5" />
+              <StatusIcon className="h-3 w-3" />
             </span>
             <span
-              className="text-[11px] font-bold uppercase tracking-[0.11em]"
+              className="text-[11px] font-extrabold uppercase tracking-[0.1em]"
               style={{ color: toneAccent }}
             >
-              {verdict.statusLabel}
+              {quickAnswer}
             </span>
           </div>
 
-          <h1 className="font-display mt-3 text-[24px] leading-[1.14] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
+          <h1 className="font-display mt-2.5 text-[22px] leading-[1.15] font-extrabold tracking-[-0.025em] text-[var(--text-primary)]">
             {plan.bestWindowTitle}
           </h1>
-          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+          <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-[var(--text-secondary)]">
             {plan.bestWindowSub}
           </p>
         </div>
 
-        {/* 3. Glanceable 3-Check Gate Strip (Darkness · Sky · Activity) */}
-        <div className="grid grid-cols-3 gap-2">
+        {/* 3. Compact 3-Check Gate Pills (Darkness · Sky · Activity) */}
+        <div className="grid grid-cols-3 gap-1.5">
           {verdict.checks.map((check) => {
             const color =
               check.status === "pass"
@@ -428,38 +435,48 @@ export function AuroraTimelineCard({
             return (
               <div
                 key={check.label}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2 py-2.5 text-center"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2"
               >
-                <div className="flex items-center justify-center gap-1">
-                  <span
-                    className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full"
-                    style={{ background: bg, color }}
-                  >
-                    <CheckIcon className="h-2.5 w-2.5" strokeWidth={3} />
-                  </span>
-                  <span className="text-[9.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                    {check.label}
-                  </span>
-                </div>
-                <div
-                  className="mt-1.5 text-[11px] leading-tight font-bold"
-                  style={{ color }}
+                <span
+                  className="flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full"
+                  style={{ background: bg, color }}
                 >
-                  {check.value}
+                  <CheckIcon className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
+                <div className="min-w-0 truncate text-left">
+                  <div className="text-[8.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    {check.label}
+                  </div>
+                  <div
+                    className="truncate text-[10.5px] leading-tight font-bold"
+                    style={{ color }}
+                  >
+                    {check.value}
+                  </div>
                 </div>
               </div>
             );
           })}
         </div>
 
-        {/* 4. Interactive 12-Hour Aurora Bar Chart */}
+        {/* 4. Compact 12-Hour Aurora Bar Chart */}
         <div>
-          <div className="mb-2 flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.09em] text-[var(--text-muted)]">
-            <span>Next 12 hours · tap an hour</span>
-            <span className="mono-num">CET</span>
+          <div className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.09em] text-[var(--text-muted)]">
+            <span>Next 12 hours</span>
+            {activeSlot && activeStyle ? (
+              <span className="mono-num font-semibold normal-case tracking-normal text-[var(--text-secondary)]">
+                {activeSlot.isNow ? "Now" : activeSlot.timeLabel} ·{" "}
+                <strong style={{ color: activeStyle.text }}>
+                  {activeSlot.levelLabel}
+                </strong>{" "}
+                · Clear {activeSlot.openSkyPct}% · Kp {activeSlot.kp.toFixed(1)}
+              </span>
+            ) : (
+              <span className="mono-num">CET</span>
+            )}
           </div>
 
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
             {plan.slots.map((slot, idx) => {
               const st = levelStyle(slot.level);
               const isSelected = idx === safeIdx;
@@ -468,7 +485,7 @@ export function AuroraTimelineCard({
                   key={slot.key}
                   type="button"
                   onClick={() => setSelectedIdx(idx)}
-                  className="flex min-w-[54px] shrink-0 flex-col items-center rounded-2xl border px-1.5 py-2 transition-all active:scale-95"
+                  className="flex min-w-[48px] shrink-0 flex-col items-center rounded-xl border px-1 py-1.5 transition-all active:scale-95"
                   style={{
                     background: isSelected
                       ? st.bg
@@ -483,7 +500,7 @@ export function AuroraTimelineCard({
                   }}
                 >
                   <span
-                    className="mono-num text-[10.5px] font-bold"
+                    className="mono-num text-[10px] font-bold"
                     style={{
                       color: isSelected
                         ? "var(--text-primary)"
@@ -493,7 +510,7 @@ export function AuroraTimelineCard({
                     {slot.shortHour}
                   </span>
 
-                  <div className="my-2 flex h-12 w-3 items-end overflow-hidden rounded-full bg-black/28">
+                  <div className="my-1.5 flex h-10 w-2.5 items-end overflow-hidden rounded-full bg-black/28">
                     <div
                       className="w-full rounded-full transition-all duration-300"
                       style={{
@@ -506,57 +523,23 @@ export function AuroraTimelineCard({
                   <span style={{ color: st.text }}>
                     <SlotGlyph level={slot.level} />
                   </span>
-
-                  <span
-                    className="mt-1 text-[9.5px] font-bold"
-                    style={{ color: st.text }}
-                  >
-                    {slot.levelLabel}
-                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* Selected Hour Plain-English Readout */}
-        {activeSlot && activeStyle && (
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 py-2.5 text-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="mono-num font-bold text-[var(--text-primary)]">
-                {activeSlot.isNow ? "Right now" : `${activeSlot.timeLabel} CET`}
-                {" · "}
-                <span style={{ color: activeStyle.text }}>
-                  {activeSlot.levelLabel}
-                  {activeSlot.isDark && activeSlot.chancePct > 0
-                    ? ` (~${activeSlot.chancePct}%)`
-                    : ""}
-                </span>
-              </span>
-              <span className="mono-num text-[11px] font-semibold text-[var(--text-muted)]">
-                Clear {activeSlot.openSkyPct}% · Kp {activeSlot.kp.toFixed(1)} ·{" "}
-                {activeSlot.tempC > 0
-                  ? `+${activeSlot.tempC}°`
-                  : `${activeSlot.tempC}°`}
-              </span>
-            </div>
-            <p className="mt-1 leading-relaxed text-[var(--text-secondary)]">
-              {activeSlot.detailLine}
-            </p>
-          </div>
-        )}
-
-        {/* 5. Single Clear Action Row -> Best Viewing Spots */}
+        {/* 5. Sleek Action Row -> Best Viewing Spots */}
         <button
           id="verdict-view-spots-btn"
           type="button"
           onClick={onOpenSpots}
-          className="flex w-full items-center justify-between rounded-2xl border border-[var(--border-strong)] px-4 py-3 text-xs font-bold text-[var(--text-primary)] transition-transform active:scale-[0.985]"
+          className="flex w-full items-center justify-between rounded-xl border border-[var(--border-strong)] px-3.5 py-2.5 text-xs font-bold text-[var(--text-primary)] transition-transform active:scale-[0.985]"
           style={{ background: toneSoft }}
         >
           <span className="inline-flex items-center gap-2">
             <Compass className="h-4 w-4" style={{ color: toneAccent }} />
-            <span>Where to watch tonight — 8 Abisko spots</span>
+            <span>Best spots to watch tonight (8)</span>
           </span>
           <ArrowUpRight className="h-4 w-4" style={{ color: toneAccent }} />
         </button>
