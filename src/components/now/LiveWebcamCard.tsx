@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ExternalLink, Radio, RefreshCw, Sparkles, Video } from "lucide-react";
+import { Radio, RefreshCw, Sparkles, Video } from "lucide-react";
 import { ABISKO_AI_IMAGE_URL, fetchAbiskoCameraAi } from "@/lib/liveFeeds";
 import type { AbiskoCameraAiSnapshot } from "@/lib/types";
 
@@ -185,43 +185,23 @@ export function LiveWebcamCard() {
                 ? `Checked ${lastUpdated}`
                 : "Abisko all-sky · Tromsø AI"}
         </span>
-
-        <a
-          href="https://tromsoe-ai.cei.uec.ac.jp/#/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="absolute right-3 bottom-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-sm hover:text-emerald-200"
-        >
-          <span>Tromsø AI</span>
-          <ExternalLink strokeWidth={2} className="h-2.5 w-2.5" />
-        </a>
       </div>
 
-      {/* Lights Over Lapland (STF Abisko) 1-Tap Link */}
-      <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-xs">
-        <div className="flex min-w-0 items-center gap-2">
-          <Sparkles
-            strokeWidth={1.9}
-            className="h-3.5 w-3.5 shrink-0 text-[var(--accent-go)]"
-          />
-          <span className="truncate font-medium text-[var(--text-secondary)]">
-            Lights Over Lapland (STF Abisko)
-          </span>
-        </div>
-        <a
-          href="https://lightsoverlapland.com/aurora-webcam/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition-transform active:scale-95"
-          style={{
-            background: "var(--accent-go-soft)",
-            color: "var(--accent-go)",
-          }}
-        >
-          <span>LOL Cam</span>
-          <ExternalLink strokeWidth={2} className="h-3 w-3" />
-        </a>
-      </div>
+      {/* Subtle Lights Over Lapland (STF Abisko) row link */}
+      <a
+        href="https://lightsoverlapland.com/aurora-webcam/"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex items-center gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-2.5 text-xs transition-opacity hover:opacity-85 active:opacity-70"
+      >
+        <Sparkles
+          strokeWidth={1.9}
+          className="h-3.5 w-3.5 shrink-0 text-[var(--accent-go)]"
+        />
+        <span className="truncate font-medium text-[var(--text-secondary)]">
+          Lights Over Lapland (STF Abisko)
+        </span>
+      </a>
     </section>
   );
 }
