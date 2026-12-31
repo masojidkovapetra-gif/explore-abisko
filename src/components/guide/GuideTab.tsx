@@ -752,30 +752,10 @@ export function GuideTab({
             </div>
           </div>
 
-          {transportFilter === "taxi" && (
-            <div className="surface-card flex items-start gap-3 p-4 text-xs">
-              <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
-                style={{
-                  background: "var(--season-primary-soft)",
-                  color: "var(--season-primary)",
-                }}
-              >
-                <CarTaxiFront strokeWidth={1.8} className="h-5 w-5" />
-              </div>
-              <p className="leading-relaxed text-[var(--text-secondary)]">
-                <strong className="font-semibold text-[var(--text-primary)]">
-                  Pre-book required:{" "}
-                </strong>
-                There is no Uber, Bolt, or street taxi stand in Abisko. Arrange airport and local rides in advance by phone, web, or WhatsApp.
-              </p>
-            </div>
-          )}
-
           {filteredTransport.length === 0 && (
             <div className="surface-card p-4 text-xs">
               <p className="font-semibold text-[var(--text-primary)]">
-                No transport options match that search.
+                No transport options match that filter.
               </p>
               <button
                 type="button"
@@ -803,34 +783,25 @@ export function GuideTab({
                 <button
                   type="button"
                   onClick={() => toggleExpand(t.id)}
-                  className="flex w-full items-center justify-between gap-3 p-4 pb-3 text-left"
+                  className="flex w-full items-center justify-between gap-2.5 px-3.5 py-3 text-left"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
                     <div
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                       style={{
                         background: "var(--season-primary-soft)",
                         color: "var(--season-primary)",
                       }}
                     >
-                      <ModeIcon strokeWidth={1.8} className="h-5 w-5" />
+                      <ModeIcon strokeWidth={1.9} className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                        <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
-                          {t.mode}
-                        </p>
-                        {t.priceHint && (
-                          <span className="mono-num rounded-full bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]">
-                            {t.priceHint}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
+                      <h3 className="truncate text-[13px] font-bold text-[var(--text-primary)]">
                         {t.title}
                       </h3>
-                      <p className="mono-num mt-0.5 truncate text-[11.5px] text-[var(--text-muted)]">
-                        {t.duration}
+                      <p className="mono-num mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
+                        {t.mode} · {t.duration}
+                        {t.priceHint ? ` · ${t.priceHint}` : ""}
                       </p>
                     </div>
                   </div>
@@ -847,9 +818,9 @@ export function GuideTab({
                   )}
                 </button>
 
-                {/* Always-visible Direct Ticket / Booking Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] px-4 py-2.5 text-xs">
-                  <span className="truncate text-[11px] text-[var(--text-muted)]">
+                {/* Direct Booking Bar */}
+                <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/55 px-3.5 py-2 text-xs">
+                  <span className="truncate text-[10.5px] text-[var(--text-muted)]">
                     {t.frequency}
                   </span>
                   <div className="flex shrink-0 items-center gap-1.5">
