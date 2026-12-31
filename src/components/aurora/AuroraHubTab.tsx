@@ -143,31 +143,67 @@ export function AuroraHubTab({
           })}
         </div>
 
-        {/* Dedicated Strong Aurora Alerts Bell Button */}
-        <button
-          type="button"
-          id="aurora-alerts-bell-btn"
-          onClick={() => setAlertsModalOpen(true)}
-          title={
-            alertsActive
-              ? "Strong Aurora Alerts: ON — tap to manage"
-              : "Set up Strong Aurora lock-screen alerts"
-          }
-          aria-label="Strong Aurora Alerts"
-          className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] transition-transform active:scale-95"
-          style={{
-            color: alertsActive ? "var(--accent-go)" : "var(--text-secondary)",
-          }}
-        >
-          <Bell strokeWidth={2} className="h-4 w-4" />
-          {alertsActive && (
-            <span
-              className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-400"
-              style={{ boxShadow: "0 0 6px #34D399" }}
-              aria-hidden="true"
-            />
-          )}
-        </button>
+        {/* Dedicated Strong Aurora Alerts Bell Button (rings when aurora is active!) */}
+        {(() => {
+          const ai = aurora.abiskoCameraAi;
+          const cameraSeesAurora = Boolean(
+            ai &&
+              ai.ageMinutes <= 30 &&
+              ai.duskDawn < 40 &&
+              ai.auroraTotalPct >= 40
+          );
+          const isAuroraLive = verdict.tone === "go" || cameraSeesAurora;
+          return (
+            <button
+              type="button"
+              id="aurora-alerts-bell-btn"
+              onClick={() => setAlertsModalOpen(true)}
+              title={
+                isAuroraLive
+                  ? "Aurora active now! Tap for Strong Aurora Alerts"
+                  : alertsActive
+                    ? "Strong Aurora Alerts: ON — tap to manage"
+                    : "Set up Strong Aurora lock-screen alerts"
+              }
+              aria-label={
+                isAuroraLive
+                  ? "Aurora active now — Strong Aurora Alerts"
+                  : "Strong Aurora Alerts"
+              }
+              className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border transition-all active:scale-95 ${
+                isAuroraLive
+                  ? "animate-aurora-bell-halo border-emerald-400/70 bg-emerald-500/20"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)]"
+              }`}
+              style={{
+                color:
+                  isAuroraLive || alertsActive
+                    ? "var(--accent-go)"
+                    : "var(--text-secondary)",
+              }}
+            >
+              <Bell
+                strokeWidth={isAuroraLive ? 2.3 : 2}
+                className={`h-4 w-4 ${isAuroraLive ? "animate-bell-ring" : ""}`}
+              />
+              {(isAuroraLive || alertsActive) && (
+                <span
+                  className={`absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-400 ${
+                    isAuroraLive ? "animate-ping" : ""
+                  }`}
+                  style={{ boxShadow: "0 0 6px #34D399" }}
+                  aria-hidden="true"
+                />
+              )}
+              {isAuroraLive && (
+                <span
+                  className="absolute top-2 right-2 h-2 w-2 rounded-full bg-emerald-300"
+                  aria-hidden="true"
+                />
+              )}
+            </button>
+          );
+        })()}
       </div>
 
       {subTab === "now" && (
