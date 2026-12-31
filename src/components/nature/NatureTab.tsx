@@ -247,9 +247,15 @@ export function NatureTab({
                 )}
               </span>
             </div>
-            <p className="line-clamp-1 text-[11px] font-medium text-[var(--season-primary)]">
-              {plant.seasonStatus[activeSeason]}
-            </p>
+            <span
+              className="inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+              style={{
+                background: "color-mix(in srgb, var(--season-primary) 11%, transparent 89%)",
+                color: "var(--season-primary)",
+              }}
+            >
+              {plant.seasonTag[activeSeason]}
+            </span>
           </div>
         </button>
 
@@ -938,9 +944,15 @@ export function NatureTab({
                         )}
                       </span>
                     </div>
-                    <p className="line-clamp-1 text-[11px] font-medium text-[var(--season-primary)]">
-                      {wf.seasonState[activeSeason]}
-                    </p>
+                    <span
+                      className="inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                      style={{
+                        background: "color-mix(in srgb, var(--season-primary) 11%, transparent 89%)",
+                        color: "var(--season-primary)",
+                      }}
+                    >
+                      {wf.seasonTag[activeSeason]}
+                    </span>
                   </div>
                 </button>
 

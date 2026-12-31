@@ -69,6 +69,7 @@ export interface ArcticFlower {
   winterImage?: string;
   bloom: string;
   seasons: SeasonId[];
+  seasonTag: Record<SeasonId, string>;
   seasonStatus: Record<SeasonId, string>;
   where: string;
   note: string;
@@ -82,6 +83,7 @@ export interface WaterFeature {
   samiName?: string;
   image: string;
   stat: string;
+  seasonTag: Record<SeasonId, string>;
   seasonState: Record<SeasonId, string>;
   summary: string;
 }
@@ -419,6 +421,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     winterImage: "./images/flora-birch-winter.jpg",
     bloom: "Year-round · Ruska Sep",
     seasons: ["winter", "spring", "summer", "autumn"],
+    seasonTag: {
+      winter: "Sculptural winter trunks",
+      spring: "Buds swelling in May",
+      summer: "Green valley canopy",
+      autumn: "Golden Ruska glow",
+    },
     seasonStatus: {
       winter: "Frost-coated sculptural trunks bending under winter snowpack",
       spring: "Swelling sticky buds awakening as snow retreats in May",
@@ -439,6 +447,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/flora-lichen.jpg",
     bloom: "Visible year-round",
     seasons: ["winter", "spring", "summer", "autumn"],
+    seasonTag: {
+      winter: "Winter reindeer food",
+      spring: "Exposed on ridges",
+      summer: "Silver tundra mats",
+      autumn: "Crisp against Ruska",
+    },
     seasonStatus: {
       winter: "Exposed on wind-swept ridges — vital winter food for reindeer",
       spring: "Absorbing early snowmelt moisture across rocky slopes",
@@ -459,6 +473,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/flora-crowberry.jpg",
     bloom: "Evergreen · Berries Aug–May",
     seasons: ["winter", "spring", "summer", "autumn"],
+    seasonTag: {
+      winter: "Evergreen under snow",
+      spring: "Sweet thawed berries",
+      summer: "Dark-green tundra mat",
+      autumn: "Ripe black berries",
+    },
     seasonStatus: {
       winter: "Evergreen needles & frozen berries insulated beneath snow",
       spring: "Overwintered frost-sweetened berries emerge on first bare patches",
@@ -479,6 +499,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/flower-saxifrage.jpg",
     bloom: "Late May – June",
     seasons: ["spring", "summer"],
+    seasonTag: {
+      winter: "Dormant under snow",
+      spring: "First spring bloom",
+      summer: "Snow-edge blooms",
+      autumn: "Green cushion resting",
+    },
     seasonStatus: {
       winter: "Dormant cushion tucked under alpine snow",
       spring: "First flower of Arctic spring — magenta blooms on bare slate",
@@ -486,7 +512,7 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
       autumn: "Compact green cushion preparing buds for next spring",
     },
     where: "Gravel banks, rocky canyon cliffs & melting snow edges",
-    note: "One of the earliest flowers to bloom in the Arctic, carpeting bare slate in vivid magenta cushions while snow drifts linger right beside it.",
+    note: "One of the earliest flowers to bloom in the entire Arctic — carpeting bare lime-rich slate and canyon ledges in vivid magenta cushions while snowdrifts linger right beside it. Growing tightly against the rock shields it from icy wind and lets it blossom weeks before most alpine species even sprout.",
     height: "3–8 cm cushion",
     protection: "Protected — admire only",
     funFact: "Its tight low cushion traps solar heat up to 10°C warmer than the surrounding air so bees can visit early in spring.",
@@ -499,6 +525,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/nature-flowers.jpg",
     bloom: "Mid-June",
     seasons: ["summer"],
+    seasonTag: {
+      winter: "Dormant alpine shrub",
+      spring: "Buds waiting for thaw",
+      summer: "Peak bloom · mid-June",
+      autumn: "Hardening for winter",
+    },
     seasonStatus: {
       winter: "Tiny evergreen shrub dormant beneath alpine snow",
       spring: "Tight flower buds waiting for June snowmelt",
@@ -506,7 +538,7 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
       autumn: "Leathery evergreen leaves hardening for Arctic winter",
     },
     where: "Lime-rich dry ridges on Mt. Njullá (Blomsterbacken) & Ridonjira",
-    note: "Abisko's botanical crown jewel — a miniature 5–15 cm evergreen shrub bursting with fragrant violet-pink blooms right after snowmelt. Strictly protected: never pick.",
+    note: "Abisko's botanical crown jewel — a miniature 5–15 cm evergreen shrub bursting with fragrant violet-pink blooms right after snowmelt. It depends on the rare calcium-rich dolomite bedrock on Mt. Njullá, which is why Abisko hosts one of Scandinavia's most accessible displays of this Arctic specialist.",
     height: "5–15 cm shrub",
     protection: "Strictly protected — never pick",
     funFact: "Unlike tall garden rhododendrons, this Arctic miniature grows slowly along wind-blasted limestone crests and can live for decades.",
@@ -519,6 +551,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/flower-mountain-avens.jpg",
     bloom: "June – July",
     seasons: ["summer"],
+    seasonTag: {
+      winter: "Dormant woody mat",
+      spring: "Emerging on ridges",
+      summer: "White 8-petal blooms",
+      autumn: "Silver seed heads",
+    },
     seasonStatus: {
       winter: "Dormant woody mat beneath wind-packed snow",
       spring: "Emerging on calcareous ridges as snow melts",
@@ -526,7 +564,7 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
       autumn: "Feathery silver seed heads catching low autumn sun",
     },
     where: "Wind-swept alpine ridges & rocky slopes above 600 m",
-    note: "Creamy 8-petaled white flowers whose feathery seed heads gave their name to the Ice Age 'Younger Dryas' climate era.",
+    note: "Lapland's provincial flower, forming low woody mats studded with creamy 8-petaled blooms on dry calcium-rich scree above treeline. It thrives where few plants survive thanks to deep taproots and nitrogen-fixing root nodules. Its fossilized leaves even gave the Ice Age 'Younger Dryas' cold period its name.",
     height: "5–12 cm mat",
     protection: "Protected in park — admire only",
     funFact: "Its parabolic white petals rotate slightly to track the Midnight Sun, warming insects that rest inside the bloom.",
@@ -539,6 +577,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/flower-arctic-orchid.jpg",
     bloom: "Late June – July",
     seasons: ["summer"],
+    seasonTag: {
+      winter: "Tubers under frost",
+      spring: "First spring shoots",
+      summer: "Peak meadow bloom",
+      autumn: "Dispersing seeds",
+    },
     seasonStatus: {
       winter: "Underground tubers sleeping beneath frozen soil",
       spring: "First shoots emerging in late May / June thaw",
@@ -546,7 +590,7 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
       autumn: "Seed pods dispersing fine dust-like seeds",
     },
     where: "Calcareous meadows on Mt. Njullá, Ridonjira & Njakajaure bogs",
-    note: "Abisko's limestone-rich soil supports over a dozen wild orchid species — one of the main reasons the National Park was protected in 1909.",
+    note: "Abisko's lime-rich dolomite soil supports more than a dozen wild orchid species — including the delicate Lapland marsh-orchid and tiny white-flowered alpine species. Protecting this extraordinary sub-Arctic botanical richness was one of the core reasons Abisko became one of Europe's very first national parks in 1909.",
     height: "10–25 cm",
     protection: "Strictly protected — never pick",
     funFact: "Orchid seeds contain no food reserve — they depend on specific soil fungi to germinate and can take years before flowering once.",
@@ -559,6 +603,12 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
     image: "./images/nature-cloudberry.jpg",
     bloom: "Flower Jun · Berry Aug–Sep",
     seasons: ["summer", "autumn"],
+    seasonTag: {
+      winter: "Dormant in peat bogs",
+      spring: "Fresh leaves sprouting",
+      summer: "White flowers · Aug amber",
+      autumn: "Ripe golden berries",
+    },
     seasonStatus: {
       winter: "Perennial roots dormant under frozen peat bogs",
       spring: "Sprouting fresh crinkled leaves in thawing bogs",
@@ -566,7 +616,7 @@ export const ARCTIC_FLORA: ArcticFlower[] = [
       autumn: "Ripe golden 'Lapland Gold' berries — legal to pick in the park!",
     },
     where: "Moist alpine bogs & boardwalk edges near Njakajaure",
-    note: "Known as 'Lapland's Gold' — rich in vitamin C. Visitors ARE allowed to pick ripe berries inside the National Park (never pick flowers!).",
+    note: "Known across Sweden as 'Lapland's Gold', cloudberries ripen in late summer from firm red-pink drupelets into soft, honey-sweet amber berries packed with vitamin C. They grow exclusively in cool wet peat bogs. Visitors are welcome to pick ripe berries inside Abisko National Park — just stay respectful of wet boardwalk edges and leave flowers untouched.",
     height: "10–20 cm",
     protection: "Ripe berries legal to pick",
     funFact: "Cloudberry plants are male or female — each bog patch needs both to pollinate, and a late June frost can wipe out an entire harvest.",
@@ -586,6 +636,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Duortnosjávri",
     image: "./images/nature-tornetrask.jpg",
     stat: "2nd deepest in Sweden",
+    seasonTag: {
+      winter: "Solid winter ice",
+      spring: "Softening spring ice",
+      summer: "Open glacial water",
+      autumn: "Mirror aurora water",
+    },
     seasonState: {
       winter: "Freezes late Dec–Jan; thick solid ice Feb–Apr",
       spring: "Bright snow-covered ice — avoid river mouths as thaw begins",
@@ -600,6 +656,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Ábeskoeatnu",
     image: "./images/nature-canyon.jpg",
     stat: "20 m gorge",
+    seasonTag: {
+      winter: "Blue frozen icefalls",
+      spring: "May snowmelt surge",
+      summer: "Roaring rapids",
+      autumn: "Golden birch gorge",
+    },
     seasonState: {
       winter: "Sculpted blue icefalls & snow bridges (stay behind railings)",
       spring: "Thundering snowmelt surge breaking up canyon ice in May",
@@ -614,6 +676,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Ábeskojávri · Njáhkájávri",
     image: "./images/place-abiskojaure.jpg",
     stat: "Glacial valley lakes",
+    seasonTag: {
+      winter: "Frozen winter basins",
+      spring: "Marked ski trails",
+      summer: "Calm turquoise lakes",
+      autumn: "Dusk moose habitat",
+    },
     seasonState: {
       winter: "Frozen quiet winter basins along the ski & snowshoe routes",
       spring: "Sunlit frozen lake flats — follow marked winter trail poles",
@@ -628,6 +696,12 @@ export const WATER_FEATURES: WaterFeature[] = [
     samiName: "Rissájávri",
     image: "./images/place-trollsjon.jpg",
     stat: "34 m clarity",
+    seasonTag: {
+      winter: "Buried in snow",
+      spring: "Ice-bound tarn",
+      summer: "34 m crystal clarity",
+      autumn: "Emerald clarity",
+    },
     seasonState: {
       winter: "Frozen solid & buried under meters of avalanche-prone snow",
       spring: "Ice-bound high alpine tarn — summer/autumn hike only",
