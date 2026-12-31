@@ -118,6 +118,9 @@ export function GuideTab({
     id: string | null;
   }>({ focusKey: focusItemId, id: focusItemId ?? null });
   const [showFoodTips, setShowFoodTips] = useState(false);
+  const [goodToKnowView, setGoodToKnowView] = useState<
+    "tips" | "gear" | "pack" | "seasons"
+  >("tips");
   const [checkedPacking, setCheckedPacking] = useState<Record<string, boolean>>(
     () => loadCheckedPacking()
   );
@@ -898,328 +901,379 @@ export function GuideTab({
         </section>
       )}
 
-      {/* 4. PRACTICAL — Gear Rental, Tips, Packing, Safety & Seasonal Guide */}
+      {/* 4. GOOD TO KNOW — Clean 4-tab view (Tips · Gear · Pack · Seasons) */}
       {subTab === "seasons" && (
-        <section className="space-y-3" aria-label="Practical visitor info">
-          {/* Practical Abisko Tips — visible & scannable cards */}
-          <section className="space-y-3" aria-label="Practical Abisko Tips">
-            <div className="px-0.5">
-              <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-                Know before you go
-              </p>
-              <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
-                Practical Tips
-              </h2>
-              <p className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                Eight local essentials that save time, money, and cold toes in Abisko
-              </p>
-            </div>
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              {PRACTICAL_TIPS.map((tip) => {
-                const iconMeta: Record<
-                  string,
-                  { Icon: AbiskoIconComponent; bg: string; fg: string }
-                > = {
-                  "tip-cashless": { Icon: CreditCard, bg: "rgba(18,79,124,0.12)", fg: "#124f7c" },
-                  "tip-pharmacy": { Icon: HeartPulse, bg: "rgba(185,28,28,0.11)", fg: "#b91c1c" },
-                  "tip-batteries": { Icon: BatteryLow, bg: "rgba(194,65,12,0.12)", fg: "#c2410c" },
-                  "tip-dryroom": { Icon: Shirt, bg: "rgba(15,118,110,0.12)", fg: "#0f766e" },
-                  "tip-river-lake-ice": { Icon: AlertTriangle, bg: "rgba(217,119,6,0.14)", fg: "#b45309" },
-                  "tip-mountain-map": { Icon: Compass, bg: "rgba(67,56,202,0.11)", fg: "#4338ca" },
-                  "tip-early-dark": { Icon: Moon, bg: "rgba(71,85,105,0.14)", fg: "#334155" },
-                  "tip-tapwater": { Icon: Droplets, bg: "rgba(2,132,199,0.12)", fg: "#0369a1" },
-                };
-                const meta = iconMeta[tip.id] ?? {
-                  Icon: Info,
-                  bg: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
-                  fg: "var(--season-primary)",
-                };
-                const TipIcon = meta.Icon;
-                const isSafety = tip.id === "tip-river-lake-ice";
+        <section className="space-y-3" aria-label="Good to know visitor info">
+          {/* Crisp 4-segment switcher */}
+          <div
+            className="grid grid-cols-4 gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] p-1"
+            role="tablist"
+            aria-label="Good to know sections"
+          >
+            {(
+              [
+                { id: "tips", label: "Tips" },
+                { id: "gear", label: "Gear" },
+                { id: "pack", label: "Pack" },
+                { id: "seasons", label: "Seasons" },
+              ] as const
+            ).map((tab) => {
+              const active = goodToKnowView === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setGoodToKnowView(tab.id);
+                    setExpandedId(null);
+                  }}
+                  className="rounded-xl py-2 text-[11.5px] font-bold transition-all active:scale-95"
+                  style={{
+                    background: active ? "var(--season-primary)" : "transparent",
+                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </div>
 
-                return (
-                  <article
-                    key={tip.id}
-                    className="surface-card flex flex-col gap-2 rounded-[18px] p-3.5"
-                    style={
-                      isSafety
-                        ? {
-                            borderColor:
-                              "color-mix(in srgb, var(--accent-wait) 45%, var(--border-subtle) 55%)",
-                          }
-                        : undefined
-                    }
-                  >
-                    <div className="flex items-start gap-3">
-                      <span
-                        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                        style={{ background: meta.bg, color: meta.fg }}
-                      >
-                        <TipIcon strokeWidth={2} className="h-[18px] w-[18px]" />
-                      </span>
-                      <div className="min-w-0 flex-1">
+          {/* A. TIPS + EMERGENCY */}
+          {goodToKnowView === "tips" && (
+            <div className="space-y-3">
+              <div className="px-0.5">
+                <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+                  Know before you go
+                </p>
+                <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
+                  Practical Tips
+                </h2>
+              </div>
+
+              {/* Compact Emergency strip right at top of Tips */}
+              <div className="surface-card flex items-center gap-2.5 px-3.5 py-3 text-xs">
+                <PhoneCall
+                  strokeWidth={2}
+                  className="h-4 w-4 shrink-0 text-[var(--accent-stop)]"
+                />
+                <div className="min-w-0">
+                  <p className="font-bold text-[var(--text-primary)]">
+                    Emergency &amp; Mountain Rescue: 112
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Medical advice: 1177 · Never walk on unconfirmed lake ice
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {PRACTICAL_TIPS.map((tip) => {
+                  const iconMeta: Record<
+                    string,
+                    { Icon: AbiskoIconComponent; bg: string; fg: string }
+                  > = {
+                    "tip-cashless": { Icon: CreditCard, bg: "rgba(18,79,124,0.12)", fg: "#124f7c" },
+                    "tip-pharmacy": { Icon: HeartPulse, bg: "rgba(185,28,28,0.11)", fg: "#b91c1c" },
+                    "tip-batteries": { Icon: BatteryLow, bg: "rgba(194,65,12,0.12)", fg: "#c2410c" },
+                    "tip-dryroom": { Icon: Shirt, bg: "rgba(15,118,110,0.12)", fg: "#0f766e" },
+                    "tip-river-lake-ice": { Icon: AlertTriangle, bg: "rgba(217,119,6,0.14)", fg: "#b45309" },
+                    "tip-mountain-map": { Icon: Compass, bg: "rgba(67,56,202,0.11)", fg: "#4338ca" },
+                    "tip-early-dark": { Icon: Moon, bg: "rgba(71,85,105,0.14)", fg: "#334155" },
+                    "tip-tapwater": { Icon: Droplets, bg: "rgba(2,132,199,0.12)", fg: "#0369a1" },
+                  };
+                  const meta = iconMeta[tip.id] ?? {
+                    Icon: Info,
+                    bg: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+                    fg: "var(--season-primary)",
+                  };
+                  const TipIcon = meta.Icon;
+                  const isSafety = tip.id === "tip-river-lake-ice";
+
+                  return (
+                    <article
+                      key={tip.id}
+                      className="surface-card flex flex-col gap-2 rounded-[18px] p-3.5"
+                      style={
+                        isSafety
+                          ? {
+                              borderColor:
+                                "color-mix(in srgb, var(--accent-wait) 45%, var(--border-subtle) 55%)",
+                            }
+                          : undefined
+                      }
+                    >
+                      <div className="flex items-start gap-3">
                         <span
-                          className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                          className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                           style={{ background: meta.bg, color: meta.fg }}
                         >
-                          {tip.tag}
+                          <TipIcon strokeWidth={2} className="h-[18px] w-[18px]" />
                         </span>
-                        <h3 className="mt-1 text-[13.5px] leading-snug font-bold text-[var(--text-primary)]">
-                          {tip.title}
-                        </h3>
+                        <div className="min-w-0 flex-1">
+                          <span
+                            className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                            style={{ background: meta.bg, color: meta.fg }}
+                          >
+                            {tip.tag}
+                          </span>
+                          <h3 className="mt-1 text-[13.5px] leading-snug font-bold text-[var(--text-primary)]">
+                            {tip.title}
+                          </h3>
+                        </div>
                       </div>
+                      <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
+                        {tip.detail}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* B. WHERE TO RENT GEAR */}
+          {goodToKnowView === "gear" && (
+            <article
+              id="gear-rental-section"
+              className="surface-card overflow-hidden"
+            >
+              <div className="relative h-40 w-full overflow-hidden">
+                <img
+                  src="./images/eat-fjallboden.jpg"
+                  alt="STF Shop Fjällboden outdoor gear rental in Abisko"
+                  loading="lazy"
+                  className="night-media-filter h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, rgba(16,16,14,0.12) 25%, rgba(16,16,14,0.84) 100%)",
+                  }}
+                />
+                <div className="absolute inset-x-4 bottom-3 text-white">
+                  <h2 className="font-display text-lg font-semibold text-white">
+                    Where to Rent Gear
+                  </h2>
+                  <p className="text-[11px] text-white/80">
+                    Skis, snowshoes, winter suits, boots &amp; tents
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-[var(--border-subtle)] px-4">
+                {GEAR_RENTALS.map((spot) => {
+                  const isOpen = expandedId === spot.id;
+                  return (
+                    <div key={spot.id} className="py-3 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(spot.id)}
+                        className="flex w-full items-center justify-between gap-2 text-left"
+                      >
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
+                            {spot.who} · {spot.hub}
+                          </span>
+                          <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
+                            {spot.name}
+                          </p>
+                        </div>
+                        <span className="shrink-0 text-[var(--text-muted)]">
+                          {isOpen ? (
+                            <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
+                          ) : (
+                            <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isOpen && (
+                        <div className="mt-2 space-y-2 leading-relaxed text-[var(--text-secondary)]">
+                          <p>
+                            <strong className="font-semibold text-[var(--text-primary)]">
+                              Available:{" "}
+                            </strong>
+                            {spot.items}
+                          </p>
+                          <p>
+                            <strong className="font-semibold text-[var(--season-primary)]">
+                              Tip:{" "}
+                            </strong>
+                            {spot.tip}
+                          </p>
+                          {spot.url && (
+                            <a
+                              href={spot.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
+                            >
+                              <span>Rental info</span>
+                              <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    <p className="text-[12px] leading-relaxed text-[var(--text-secondary)]">
-                      {tip.detail}
-                    </p>
+                  );
+                })}
+              </div>
+            </article>
+          )}
+
+          {/* C. OFFLINE PACKING CHECKLIST */}
+          {goodToKnowView === "pack" && (
+            <section className="surface-card p-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
+                    Packing Checklist
+                  </h2>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Saved offline on your phone
+                  </p>
+                </div>
+                <span className="mono-num rounded-full bg-[var(--bg-surface-subtle)] px-2.5 py-1 text-xs font-bold text-[var(--season-primary)]">
+                  {packedCount}/{PACKING_ITEMS.length}
+                </span>
+              </div>
+
+              <div className="mt-3 space-y-1.5">
+                {PACKING_ITEMS.map((item) => {
+                  const done = Boolean(checkedPacking[item.id]);
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => togglePackItem(item.id)}
+                      className="surface-elevated flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-opacity"
+                      style={{ opacity: done ? 0.55 : 1 }}
+                    >
+                      {done ? (
+                        <CheckSquare
+                          strokeWidth={1.8}
+                          className="h-4 w-4 shrink-0 text-[var(--season-primary)]"
+                        />
+                      ) : (
+                        <Square
+                          strokeWidth={1.8}
+                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                        />
+                      )}
+                      <span
+                        className={`font-medium text-[var(--text-primary)] ${
+                          done ? "line-through" : ""
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* D. WHAT TO EXPECT BY SEASON */}
+          {goodToKnowView === "seasons" && (
+            <div className="space-y-3">
+              <div className="px-0.5">
+                <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+                  Year-round guide
+                </p>
+                <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
+                  What to Expect by Season
+                </h2>
+              </div>
+
+              {SEASONS.map((s) => {
+                const isActive = s.id === activeSeason;
+                const isOpen = expandedId === s.id;
+                return (
+                  <article
+                    key={s.id}
+                    className="surface-card overflow-hidden"
+                    style={{
+                      borderColor: isActive ? "var(--season-primary)" : undefined,
+                      borderWidth: isActive ? "1.5px" : undefined,
+                    }}
+                  >
+                    <div className="relative h-36 w-full overflow-hidden">
+                      <img
+                        src={s.heroImage}
+                        alt={s.heroAlt}
+                        loading="lazy"
+                        className="night-media-filter h-full w-full object-cover"
+                      />
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            "linear-gradient(180deg, rgba(16,16,14,0.12) 0%, rgba(16,16,14,0.8) 100%)",
+                        }}
+                      />
+                      <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
+                        <span className="mono-num rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
+                          {s.months} · {s.typicalTempC}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onSelectSeason(s.id)}
+                          className="rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md"
+                          style={{
+                            background: isActive
+                              ? "var(--season-primary)"
+                              : "rgba(255,255,255,0.22)",
+                            color: "#ffffff",
+                          }}
+                        >
+                          {isActive ? "Active" : "Preview"}
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleExpand(s.id)}
+                        className="absolute inset-x-4 bottom-3 text-left text-white"
+                      >
+                        <h3 className="text-base font-bold text-white">{s.name}</h3>
+                        <p className="text-xs text-white/85">{s.tagline}</p>
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(s.id)}
+                      className="flex w-full items-center justify-between px-4 py-2.5 text-xs text-[var(--text-secondary)]"
+                    >
+                      <span>
+                        {s.daylight} · Aurora: {s.auroraChance}
+                      </span>
+                      {isOpen ? (
+                        <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                      ) : (
+                        <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
+                      )}
+                    </button>
+
+                    {isOpen && (
+                      <ul className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs text-[var(--text-secondary)]">
+                        {s.whatToExpect.map((point) => (
+                          <li key={point} className="flex items-start gap-2">
+                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
+                            <span>{point}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </article>
                 );
               })}
             </div>
-          </section>
-
-          {/* Where to Rent Gear in Abisko */}
-          <article
-            id="gear-rental-section"
-            className="surface-card overflow-hidden"
-          >
-            <div className="relative h-36 w-full overflow-hidden">
-              <img
-                src="./images/eat-fjallboden.jpg"
-                alt="STF Shop Fjällboden outdoor gear rental in Abisko"
-                loading="lazy"
-                className="night-media-filter h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(16,16,14,0.12) 25%, rgba(16,16,14,0.84) 100%)",
-                }}
-              />
-              <div className="absolute inset-x-4 bottom-3 text-white">
-                <h2 className="font-display text-lg font-semibold text-white">
-                  Where to Rent Gear
-                </h2>
-                <p className="text-[11px] text-white/80">
-                  Skis, snowshoes, winter suits, boots &amp; tents
-                </p>
-              </div>
-            </div>
-
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
-              {GEAR_RENTALS.map((spot) => {
-                const isOpen = expandedId === spot.id;
-                return (
-                  <div key={spot.id} className="py-3 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(spot.id)}
-                      className="flex w-full items-center justify-between gap-2 text-left"
-                    >
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--season-primary)]">
-                          {spot.who} · {spot.hub}
-                        </span>
-                        <p className="mt-0.5 font-semibold text-[var(--text-primary)]">
-                          {spot.name}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-[var(--text-muted)]">
-                        {isOpen ? (
-                          <ChevronUp strokeWidth={1.8} className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown strokeWidth={1.8} className="h-4 w-4" />
-                        )}
-                      </span>
-                    </button>
-
-                    {isOpen && (
-                      <div className="mt-2 space-y-2 leading-relaxed text-[var(--text-secondary)]">
-                        <p>
-                          <strong className="font-semibold text-[var(--text-primary)]">
-                            Available:{" "}
-                          </strong>
-                          {spot.items}
-                        </p>
-                        <p>
-                          <strong className="font-semibold text-[var(--season-primary)]">
-                            Tip:{" "}
-                          </strong>
-                          {spot.tip}
-                        </p>
-                        {spot.url && (
-                          <a
-                            href={spot.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-semibold text-[var(--season-primary)]"
-                          >
-                            <span>Rental info</span>
-                            <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
-                          </a>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </article>
-
-          {/* Offline Packing Checklist */}
-          <section className="surface-card p-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">
-                Packing Checklist
-              </h2>
-              <span className="mono-num text-xs font-semibold text-[var(--season-primary)]">
-                {packedCount}/{PACKING_ITEMS.length}
-              </span>
-            </div>
-
-            <div className="mt-3 space-y-1.5">
-              {PACKING_ITEMS.map((item) => {
-                const done = Boolean(checkedPacking[item.id]);
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => togglePackItem(item.id)}
-                    className="surface-elevated flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs transition-opacity"
-                    style={{ opacity: done ? 0.55 : 1 }}
-                  >
-                    {done ? (
-                      <CheckSquare
-                        strokeWidth={1.8}
-                        className="h-4 w-4 shrink-0 text-[var(--season-primary)]"
-                      />
-                    ) : (
-                      <Square
-                        strokeWidth={1.8}
-                        className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                      />
-                    )}
-                    <span
-                      className={`font-medium text-[var(--text-primary)] ${
-                        done ? "line-through" : ""
-                      }`}
-                    >
-                      {item.label}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Compact Safety Box */}
-          <section className="surface-card flex items-center justify-between gap-3 p-4 text-xs">
-            <div className="flex items-center gap-2.5">
-              <PhoneCall
-                strokeWidth={1.8}
-                className="h-4 w-4 shrink-0 text-[var(--accent-stop)]"
-              />
-              <div>
-                <p className="font-bold text-[var(--text-primary)]">
-                  Emergency &amp; Mountain Rescue: 112
-                </p>
-                <p className="text-[var(--text-muted)]">
-                  Medical advice: 1177 · Never walk on unconfirmed lake ice
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* What to Expect by Season */}
-          <div className="px-1 pt-2">
-            <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-              What to Expect by Season
-            </h2>
-          </div>
-
-          {SEASONS.map((s) => {
-            const isActive = s.id === activeSeason;
-            const isOpen = expandedId === s.id;
-            return (
-              <article
-                key={s.id}
-                className="surface-card overflow-hidden"
-                style={{
-                  borderColor: isActive ? "var(--season-primary)" : undefined,
-                  borderWidth: isActive ? "1.5px" : undefined,
-                }}
-              >
-                <div className="relative h-36 w-full overflow-hidden">
-                  <img
-                    src={s.heroImage}
-                    alt={s.heroAlt}
-                    loading="lazy"
-                    className="night-media-filter h-full w-full object-cover"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(16,16,14,0.12) 0%, rgba(16,16,14,0.8) 100%)",
-                    }}
-                  />
-                  <div className="absolute inset-x-3.5 top-3 flex items-center justify-between gap-2">
-                    <span className="mono-num rounded-full bg-black/50 px-2.5 py-0.5 text-[10.5px] font-semibold text-white backdrop-blur-md">
-                      {s.months} · {s.typicalTempC}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onSelectSeason(s.id)}
-                      className="rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-md"
-                      style={{
-                        background: isActive
-                          ? "var(--season-primary)"
-                          : "rgba(255,255,255,0.22)",
-                        color: "#ffffff",
-                      }}
-                    >
-                      {isActive ? "Active" : "Preview"}
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(s.id)}
-                    className="absolute inset-x-4 bottom-3 text-left text-white"
-                  >
-                    <h3 className="text-base font-bold text-white">{s.name}</h3>
-                    <p className="text-xs text-white/85">{s.tagline}</p>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(s.id)}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-xs text-[var(--text-secondary)]"
-                >
-                  <span>
-                    {s.daylight} · Aurora: {s.auroraChance}
-                  </span>
-                  {isOpen ? (
-                    <ChevronUp strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
-                  ) : (
-                    <ChevronDown strokeWidth={1.8} className="h-4 w-4 text-[var(--text-muted)]" />
-                  )}
-                </button>
-
-                {isOpen && (
-                  <ul className="space-y-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs text-[var(--text-secondary)]">
-                    {s.whatToExpect.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </article>
-            );
-          })}
+          )}
         </section>
       )}
     </div>
