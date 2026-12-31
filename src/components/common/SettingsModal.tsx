@@ -4,7 +4,6 @@ import {
   Check,
   Eye,
   Heart,
-  Mail,
   Moon,
   Settings,
   Sun,
@@ -331,14 +330,9 @@ export function SettingsModal({
                 >
                   <LapportenIcon strokeWidth={2} className="h-5 w-5" />
                 </span>
-                <div>
-                  <p className="font-display text-[15px] font-extrabold leading-tight text-[var(--text-primary)]">
-                    Hi, I&apos;m Petra
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Abisko · Swedish Lapland
-                  </p>
-                </div>
+                <p className="font-display text-[15px] font-extrabold leading-tight text-[var(--text-primary)]">
+                  Hi, I&apos;m Petra
+                </p>
               </div>
 
               <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
@@ -346,18 +340,6 @@ export function SettingsModal({
                 being outside exploring, good coffee, and staying curious enough
                 to try new things (like building this app&nbsp;:)).
               </p>
-
-              <a
-                href="mailto:masojidkovapetra@gmail.com?subject=Explore%20Abisko"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-transform active:scale-[0.98]"
-                style={{
-                  background: "var(--season-primary)",
-                  color: "var(--season-ink)",
-                }}
-              >
-                <Mail strokeWidth={2} className="h-3.5 w-3.5" />
-                <span>Say hi / Contact me</span>
-              </a>
             </div>
           </section>
         </div>
