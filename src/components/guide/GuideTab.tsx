@@ -45,6 +45,7 @@ import {
   type AbiskoIconComponent,
 } from "@/components/icons/AbiskoIcons";
 import { TransportRoutePlanner } from "./TransportRoutePlanner";
+import { EmergencyRescueCard } from "@/components/common/EmergencyRescue";
 
 interface GuideTabProps {
   subTab: GuideSubTabId;
@@ -953,21 +954,8 @@ export function GuideTab({
                 </h2>
               </div>
 
-              {/* Compact Emergency strip right at top of Tips */}
-              <div className="surface-card flex items-center gap-2.5 px-3.5 py-3 text-xs">
-                <PhoneCall
-                  strokeWidth={2}
-                  className="h-4 w-4 shrink-0 text-[var(--accent-stop)]"
-                />
-                <div className="min-w-0">
-                  <p className="font-bold text-[var(--text-primary)]">
-                    Emergency &amp; Mountain Rescue: 112
-                  </p>
-                  <p className="text-[11px] text-[var(--text-muted)]">
-                    Medical advice: 1177 · Never walk on unconfirmed lake ice
-                  </p>
-                </div>
-              </div>
+              {/* Prominent 1-tap Emergency & Mountain Rescue card */}
+              <EmergencyRescueCard />
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {PRACTICAL_TIPS.map((tip) => {

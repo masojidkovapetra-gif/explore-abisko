@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { MainTabId, SeasonId, ThemePreference } from "@/lib/types";
 import { SEASONS, getSeasonProfile } from "@/lib/seasons";
+import { EmergencyTopPill } from "@/components/common/EmergencyRescue";
 
 interface TopBarProps {
   activeTab: MainTabId;
@@ -113,6 +114,8 @@ export function TopBar({
           </div>
 
           <div className="flex shrink-0 items-center gap-1 border-l border-[var(--border-subtle)] pl-1">
+            <EmergencyTopPill />
+
             {isOffline && (
               <span
                 title="Offline mode"
@@ -209,6 +212,8 @@ export function TopBar({
             <span>{savedCount}</span>
           </button>
         )}
+
+        <EmergencyTopPill />
 
         <button
           type="button"

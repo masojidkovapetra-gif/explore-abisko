@@ -60,6 +60,7 @@ import {
 } from "@/components/icons/AbiskoIcons";
 import { TripPlannerCard } from "./TripPlannerCard";
 import { InstallAppCard } from "./InstallAppCard";
+import { EmergencyRescueCard } from "@/components/common/EmergencyRescue";
 import {
   AuroraCurtainSvg,
   LaplandHeritageGraphicSvg,
@@ -2365,6 +2366,8 @@ export function TodayTab({
                 </div>
               </button>
             </div>
+
+            <EmergencyRescueCard />
           </section>
         );
       })()}
