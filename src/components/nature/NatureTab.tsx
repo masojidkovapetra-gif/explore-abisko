@@ -343,14 +343,36 @@ export function NatureTab({
         description={animal.trackDescription}
       />
 
-      <p className="text-[var(--text-secondary)]">
-        <strong className="font-bold text-[var(--text-primary)]">
-          Where to look:{" "}
-        </strong>
-        {animal.habitat}
-      </p>
       <p className="leading-relaxed text-[var(--text-secondary)]">
         {animal.note}
+      </p>
+
+      <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)]/85 p-3">
+        <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+          <strong className="font-bold text-[var(--text-primary)]">
+            Where to look:{" "}
+          </strong>
+          {animal.habitat}
+        </p>
+        <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+          <strong className="font-bold text-[var(--season-primary)]">
+            How to spot:{" "}
+          </strong>
+          {animal.howToSpot}
+        </p>
+      </div>
+
+      <p
+        className="rounded-xl border px-3 py-2 text-[11px] leading-snug text-[var(--text-secondary)]"
+        style={{
+          background: "color-mix(in srgb, var(--season-soft) 55%, var(--bg-surface-solid) 45%)",
+          borderColor: "color-mix(in srgb, var(--season-primary) 20%, var(--border-subtle) 80%)",
+        }}
+      >
+        <strong className="font-bold text-[var(--text-primary)]">
+          Respectful viewing:{" "}
+        </strong>
+        {animal.respectTip}
       </p>
     </div>
   );

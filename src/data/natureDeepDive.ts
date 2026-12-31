@@ -35,6 +35,8 @@ export interface ArcticAnimal {
   trackTitle: string;
   trackSize: string;
   trackDescription: string;
+  howToSpot: string;
+  respectTip: string;
 }
 
 export interface MountainPeak {
@@ -146,7 +148,7 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
       autumn: "Rutting season in golden birch forest — most active at dusk",
     },
     habitat: "Birch forest around Lake Njakajaure, Abisko Canyon & E10 at dusk",
-    note: "Because Abisko gets little precipitation and snow cover is seldom deep, moose do unusually well here all winter. Feel free to admire them — never stress them and always keep a calm, safe distance.",
+    note: "Europe's largest land mammal thrives unusually well in Abisko because the rain shadow keeps snow seldom deep — letting moose browse willow and mountain birch twigs without burning huge energy wading through drifts. Their long stilt-like legs easily clear wind-crusted snow, and hollow winter hairs trap warm air even at −30°C. Bulls shed their wide antlers in late winter and regrow a fresh velvet-covered set each summer.",
     size: "1.7–2.1 m shoulder · up to 500 kg",
     diet: "Birch twigs, willow shoots, aquatic plants",
     bestTime: "Dawn & dusk",
@@ -154,6 +156,8 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     trackTitle: "Moose track in snow",
     trackSize: "12–16 cm",
     trackDescription: "Large, pointed heart-shaped cloven hooves with deep stride. In soft snow, two rear dewclaws leave distinct oval dots behind the main print.",
+    howToSpot: "Look for freshly snapped birch tips at shoulder height, piles of dark oval pellets, and calm dark silhouettes pausing between white birch trunks along the quiet trail to Lake Njakajaure.",
+    respectTip: "Keep at least 30–50 m distance (more if a cow is with her calf). Never follow a moose that turns its ears back or stops chewing — step quietly aside and let it move off.",
   },
   {
     id: "ptarmigan",
@@ -170,7 +174,7 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
       autumn: "Growing white winter feathers ahead of first October snow",
     },
     habitat: "Birch forest around STF, Njakajaure & Stornabben",
-    note: "Willow grouse (Lagopus lagopus) grow snow-white winter plumage and broad feathered feet that spread their weight on deep snow. Sharp eyes can spot them and their tracks across winter birch woods.",
+    note: "Willow grouse (Lagopus lagopus) are masters of Arctic disguise, moulting twice a year from mottled tundra-brown in summer to pure snow-white in winter — leaving only their black tail tips and dark eyes visible. Thick feathers grow right over their toes to act like natural snowshoes. On bitter nights they dive headfirst into soft powder to sleep inside an insulated snow cave where temperatures stay far warmer than the air outside.",
     size: "35–43 cm · ~550 g",
     diet: "Birch buds, willow twigs, berries & insects",
     bestTime: "Bright midday",
@@ -178,6 +182,8 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     trackTitle: "Grouse snow track",
     trackSize: "4–5 cm",
     trackDescription: "Neat winding chain of 3 fanned toes with feathered edges that soften the print. Often leads to small snow roost holes or wing-brush marks.",
+    howToSpot: "Listen for the male's dry, chuckling 'kerr-kerr-kerr' call in the birch woods. On sunny winter days, scan edges of willow thickets where white birds crouch motionless until you are close.",
+    respectTip: "If you accidentally flush a grouse from its snow burrow, move on calmly rather than chasing it for a closer photo — sudden flights waste vital winter calories.",
   },
   {
     id: "reindeer",
@@ -194,7 +200,7 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
       autumn: "Rutting across golden Ruska fells before November migration",
     },
     habitat: "Alpine slopes, Lapporten ridges, Torneträsk shore & E10 roadside",
-    note: "All reindeer in Sweden are semi-domesticated and owned by Sámi herders (Gabna & Laevas communities here). Never chase, surround, or feed them.",
+    note: "Unlike wild North American caribou, every reindeer in Sweden is semi-domesticated and belongs to Sámi herding communities — around Abisko, Gabna and Laevas Sameby. Reindeer are uniquely adapted to the Arctic: both males and females grow antlers, their hollow coat hairs insulate efficiently, and their broad concave hooves spread weight on snow and turn sharp-edged to dig down to buried ground lichen. Even their eyes shift from gold in summer to deep blue in winter to gather dim twilight.",
     size: "0.9–1.2 m shoulder · 70–150 kg",
     diet: "Reindeer lichen (Cladonia), sedges, fungi",
     bestTime: "All day on open fells",
@@ -202,6 +208,8 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     trackTitle: "Reindeer hoof print",
     trackSize: "8–11 cm",
     trackDescription: "Wide, rounded crescent-shaped halves that splay like natural snowshoes — noticeably rounder and broader than a moose's pointed print.",
+    howToSpot: "Look for shallow dug-out craters in wind-swept snow where reindeer paw for lichen, or listen for the soft clicking sound their ankle tendons make as they walk. In summer they gather on remaining snowfields high above treeline to escape mosquitoes.",
+    respectTip: "Reindeer are working livestock and easily stressed — especially pregnant cows in spring. Keep a wide calm berth, never walk toward or surround a herd, keep dogs strictly leashed, and slow down along the E10.",
   },
   {
     id: "golden-eagle",
@@ -218,7 +226,7 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
       autumn: "Riding crisp autumn updrafts along Mt. Njullá cliffs",
     },
     habitat: "Thermal updrafts along Mt. Njullá, Canyon cliffs & Lapporten",
-    note: "Wingspan over 2 meters — scan the ridge silhouettes above Abisko Canyon on crisp, breezy mornings.",
+    note: "One of Scandinavia's most impressive predators, the golden eagle nests on remote ledges in the Scandes and remains around Abisko all year. Its broad dark-brown wings (named for the golden sheen on the nape of its neck) can span over 2.2 meters, allowing it to glide effortlessly for miles along ridge updrafts without a single wingbeat. Sharp telescopic eyesight lets it spot a white willow grouse or hare against snow from hundreds of meters above.",
     size: "190–225 cm wingspan",
     diet: "Mountain hares, grouse, lemmings, carrion",
     bestTime: "Clear windy mornings",
@@ -226,6 +234,8 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     trackTitle: "Flight silhouette",
     trackSize: "~210 cm span",
     trackDescription: "Rarely leaves tracks on snow — look up for long straight wings held in a shallow upward 'V' (dihedral) gliding along cliff updrafts.",
+    howToSpot: "Watch the skyline above Abisko Canyon, Mt. Njullá, and Lapporten cliffs when crisp wind lifts off the slopes. Unlike ravens, a golden eagle has a much broader, plank-like wing profile and holds its wings in a gentle shallow 'V' while soaring.",
+    respectTip: "Eagle nesting cliffs are strictly sensitive in late winter and spring (Feb–Jul). Observe exclusively with binoculars from marked valley trails and never fly drones anywhere near the park.",
   },
   {
     id: "arctic-fox",
@@ -242,7 +252,7 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
       autumn: "Growing dense white coat as Arctic frost returns",
     },
     habitat: "High open alpine tundra above the 600 m birch treeline",
-    note: "Strictly protected and endangered in Scandinavia; turns snowy white in winter and brown-grey in summer. Observe only from afar with binoculars.",
+    note: "Scandinavia's smallest native dog and one of Sweden's most endangered mammals, the Arctic fox lives strictly on the windswept alpine tundra above treeline. Its rounded ears, short muzzle, and fluffy tail conserve heat so efficiently that it doesn't even start shivering until around −40°C. Numbers swing sharply with the 3–4 year lemming cycle — conservation programs in the Swedish mountains carefully monitor dens and support the population against expanding red foxes.",
     size: "50–60 cm body · 3–5 kg",
     diet: "Lemmings, voles, birds & winter carrion",
     bestTime: "Quiet tundra mornings",
@@ -250,6 +260,8 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     trackTitle: "Arctic fox paw print",
     trackSize: "4–5.5 cm",
     trackDescription: "Compact rounded oval with 4 toe pads. In winter, thick insulating fur covers the sole, leaving a slightly blurred straight-line trail across open snow.",
+    howToSpot: "Sightings are genuinely rare and unforgettable — usually above 600 m on high rocky plateaus along Kungsleden or Kårsavagge. Look for a tiny, low, remarkably fluffy white (winter) or slate-brown (summer) silhouette trotting in a straight line across the ridge.",
+    respectTip: "Never approach a den, leave food scraps, or follow fresh fox tracks. If you are lucky enough to spot one, stay still, keep quiet, and enjoy the moment through binoculars or a zoom lens.",
   },
   {
     id: "arctic-char",
@@ -266,7 +278,7 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
       autumn: "Spawning in cold rocky shallows before winter freeze-up",
     },
     habitat: "Cold, oxygen-rich depths of Lake Torneträsk & alpine tarns",
-    note: "Relict Ice Age salmonid famous for its vivid coral-orange belly and delicate Arctic flavor (fishing permits required outside park limits).",
+    note: "A true Ice Age survivor, Arctic char is the northernmost freshwater fish on Earth and has inhabited Lake Torneträsk's cold, crystal-clear depths ever since glaciers retreated ~9,500 years ago. It thrives in ultra-pure, oxygen-rich mountain water where few other fish can compete. During the autumn spawning season, males develop vivid coral-orange bellies and white-edged fins — making it both a biological emblem of Swedish Lapland and a prized traditional dish at local kitchens.",
     size: "30–55 cm typical",
     diet: "Plankton, aquatic insects & small fish",
     bestTime: "Mar–Apr ice · Jul–Aug",
@@ -274,6 +286,8 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     trackTitle: "Profile & depth zone",
     trackSize: "5–40 m depth",
     trackDescription: "Spot the slender, dark-backed silhouette with pale spots and glowing coral-orange belly in clear cold water or beneath Torneträsk's spring ice.",
+    howToSpot: "From June through September, look down from quiet shoreline rocks in calm bays when the water is glassy. In late winter and spring (Feb–Apr), guided ice-fishing trips on Lake Torneträsk bring you right over the deep basins where char cruise.",
+    respectTip: "Fishing rules are strict around Abisko: special permits (fiskekort) are required outside protected zones, and local catch limits protect slow-growing alpine populations. Always check rules at STF or Naturum first.",
   },
 ];
 
