@@ -314,38 +314,51 @@ export function SettingsModal({
             </button>
           </section>
 
-          {/* 3. About the Creator */}
+          {/* 3. About Petra */}
           <section
             className="space-y-2.5 border-t border-[var(--border-subtle)] pt-4"
-            aria-label="About the creator"
+            aria-label="About Petra"
           >
             <h3 className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[var(--text-muted)]">
               <Heart strokeWidth={2} className="h-3.5 w-3.5 text-rose-400" />
-              <span>About Explore Abisko</span>
+              <span>About me</span>
             </h3>
-            <div className="space-y-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+            <div className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
               <div className="flex items-center gap-2 text-[var(--text-primary)]">
                 <LapportenIcon
                   strokeWidth={2}
                   className="h-4 w-4 text-[var(--season-primary)]"
                 />
-                <span className="font-bold">Built with love for Abisko</span>
+                <span className="font-bold">Hi, I&apos;m Petra</span>
               </div>
               <p>
-                Explore Abisko is an independent, non-commercial guide made to
-                help you find your own quiet corner of Swedish Lapland —
-                respecting the National Park, wildlife, Sámi reindeer herding,
-                and the people who live here.
+                Nature lover, hiker, and geographer — just passionate about
+                being outside exploring, good coffee, and staying curious enough
+                to try new things (like building this app&nbsp;:)).
               </p>
-              <p className="text-[11px] text-[var(--text-muted)]">
-                Live sky checks powered by MET Norway, NOAA SWPC &amp; Tromsø AI
-                (UEC) Abisko all-sky camera.
+              <div className="flex flex-wrap gap-1.5 pt-0.5 text-[10.5px] font-semibold text-[var(--text-primary)]">
+                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
+                  Nature lover
+                </span>
+                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
+                  Hiker
+                </span>
+                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
+                  Geographer
+                </span>
+                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
+                  Good coffee
+                </span>
+              </div>
+              <p className="border-t border-[var(--border-subtle)] pt-2 text-[10.5px] text-[var(--text-muted)]">
+                Live sky data: MET Norway, NOAA SWPC &amp; Tromsø AI (UEC)
+                Abisko all-sky camera.
               </p>
               <a
                 href="https://github.com/masojidkovapetra-gif/explore-abisko"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 pt-0.5 text-[11px] font-bold text-[var(--season-primary)] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--season-primary)] hover:underline"
               >
                 <span>View project on GitHub</span>
                 <ExternalLink strokeWidth={2} className="h-3 w-3" />
