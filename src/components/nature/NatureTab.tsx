@@ -567,9 +567,15 @@ export function NatureTab({
                         )}
                       </span>
                     </div>
-                    <p className="line-clamp-1 text-[11px] font-medium text-[var(--season-primary)]">
-                      {animal.seasonNote[activeSeason]}
-                    </p>
+                    <span
+                      className="inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                      style={{
+                        background: "color-mix(in srgb, var(--season-primary) 11%, transparent 89%)",
+                        color: "var(--season-primary)",
+                      }}
+                    >
+                      {animal.seasonTag[activeSeason]}
+                    </span>
                   </div>
                 </button>
 
@@ -1309,60 +1315,101 @@ export function NatureTab({
           </article>
 
           {/* 2. Key Landmarks & naturum Visitor Center Inside the Park */}
-          <article className="surface-card overflow-hidden">
-            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3.5">
+          <section className="space-y-2.5" aria-label="Highlights Inside the Park">
+            <div className="flex items-center justify-between gap-2 px-0.5">
+              <div>
+                <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
+                  Explore the valley
+                </p>
+                <h3 className="font-display mt-0.5 text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
+                  Highlights Inside the Park
+                </h3>
+              </div>
               <span
-                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
-                style={{ background: "var(--season-primary)" }}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                style={{
+                  background: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
+                  color: "var(--season-primary)",
+                }}
               >
                 <KungsledenGateIcon strokeWidth={2} className="h-4.5 w-4.5" />
               </span>
-              <div>
-                <h3 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
-                  Highlights Inside the Park
-                </h3>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  naturum visitor center, Kungsleden Mile 0, canyon &amp; delta
-                </p>
-              </div>
             </div>
 
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
+            <div className="space-y-2.5">
               {ABISKO_PARK_LANDMARKS.map((lm) => {
                 const isOpen = expandedId === `lm-${lm.id}`;
+                const isSanctuary = lm.id === "bird-delta";
                 return (
-                  <div key={lm.id} className="py-3 text-xs">
+                  <article key={lm.id} className="surface-card overflow-hidden">
                     <button
                       type="button"
                       onClick={() => toggleExpand(`lm-${lm.id}`)}
-                      className="flex w-full items-center justify-between gap-2 text-left"
+                      aria-expanded={isOpen}
+                      className="flex w-full items-stretch text-left"
                     >
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
-                          {lm.tag}
-                        </span>
-                        <p className="mt-0.5 font-extrabold text-[var(--text-primary)]">
-                          {lm.title}
+                      <div className="relative h-24 w-24 shrink-0 overflow-hidden">
+                        <img
+                          src={getSeasonalPhoto(lm.image, activeSeason)}
+                          alt={lm.title}
+                          loading="lazy"
+                          className="night-media-filter h-full w-full object-cover"
+                        />
+                        <div
+                          className="absolute inset-0"
+                          style={{
+                            background:
+                              "linear-gradient(180deg, rgba(10,12,16,0.02) 45%, rgba(10,12,16,0.38) 100%)",
+                          }}
+                        />
+                      </div>
+                      <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <span
+                              className="mono-num inline-flex items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.06em]"
+                              style={
+                                isSanctuary
+                                  ? {
+                                      background: "rgba(217, 119, 6, 0.14)",
+                                      color: "#b45309",
+                                    }
+                                  : {
+                                      background:
+                                        "color-mix(in srgb, var(--season-primary) 12%, transparent 88%)",
+                                      color: "var(--season-primary)",
+                                    }
+                              }
+                            >
+                              {lm.tag}
+                            </span>
+                            <h4 className="mt-1 truncate text-[13.5px] font-extrabold text-[var(--text-primary)]">
+                              {lm.title}
+                            </h4>
+                          </div>
+                          <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
+                            {isOpen ? (
+                              <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                            ) : (
+                              <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                            )}
+                          </span>
+                        </div>
+                        <p className="text-[10.5px] font-medium text-[var(--text-muted)]">
+                          {isOpen ? "Tap to hide details" : "Tap for details"}
                         </p>
                       </div>
-                      <span className="shrink-0 text-[var(--text-muted)]">
-                        {isOpen ? (
-                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
-                        )}
-                      </span>
                     </button>
                     {isOpen && (
-                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
                         {lm.summary}
-                      </p>
+                      </div>
                     )}
-                  </div>
+                  </article>
                 );
               })}
             </div>
-          </article>
+          </section>
 
           {/* 3. Official National Park Rules (Kept Clean & Complete Below!) */}
           <article className="surface-card overflow-hidden">

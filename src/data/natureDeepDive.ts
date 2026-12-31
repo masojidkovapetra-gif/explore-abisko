@@ -25,6 +25,7 @@ export interface ArcticAnimal {
   image: string;
   group: "Mammals" | "Birds" | "Lake";
   season: string;
+  seasonTag: Record<SeasonId, string>;
   seasonNote: Record<SeasonId, string>;
   habitat: string;
   note: string;
@@ -141,6 +142,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/nature-wildlife.jpg",
     group: "Mammals",
     season: "Year-round · Best Autumn & Winter",
+    seasonTag: {
+      winter: "Active at dusk",
+      spring: "Calving in birch woods",
+      summer: "Near valley lakes",
+      autumn: "Prime dusk sightings",
+    },
     seasonNote: {
       winter: "Thriving in Abisko's shallow snow cover around Njakajaure & E10",
       spring: "Calving in quiet birch woods — give mothers extra space",
@@ -167,6 +174,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/nature-ptarmigan.jpg",
     group: "Birds",
     season: "Year-round",
+    seasonTag: {
+      winter: "Snow-white winter coat",
+      spring: "Changing coat",
+      summer: "Mottled brown plumage",
+      autumn: "Turning white",
+    },
     seasonNote: {
       winter: "Pure snow-white plumage + feathered feet that act like natural snowshoes",
       spring: "Moulting into speckled brown as snow patches melt",
@@ -193,6 +206,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/nature-reindeer.jpg",
     group: "Mammals",
     season: "Spring – Autumn (some in Winter)",
+    seasonTag: {
+      winter: "Small groups on ridges",
+      spring: "Calving season",
+      summer: "High snow patches",
+      autumn: "Rut on golden fells",
+    },
     seasonNote: {
       winter: "Most herds winter in eastern forests; small groups stay on ridges",
       spring: "Migrating west into high valleys to calve — keep dogs leashed",
@@ -219,6 +238,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/animal-golden-eagle.jpg",
     group: "Birds",
     season: "Year-round",
+    seasonTag: {
+      winter: "Along canyon ridges",
+      spring: "Nesting on cliffs",
+      summer: "Soaring above treeline",
+      autumn: "Riding ridge updrafts",
+    },
     seasonNote: {
       winter: "Patrolling clear cold ridgelines above Canyon & Lapporten",
       spring: "Nesting on steep alpine cliffs — scan morning ridge thermals",
@@ -245,6 +270,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/animal-arctic-fox.jpg",
     group: "Mammals",
     season: "Year-round (rare)",
+    seasonTag: {
+      winter: "Rare · high tundra",
+      spring: "Shedding white coat",
+      summer: "Brown-grey coat",
+      autumn: "White coat returns",
+    },
     seasonNote: {
       winter: "Thick snow-white winter coat on windswept high tundra (rare)",
       spring: "Shedding white fur on high alpine slopes above treeline",
@@ -271,6 +302,12 @@ export const ARCTIC_ANIMALS: ArcticAnimal[] = [
     image: "./images/animal-arctic-char.jpg",
     group: "Lake",
     season: "Ice fishing Feb–Apr · Open water Summer",
+    seasonTag: {
+      winter: "Under lake ice",
+      spring: "Ice-fishing season",
+      summer: "Cold open water",
+      autumn: "Spawning shallows",
+    },
     seasonNote: {
       winter: "Deep beneath Torneträsk ice (guided ice fishing starts late Feb)",
       spring: "Peak sunlit ice-fishing season on Torneträsk (Mar–Apr)",
@@ -692,6 +729,7 @@ export interface NationalParkLandmark {
   id: string;
   tag: string;
   title: string;
+  image: string;
   summary: string;
 }
 
@@ -705,36 +743,41 @@ export const ABISKO_PARK_STATS: { value: string; label: string }[] = [
 export const ABISKO_PARK_LANDMARKS: NationalParkLandmark[] = [
   {
     id: "naturum",
-    tag: "Visitor Center · Free Entry",
-    title: "naturum Abisko (Next to STF)",
+    tag: "Visitor Center · Free",
+    title: "naturum Abisko",
+    image: "./images/place-abisko-park.jpg",
     summary:
       "The official gateway to Abisko National Park with hands-on exhibits on Sámi culture, Arctic wildlife, Lapporten geology, and helpful rangers sharing daily trail & snow advice.",
   },
   {
     id: "kungsleden-start",
-    tag: "Swedish Mountain Heritage · Since 1902",
-    title: "Kungsleden Portal & STF Turiststation",
+    tag: "Since 1902 · Mile 0",
+    title: "Kungsleden Portal & STF",
+    image: "./images/place-stf.jpg",
     summary:
       "Just after the Malmbanan railway arrived in 1902, Svenska Turistföreningen (STF) opened Abisko Turiststation — today Mile 0 of the 440 km King's Trail winding south through Swedish Lapland.",
   },
   {
     id: "canyon-gorge",
-    tag: "20 m Marble & Slate Gorge",
+    tag: "20 m Marble Gorge",
     title: "Abiskojåkka Canyon",
+    image: "./images/nature-canyon.jpg",
     summary:
       "Carved by post-Ice-Age meltwater straight through layered slate and pale dolomite marble, featuring viewing bridges, frozen turquoise winter ice falls, and a historic 1900 rail tunnel.",
   },
   {
     id: "njulla-flora",
-    tag: "Scandinavia's Richest Flower Mountain",
-    title: "Mt. Njullá & Ridonjira Slopes",
+    tag: "Rich Alpine Flora",
+    title: "Mt. Njullá & Ridonjira",
+    image: "./images/place-njulla.jpg",
     summary:
       "Lime-rich bedrock nourishes rare Arctic orchids like Lappfela (Lapland Alpine Orchid), Mountain Avens (Lapland's provincial flower), and cushions of purple saxifrage.",
   },
   {
     id: "bird-delta",
-    tag: "Sanctuary Closed 1 May – 31 July",
-    title: "Abiskojåkka Bird Delta & Torneträsk Shore",
+    tag: "Closed 1 May – 31 Jul",
+    title: "Abiskojåkka Bird Delta",
+    image: "./images/nature-tornetrask.jpg",
     summary:
       "Where emerald river channels fan into Lake Torneträsk — a vital Arctic nesting sanctuary for waders, Arctic terns, and golden plovers each spring and early summer.",
   },
