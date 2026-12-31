@@ -2,9 +2,9 @@ import { useState } from "react";
 import {
   Bell,
   Check,
-  ExternalLink,
   Eye,
   Heart,
+  Mail,
   Moon,
   Settings,
   Sun,
@@ -323,45 +323,40 @@ export function SettingsModal({
               <Heart strokeWidth={2} className="h-3.5 w-3.5 text-rose-400" />
               <span>About me</span>
             </h3>
-            <div className="space-y-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-              <div className="flex items-center gap-2 text-[var(--text-primary)]">
-                <LapportenIcon
-                  strokeWidth={2}
-                  className="h-4 w-4 text-[var(--season-primary)]"
-                />
-                <span className="font-bold">Hi, I&apos;m Petra</span>
+            <div className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] p-4">
+              <div className="flex items-center gap-2.5">
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-surface-solid)]"
+                  style={{ color: "var(--season-primary)" }}
+                >
+                  <LapportenIcon strokeWidth={2} className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="font-display text-[15px] font-extrabold leading-tight text-[var(--text-primary)]">
+                    Hi, I&apos;m Petra
+                  </p>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Abisko · Swedish Lapland
+                  </p>
+                </div>
               </div>
-              <p>
+
+              <p className="text-[13px] leading-relaxed text-[var(--text-secondary)]">
                 Nature lover, hiker, and geographer — just passionate about
                 being outside exploring, good coffee, and staying curious enough
                 to try new things (like building this app&nbsp;:)).
               </p>
-              <div className="flex flex-wrap gap-1.5 pt-0.5 text-[10.5px] font-semibold text-[var(--text-primary)]">
-                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
-                  Nature lover
-                </span>
-                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
-                  Hiker
-                </span>
-                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
-                  Geographer
-                </span>
-                <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
-                  Good coffee
-                </span>
-              </div>
-              <p className="border-t border-[var(--border-subtle)] pt-2 text-[10.5px] text-[var(--text-muted)]">
-                Live sky data: MET Norway, NOAA SWPC &amp; Tromsø AI (UEC)
-                Abisko all-sky camera.
-              </p>
+
               <a
-                href="https://github.com/masojidkovapetra-gif/explore-abisko"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--season-primary)] hover:underline"
+                href="mailto:masojidkovapetra@gmail.com?subject=Explore%20Abisko"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-bold transition-transform active:scale-[0.98]"
+                style={{
+                  background: "var(--season-primary)",
+                  color: "var(--season-ink)",
+                }}
               >
-                <span>View project on GitHub</span>
-                <ExternalLink strokeWidth={2} className="h-3 w-3" />
+                <Mail strokeWidth={2} className="h-3.5 w-3.5" />
+                <span>Say hi / Contact me</span>
               </a>
             </div>
           </section>
