@@ -1,88 +1,179 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0%" stop-color="#1E3548"/>
-      <stop offset="58%" stop-color="#142534"/>
-      <stop offset="100%" stop-color="#0D1924"/>
+    <!-- Soft Nordic Twilight Sky -->
+    <linearGradient id="sky" x1="0" y1="0" x2="0.18" y2="1">
+      <stop offset="0%" stop-color="#274156"/>
+      <stop offset="44%" stop-color="#477084"/>
+      <stop offset="70%" stop-color="#8bb0b5"/>
+      <stop offset="86%" stop-color="#ead5bf"/>
+      <stop offset="100%" stop-color="#d8e4e6"/>
     </linearGradient>
-    <radialGradient id="softGlow" cx="50%" cy="32%" r="46%">
-      <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.22"/>
-      <stop offset="52%" stop-color="#38BDF8" stop-opacity="0.08"/>
-      <stop offset="100%" stop-color="#0D1924" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="mountainFill" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#DCE6EE"/>
+
+    <!-- Wide filter regions so blurs never clip -->
+    <filter id="auroraBlur" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+
+    <linearGradient id="auroraRibbon1" x1="0" y1="0" x2="1" y2="0.1">
+      <stop offset="0%" stop-color="#7fe0c8" stop-opacity="0"/>
+      <stop offset="26%" stop-color="#8be6cf" stop-opacity="0.68"/>
+      <stop offset="56%" stop-color="#b8f0d8" stop-opacity="0.78"/>
+      <stop offset="82%" stop-color="#9ad5f0" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#9ad5f0" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="backRidge" x1="0.5" y1="0" x2="0.5" y2="1">
-      <stop offset="0%" stop-color="#8FA9BE" stop-opacity="0.42"/>
-      <stop offset="100%" stop-color="#8FA9BE" stop-opacity="0.08"/>
+
+    <linearGradient id="auroraRibbon2" x1="0" y1="0.2" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b9e6d8" stop-opacity="0"/>
+      <stop offset="38%" stop-color="#8de2ca" stop-opacity="0.38"/>
+      <stop offset="74%" stop-color="#a8c9ea" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#a8c9ea" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="auroraHint" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#34D399" stop-opacity="0"/>
-      <stop offset="35%" stop-color="#5EEAD4" stop-opacity="0.65"/>
-      <stop offset="68%" stop-color="#34D399" stop-opacity="0.85"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+
+    <linearGradient id="farRange" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#5d7f91" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#8aa8b4" stop-opacity="0.32"/>
+    </linearGradient>
+
+    <linearGradient id="lapportenFill" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#2c4658"/>
+      <stop offset="68%" stop-color="#355568"/>
+      <stop offset="100%" stop-color="#486a7a"/>
+    </linearGradient>
+
+    <linearGradient id="snowCap" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#f7f5f0" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#dbe7ea" stop-opacity="0.08"/>
+    </linearGradient>
+
+    <linearGradient id="mistBand" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#e5ecea" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#e5ecea" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#e5ecea" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="lake" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#7fa1ae"/>
+      <stop offset="30%" stop-color="#4e7487"/>
+      <stop offset="100%" stop-color="#254051"/>
+    </linearGradient>
+
+    <linearGradient id="waterReflect" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#f0dfcb" stop-opacity="0.38"/>
+      <stop offset="55%" stop-color="#9fe3cf" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#9fe3cf" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="foreHill" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#1f3544"/>
+      <stop offset="100%" stop-color="#152632"/>
     </linearGradient>
   </defs>
 
-  <!-- Deep Matte Nordic Slate Canvas -->
-  <rect width="512" height="512" fill="url(#bg)"/>
-  <rect width="512" height="512" fill="url(#softGlow)"/>
+  <!-- Soft Sky Canvas -->
+  <rect width="512" height="512" fill="url(#sky)"/>
 
-  <!-- Delicate Minimalist Arc Accent (Subtle Nordic Horizon / Aurora Whisper) -->
+  <!-- Whisper of Aurora Ribbons (smoothly faded edges) -->
   <path
-    d="M126 178 C 194 140, 268 174, 386 144"
+    d="M36 196 C 122 138, 212 188, 298 138 C 366 98, 424 128, 480 112"
     fill="none"
-    stroke="url(#auroraHint)"
-    stroke-width="7"
+    stroke="url(#auroraRibbon1)"
+    stroke-width="38"
     stroke-linecap="round"
+    filter="url(#auroraBlur)"
+  />
+  <path
+    d="M72 198 C 148 148, 224 190, 306 142 C 368 106, 422 132, 464 118"
+    fill="none"
+    stroke="url(#auroraRibbon1)"
+    stroke-width="8"
+    stroke-linecap="round"
+    opacity="0.72"
+  />
+  <path
+    d="M54 228 C 150 184, 248 224, 350 184 C 402 164, 444 170, 476 160"
+    fill="none"
+    stroke="url(#auroraRibbon2)"
+    stroke-width="26"
+    stroke-linecap="round"
+    filter="url(#auroraBlur)"
   />
 
-  <!-- Crisp Minimal North Star -->
+  <!-- Soft Warm Horizon Glow centered behind Lapporten -->
+  <ellipse cx="256" cy="316" rx="190" ry="64" fill="#f3dcc1" opacity="0.32" filter="url(#softGlow)"/>
+
+  <!-- Delicate North Star high in clear twilight sky -->
   <path
-    d="M256 106 L259.6 122.4 L276 126 L259.6 129.6 L256 146 L252.4 129.6 L236 126 L252.4 122.4 Z"
-    fill="#F8F7F4"
+    d="M372 60 L375.2 72.8 L388 76 L375.2 79.2 L372 92 L368.8 79.2 L356 76 L368.8 72.8 Z"
+    fill="#faf7f0"
     opacity="0.92"
   />
+  <circle cx="144" cy="108" r="2.6" fill="#faf7f0" opacity="0.62"/>
+  <circle cx="288" cy="82" r="2.2" fill="#faf7f0" opacity="0.54"/>
+  <circle cx="204" cy="140" r="1.8" fill="#faf7f0" opacity="0.46"/>
 
-  <!-- Soft Distant Lapland Foothill Layer -->
+  <!-- Soft Distant Foothills -->
   <path
-    d="M84 316 L160 250 L214 274 L256 266 L304 272 L356 244 L428 316 Z"
-    fill="url(#backRidge)"
+    d="M0 338 L0 296 C 68 272, 134 282, 198 296 C 242 306, 274 304, 326 286 C 394 262, 456 274, 512 294 L512 338 Z"
+    fill="url(#farRange)"
   />
 
-  <!-- Authentic Iconic Lapporten Profile (Tjuonatjåkka flat left cliff + U-valley + Nissuntjårro right peak) -->
+  <!-- Soft Iconic Lapporten (U-shaped glacial gate) -->
   <path
-    d="M82 326
-       L134 252
-       L168 232
-       L194 226
-       C201 225 207 229 211 236
-       L226 264
-       C240 288 274 288 290 264
-       L320 218
-       C326 209 338 208 345 216
-       L374 246
-       L430 326
+    d="M0 356
+       L0 304
+       C 56 276, 118 228, 152 216
+       C 172 209, 186 212, 196 226
+       L222 268
+       C 238 294, 276 294, 294 266
+       L324 218
+       C 336 198, 356 198, 372 216
+       C 408 256, 462 282, 512 304
+       L512 356
        Z"
-    fill="url(#mountainFill)"
+    fill="url(#lapportenFill)"
   />
 
-  <!-- Subtle Alpine Snow Ridge Highlight -->
+  <!-- Gentle Snow-lit Ridges -->
   <path
-    d="M196 227 L180 278 L216 266 L210 236 C206 229 201 226 196 227 Z"
-    fill="#9EB5C9"
-    opacity="0.28"
+    d="M152 216
+       C 172 209, 186 212, 196 226
+       L220 264
+       C 202 252, 178 242, 158 248
+       C 138 254, 114 274, 86 288
+       C 112 258, 136 226, 152 216 Z"
+    fill="url(#snowCap)"
   />
   <path
-    d="M333 211 L354 276 L396 326 L430 326 L374 246 L345 216 C341 211 337 210 333 211 Z"
-    fill="#9EB5C9"
-    opacity="0.24"
+    d="M324 218
+       C 336 198, 356 198, 372 216
+       C 394 240, 422 262, 454 278
+       C 418 268, 386 254, 360 242
+       C 344 235, 330 238, 314 252 Z"
+    fill="url(#snowCap)"
   />
 
-  <!-- Clean Lake Torneträsk Waterline -->
-  <rect x="96" y="344" width="320" height="5.5" rx="2.75" fill="#F8F7F4" opacity="0.58"/>
-  <rect x="148" y="362" width="216" height="4" rx="2" fill="#93C5FD" opacity="0.34"/>
-  <rect x="198" y="378" width="116" height="3.5" rx="1.75" fill="#93C5FD" opacity="0.20"/>
+  <!-- Seamless Valley Mist Band (no edge clipping) -->
+  <rect x="0" y="322" width="512" height="52" fill="url(#mistBand)"/>
+
+  <!-- Calm Lake Torneträsk -->
+  <rect x="0" y="348" width="512" height="164" fill="url(#lake)"/>
+
+  <!-- Soft Water Reflection inside Lapporten Gap -->
+  <ellipse cx="256" cy="368" rx="112" ry="26" fill="url(#waterReflect)"/>
+
+  <!-- Gentle Shimmering Lake Ripples -->
+  <rect x="118" y="368" width="276" height="5" rx="2.5" fill="#f7f4ee" opacity="0.46"/>
+  <rect x="158" y="388" width="196" height="4" rx="2" fill="#d4ebe6" opacity="0.34"/>
+  <rect x="196" y="408" width="120" height="3.5" rx="1.75" fill="#b4e0d8" opacity="0.24"/>
+  <rect x="224" y="426" width="64" height="3" rx="1.5" fill="#b4e0d8" opacity="0.16"/>
+
+  <!-- Soft Rolling Foreground Shore (gentle continuous curve) -->
+  <path
+    d="M0 454 C 110 434, 188 474, 256 476 C 324 478, 404 432, 512 448 L512 512 L0 512 Z"
+    fill="url(#foreHill)"
+    opacity="0.88"
+  />
 </svg>
