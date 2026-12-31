@@ -30,7 +30,6 @@ import {
   TrainFront,
   Umbrella,
   Utensils,
-  Video,
   Wind,
   X,
 } from "lucide-react";
@@ -535,7 +534,7 @@ export function TodayTab({
   isRefreshing,
   onRefreshLive,
   onOpenTab,
-  onOpenLiveCam,
+  onOpenLiveCam: _onOpenLiveCam,
   onOpenExplore,
   onOpenNatureTopic,
   onLocateOnMap,
@@ -891,64 +890,42 @@ export function TodayTab({
             style={{ background: heroScene.overlay }}
           />
 
-          {/* Top Floating Atmospheric Bar: Date + Direct Live Cam & Weather Shortcuts */}
+          {/* Top Floating Bar: Date + Compact Weather Pill (calm & minimal) */}
           <div className="absolute inset-x-3.5 top-3.5 flex items-center justify-between gap-2">
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/58 px-3 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/22 backdrop-blur-md">
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/48 px-3 py-1.5 text-[11px] font-semibold text-white ring-1 ring-white/20 backdrop-blur-md">
               <ActiveSeasonIcon strokeWidth={2} className="h-3.5 w-3.5 text-sky-200" />
               <span>{astronomy.localDateStr}</span>
             </span>
 
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                id="today-live-cam-pill"
-                onClick={onOpenLiveCam}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-black/64 px-2.5 py-1.5 text-[11px] font-bold text-white ring-1 ring-emerald-300/40 backdrop-blur-md transition-transform active:scale-95"
-                title="Jump directly to live Lapland & Abisko sky webcams"
-              >
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                <Video strokeWidth={2.1} className="h-3.5 w-3.5 text-emerald-300" />
-                <span>Live Cam</span>
-              </button>
-
-              <button
-                type="button"
-                id="today-weather-toggle"
-                aria-expanded={activePanel === "weather"}
-                onClick={openWeatherAndScroll}
-                className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-950/75 px-3 py-1.5 text-[11.5px] font-bold text-white ring-1 ring-sky-300/45 backdrop-blur-md transition-transform active:scale-95"
-                title="Jump directly to live Abisko weather & 3-day forecast"
-              >
-                <CurrentWeatherIcon strokeWidth={2} className="h-3.5 w-3.5 text-sky-300" />
-                <span>{formatTemp(weather.temperatureC)}C</span>
-                <ChevronDown strokeWidth={2.2} className="h-3.5 w-3.5 text-sky-200" />
-              </button>
-            </div>
+            <button
+              type="button"
+              id="today-weather-toggle"
+              aria-expanded={activePanel === "weather"}
+              onClick={openWeatherAndScroll}
+              className="mono-num inline-flex shrink-0 items-center gap-1 rounded-full bg-sky-950/68 px-3 py-1.5 text-[11.5px] font-bold text-white ring-1 ring-sky-300/35 backdrop-blur-md transition-transform active:scale-95"
+              title="Open live Abisko weather & forecast"
+            >
+              <CurrentWeatherIcon strokeWidth={2} className="h-3.5 w-3.5 text-sky-300" />
+              <span>{formatTemp(weather.temperatureC)}C</span>
+              <ChevronDown strokeWidth={2.2} className="h-3.5 w-3.5 text-sky-200" />
+            </button>
           </div>
 
-          {/* Hero Editorial Greeting + Live Sky Mood Badge */}
+          {/* Clean Hero Greeting + Sky Mood Pill */}
           <div className="absolute inset-x-5 bottom-5 text-white">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur-md">
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{
-                    background: auroraDotColor,
-                    boxShadow: `0 0 8px ${auroraDotColor}`,
-                  }}
-                />
-                <span>{heroScene.badge}</span>
-              </span>
-              <span className="mono-num text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/85 drop-shadow-xs">
-                68.35° N · Abisko
-              </span>
-            </div>
+            <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{
+                  background: auroraDotColor,
+                  boxShadow: `0 0 8px ${auroraDotColor}`,
+                }}
+              />
+              <span>{heroScene.badge}</span>
+            </span>
             <h1 className="font-display text-[34px] leading-[1.04] font-extrabold tracking-[-0.03em] text-white drop-shadow-md">
               {astronomy.timeGreeting}
             </h1>
-            <p className="mt-1.5 max-w-[300px] text-[13px] font-medium text-white/92 drop-shadow-xs">
-              {season.tagline}
-            </p>
           </div>
         </div>
 

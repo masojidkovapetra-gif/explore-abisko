@@ -166,14 +166,14 @@ export function TopBar({
         type="button"
         id="in-app-back-btn"
         onClick={onGoHome}
-        className="surface-card inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-transform active:scale-95"
+        className="surface-card flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition-transform active:scale-95"
         aria-label="Back to Today"
+        title="Back to Today"
       >
         <ArrowLeft
-          strokeWidth={2}
-          className="h-3.5 w-3.5 text-[var(--season-primary)]"
+          strokeWidth={2.2}
+          className="h-4 w-4 text-[var(--season-primary)]"
         />
-        <span>Back to Today</span>
       </button>
 
       <div className="flex items-center gap-1.5">
