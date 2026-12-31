@@ -4,8 +4,11 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
+  MoonStar,
   ShieldAlert,
+  Sparkles,
   Waves,
+  Wind,
   XCircle,
 } from "lucide-react";
 import type { SeasonId } from "@/lib/types";
@@ -979,6 +982,7 @@ export function NatureTab({
           className="space-y-3"
           aria-label="Northern Lights science and legends"
         >
+          {/* Season sky note */}
           <div
             className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
             style={{ borderLeftColor: "var(--season-primary)" }}
@@ -995,45 +999,9 @@ export function NatureTab({
                   : "Peak dark-sky season — Abisko's dry Blue Hole microclimate gives some of the clearest aurora viewing odds on Earth."}
           </div>
 
-          {/* Visual Aurora Altitude Color Guide */}
-          <div className="surface-card grid grid-cols-3 gap-2 p-3 text-center text-[11px]">
-            <div className="rounded-xl border border-rose-500/20 bg-rose-500/8 px-2 py-2.5">
-              <p className="mono-num font-extrabold text-rose-600 dark:text-rose-400">
-                200+ km
-              </p>
-              <p className="mt-0.5 font-bold text-[var(--text-primary)]">
-                Rare Red
-              </p>
-              <p className="text-[10px] text-[var(--text-muted)]">
-                High oxygen
-              </p>
-            </div>
-            <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-2 py-2.5">
-              <p className="mono-num font-extrabold text-emerald-700 dark:text-emerald-400">
-                100–150 km
-              </p>
-              <p className="mt-0.5 font-bold text-[var(--text-primary)]">
-                Classic Green
-              </p>
-              <p className="text-[10px] text-[var(--text-muted)]">
-                Main curtain
-              </p>
-            </div>
-            <div className="rounded-xl border border-purple-500/20 bg-purple-500/8 px-2 py-2.5">
-              <p className="mono-num font-extrabold text-purple-700 dark:text-purple-400">
-                80–100 km
-              </p>
-              <p className="mt-0.5 font-bold text-[var(--text-primary)]">
-                Pink Fringe
-              </p>
-              <p className="text-[10px] text-[var(--text-muted)]">
-                Fast nitrogen
-              </p>
-            </div>
-          </div>
-
+          {/* Hero photo card */}
           <article className="surface-card overflow-hidden">
-            <div className="relative h-48 w-full overflow-hidden">
+            <div className="relative h-52 w-full overflow-hidden">
               <img
                 src="./images/activity-aurora-tour.jpg"
                 alt="Northern Lights glowing over Abisko"
@@ -1044,55 +1012,220 @@ export function NatureTab({
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.84) 100%)",
+                    "linear-gradient(180deg, rgba(7,15,24,0.18) 15%, rgba(7,15,24,0.88) 100%)",
                 }}
               />
-              <div className="absolute inset-x-4 bottom-3 text-white">
-                <h2 className="font-display text-lg font-extrabold text-white">
+              <span className="mono-num absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1 text-[10px] font-bold text-emerald-200 ring-1 ring-emerald-300/25 backdrop-blur-md">
+                <Sparkles strokeWidth={2.2} className="h-3 w-3" />
+                <span>Guovssahasat · 68°N</span>
+              </span>
+              <div className="absolute inset-x-4 bottom-3.5 text-white">
+                <h2 className="font-display text-xl leading-tight font-extrabold text-white">
                   Science, Blue Hole &amp; Guovssahas
                 </h2>
-                <p className="text-[11px] text-white/82">
+                <p className="mt-0.5 text-[11.5px] text-white/85">
                   Solar wind physics &amp; Sámi sky traditions in Lapland
                 </p>
               </div>
             </div>
-
-            <div className="divide-y divide-[var(--border-subtle)] px-4">
-              {AURORA_NATURE_TOPICS.map((entry) => {
-                const isOpen = expandedId === entry.id;
-                return (
-                  <div key={entry.id} className="py-3 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(entry.id)}
-                      className="flex w-full items-center justify-between gap-2 text-left"
-                    >
-                      <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
-                          {entry.tag}
-                        </span>
-                        <p className="mt-0.5 font-bold text-[var(--text-primary)]">
-                          {entry.title}
-                        </p>
-                      </div>
-                      <span className="shrink-0 text-[var(--text-muted)]">
-                        {isOpen ? (
-                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
-                        ) : (
-                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
-                        )}
-                      </span>
-                    </button>
-                    {isOpen && (
-                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
-                        {entry.body}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
           </article>
+
+          {/* Atmospheric Altitude Curtain Diagram (dark twilight night-sky card) */}
+          <div
+            className="relative overflow-hidden rounded-[22px] border p-4 text-white shadow-sm"
+            style={{
+              background:
+                "linear-gradient(180deg, #07111d 0%, #0b1b2b 52%, #112a3d 100%)",
+              borderColor: "rgba(110, 231, 183, 0.22)",
+            }}
+          >
+            {/* Faint background stars */}
+            <div className="pointer-events-none absolute inset-0 opacity-65">
+              <span className="absolute top-4 right-8 h-1 w-1 rounded-full bg-white/80" />
+              <span className="absolute top-9 right-20 h-0.5 w-0.5 rounded-full bg-white/60" />
+              <span className="absolute top-6 left-1/2 h-0.5 w-0.5 rounded-full bg-white/70" />
+              <span className="absolute top-14 right-6 h-0.5 w-0.5 rounded-full bg-emerald-200/70" />
+            </div>
+
+            <div className="relative flex items-center justify-between gap-2 pb-3">
+              <div>
+                <p className="mono-num text-[9.5px] font-bold uppercase tracking-[0.14em] text-emerald-300/90">
+                  Altitude Layers
+                </p>
+                <h3 className="font-display text-[15px] font-semibold text-white">
+                  Why the Aurora Changes Color
+                </h3>
+              </div>
+              <span className="mono-num rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-semibold text-white/80">
+                Space ↓
+              </span>
+            </div>
+
+            <div className="relative space-y-2 pb-4">
+              {/* Rare Red band */}
+              <div
+                className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(244,63,94,0.28) 0%, rgba(244,63,94,0.08) 75%, rgba(255,255,255,0.03) 100%)",
+                  borderColor: "rgba(251,113,133,0.32)",
+                }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="h-3 w-3 shrink-0 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.9)]" />
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-bold text-white leading-tight">
+                      Rare Red
+                    </p>
+                    <p className="text-[10.5px] text-rose-100/75">
+                      High-altitude oxygen
+                    </p>
+                  </div>
+                </div>
+                <span className="mono-num shrink-0 rounded-full bg-rose-400/20 px-2 py-0.5 text-[10px] font-bold text-rose-200">
+                  200+ km
+                </span>
+              </div>
+
+              {/* Classic Green band */}
+              <div
+                className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(52,211,153,0.32) 0%, rgba(16,185,129,0.12) 75%, rgba(255,255,255,0.04) 100%)",
+                  borderColor: "rgba(110,231,183,0.42)",
+                }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="h-3 w-3 shrink-0 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.95)]" />
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-bold text-white leading-tight">
+                      Classic Green
+                    </p>
+                    <p className="text-[10.5px] text-emerald-100/80">
+                      Main glowing curtain
+                    </p>
+                  </div>
+                </div>
+                <span className="mono-num shrink-0 rounded-full bg-emerald-400/22 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                  100–150 km
+                </span>
+              </div>
+
+              {/* Pink Fringe band */}
+              <div
+                className="flex items-center justify-between gap-3 rounded-xl border px-3 py-2.5"
+                style={{
+                  background:
+                    "linear-gradient(90deg, rgba(192,132,252,0.30) 0%, rgba(232,121,249,0.09) 75%, rgba(255,255,255,0.03) 100%)",
+                  borderColor: "rgba(216,180,254,0.34)",
+                }}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span className="h-3 w-3 shrink-0 rounded-full bg-fuchsia-300 shadow-[0_0_10px_rgba(232,121,249,0.9)]" />
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-bold text-white leading-tight">
+                      Pink Fringe
+                    </p>
+                    <p className="text-[10.5px] text-fuchsia-100/75">
+                      Fast nitrogen · lower edge
+                    </p>
+                  </div>
+                </div>
+                <span className="mono-num shrink-0 rounded-full bg-fuchsia-400/20 px-2 py-0.5 text-[10px] font-bold text-fuchsia-200">
+                  80–100 km
+                </span>
+              </div>
+            </div>
+
+            {/* Subtle Lapporten silhouette grounding the diagram in Abisko */}
+            <svg
+              viewBox="0 0 360 32"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-7 w-full"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M0 32 L0 22 C45 14, 92 4, 128 8 C154 11, 166 24, 186 24 C206 24, 218 8, 242 6 C276 4, 318 16, 360 22 L360 32 Z"
+                fill="#040b12"
+                opacity="0.72"
+              />
+            </svg>
+          </div>
+
+          {/* 3 Distinct Visual Story Cards */}
+          <div className="space-y-2.5">
+            {AURORA_NATURE_TOPICS.map((entry) => {
+              const isOpen = expandedId === entry.id;
+              const styleMap: Record<
+                string,
+                { Icon: AbiskoIconComponent; bg: string; fg: string }
+              > = {
+                "aurora-science": {
+                  Icon: Sparkles,
+                  bg: "rgba(16, 185, 129, 0.13)",
+                  fg: "#047857",
+                },
+                "aurora-blue-hole": {
+                  Icon: Wind,
+                  bg: "rgba(14, 116, 144, 0.13)",
+                  fg: "#0e7490",
+                },
+                "aurora-sami-legends": {
+                  Icon: MoonStar,
+                  bg: "rgba(126, 34, 206, 0.12)",
+                  fg: "#7e22ce",
+                },
+              };
+              const visual = styleMap[entry.id] ?? {
+                Icon: Sparkles,
+                bg: "color-mix(in srgb, var(--season-primary) 12%, transparent 88%)",
+                fg: "var(--season-primary)",
+              };
+              const TopicIcon = visual.Icon;
+
+              return (
+                <article key={entry.id} className="surface-card overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(entry.id)}
+                    aria-expanded={isOpen}
+                    className="flex w-full items-center gap-3 p-3.5 text-left"
+                  >
+                    <span
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                      style={{ background: visual.bg, color: visual.fg }}
+                    >
+                      <TopicIcon strokeWidth={2} className="h-[18px] w-[18px]" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                        style={{ background: visual.bg, color: visual.fg }}
+                      >
+                        {entry.tag}
+                      </span>
+                      <p className="mt-1 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                        {entry.title}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[var(--text-muted)]">
+                      {isOpen ? (
+                        <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                      ) : (
+                        <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                      )}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {entry.body}
+                    </div>
+                  )}
+                </article>
+              );
+            })}
+          </div>
         </section>
       )}
 
