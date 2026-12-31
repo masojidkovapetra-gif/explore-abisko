@@ -24,7 +24,7 @@ import type {
 import { HIKES } from "@/data/hikes";
 import { ACTIVITIES, SKI_OPTIONS } from "@/data/skiAndActivities";
 import { downloadTrailGpx, getTrailRouteByHikeId } from "@/data/trailGpx";
-import { getSeasonalPhoto, getSeasonProfile } from "@/lib/seasons";
+import { getSeasonalPhoto, getSeasonProfile, SEASONS } from "@/lib/seasons";
 import { GuideTab } from "@/components/guide/GuideTab";
 import {
   CloudberryIcon,
@@ -96,6 +96,7 @@ export function ExploreTab({
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
+  const [seasonPickerOpen, setSeasonPickerOpen] = useState(false);
   const [expandedState, setExpandedState] = useState<{
     focusKey: string | null | undefined;
     id: string | null;
@@ -465,10 +466,61 @@ export function ExploreTab({
               Explore
             </h1>
           </div>
-          <span className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--text-secondary)]">
-            {season.shortName}
-          </span>
+          <button
+            type="button"
+            onClick={() => setSeasonPickerOpen((open) => !open)}
+            aria-expanded={seasonPickerOpen}
+            aria-label={`Change season (currently ${season.shortName})`}
+            className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-1 text-[11px] font-bold text-[var(--text-primary)] transition-all active:scale-95"
+            style={
+              seasonPickerOpen
+                ? {
+                    borderColor: "var(--season-primary)",
+                    color: "var(--season-primary)",
+                  }
+                : undefined
+            }
+          >
+            <span>{season.shortName}</span>
+            <ChevronDown
+              strokeWidth={2.2}
+              className={`h-3.5 w-3.5 transition-transform ${
+                seasonPickerOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
         </div>
+
+        {seasonPickerOpen && (
+          <div
+            className="grid grid-cols-4 gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] p-1"
+            role="radiogroup"
+            aria-label="Select season"
+          >
+            {SEASONS.map((s) => {
+              const active = s.id === activeSeason;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => {
+                    onSelectSeason(s.id);
+                    setSeasonPickerOpen(false);
+                  }}
+                  className="rounded-xl py-1.5 text-[11.5px] font-bold transition-all active:scale-95"
+                  style={{
+                    background: active ? "var(--season-primary)" : "transparent",
+                    color: active ? "var(--season-ink)" : "var(--text-secondary)",
+                  }}
+                >
+                  {s.shortName}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         <div
           className="grid grid-cols-4 gap-1.5"
