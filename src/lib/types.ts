@@ -62,6 +62,23 @@ export interface WeatherSnapshot {
   source: "demo" | "live" | "fallback";
 }
 
+export interface AbiskoCameraAiSnapshot {
+  capturedAtUtc: string; // e.g. "2026-12-31T14:29:01Z"
+  ageMinutes: number;
+  arc: number;
+  discrete: number;
+  diffuse: number;
+  auroraCloudy: number;
+  auroraBright: number;
+  clear: number;
+  cloudy: number;
+  duskDawn: number;
+  topLabel: string;
+  topPct: number;
+  auroraTotalPct: number;
+  quality?: string;
+}
+
 export interface AuroraSnapshot {
   bz: number; // nT (negative = southward = favorable)
   bt: number; // nT total IMF
@@ -70,6 +87,7 @@ export interface AuroraSnapshot {
   kp: number; // 0-9 planetary K-index
   kpForecast?: KpForecastPoint[];
   activityLabel: "Quiet" | "Unsettled" | "Active" | "Minor Storm" | "Strong Storm";
+  abiskoCameraAi?: AbiskoCameraAiSnapshot;
   updatedAt: string;
   source: "demo" | "live" | "fallback";
 }

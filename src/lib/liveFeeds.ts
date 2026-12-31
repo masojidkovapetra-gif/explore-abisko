@@ -1,4 +1,5 @@
 import type {
+  AbiskoCameraAiSnapshot,
   AuroraSnapshot,
   DailyForecastPoint,
   HourlyCloudPoint,
@@ -20,6 +21,11 @@ const NOAA_KP_1M_URL =
   "https://services.swpc.noaa.gov/json/planetary_k_index_1m.json";
 const NOAA_KP_FORECAST_URL =
   "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json";
+
+export const ABISKO_AI_DATA_URL =
+  "https://tromsoe-ai.cei.uec.ac.jp/~nanjo/public/aurora_alert/Data_abisko.json";
+export const ABISKO_AI_IMAGE_URL =
+  "https://tromsoe-ai.cei.uec.ac.jp/~nanjo/public/aurora_alert/latest_abisko.jpg";
 
 function isStaticGithubPagesHost(): boolean {
   if (typeof window === "undefined") return false;
@@ -452,6 +458,67 @@ export async function fetchWeatherLive(): Promise<WeatherSnapshot | null> {
   return (await fetchMetNorwayDirect()) ?? (await fetchOpenMeteoMetno());
 }
 
+export async function fetchAbiskoCameraAi(): Promise<AbiskoCameraAiSnapshot | null> {
+  try {
+    const raw = (await fetchJson(ABISKO_AI_DATA_URL, 7000)) as {
+      Time?: string;
+      Aurora?: Record<string, unknown>;
+      Quality?: string;
+    };
+    const auroraMap = raw?.Aurora;
+    if (!auroraMap || typeof auroraMap !== "object") return null;
+
+    const capturedMs = parseSwpcTimeMs(raw?.Time);
+    const ageMinutes =
+      capturedMs > 0
+        ? Math.max(0, Math.round((Date.now() - capturedMs) / 60_000))
+        : 999;
+
+    const arc = clampPct(auroraMap["Arc"]);
+    const discrete = clampPct(auroraMap["Discrete"]);
+    const diffuse = clampPct(auroraMap["Diffuse"]);
+    const auroraCloudy = clampPct(auroraMap["Aurora but cloudy"]);
+    const auroraBright = clampPct(auroraMap["Aurora but bright"]);
+    const clear = clampPct(auroraMap["Clear"]);
+    const cloudy = clampPct(auroraMap["Cloudy"]);
+    const duskDawn = clampPct(auroraMap["Dusk/Dawn"]);
+
+    const entries: Array<[string, number]> = [
+      ["Aurora Arc", arc],
+      ["Discrete Aurora", discrete],
+      ["Diffuse Aurora", diffuse],
+      ["Aurora (Cloudy)", auroraCloudy],
+      ["Aurora (Bright)", auroraBright],
+      ["Clear Sky", clear],
+      ["Cloudy", cloudy],
+      ["Dusk / Dawn", duskDawn],
+    ];
+    entries.sort((a, b) => b[1] - a[1]);
+    const [topLabel, topPct] = entries[0];
+    const auroraTotalPct = Math.min(100, arc + discrete + diffuse + auroraCloudy + auroraBright);
+
+    return {
+      capturedAtUtc:
+        capturedMs > 0 ? new Date(capturedMs).toISOString() : new Date().toISOString(),
+      ageMinutes,
+      arc,
+      discrete,
+      diffuse,
+      auroraCloudy,
+      auroraBright,
+      clear,
+      cloudy,
+      duskDawn,
+      topLabel,
+      topPct,
+      auroraTotalPct,
+      quality: typeof raw?.Quality === "string" ? raw.Quality : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
   if (!isStaticGithubPagesHost()) {
     try {
@@ -466,13 +533,15 @@ export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
   }
 
   try {
-    const [magRes, speedRes, kpRes, kp1mRes, kpFcRes] = await Promise.allSettled([
-      fetchJson(NOAA_MAG_SUMMARY_URL),
-      fetchJson(NOAA_SPEED_SUMMARY_URL),
-      fetchJson(NOAA_KP_URL),
-      fetchJson(NOAA_KP_1M_URL),
-      fetchJson(NOAA_KP_FORECAST_URL),
-    ]);
+    const [magRes, speedRes, kpRes, kp1mRes, kpFcRes, abiskoAiRes] =
+      await Promise.allSettled([
+        fetchJson(NOAA_MAG_SUMMARY_URL),
+        fetchJson(NOAA_SPEED_SUMMARY_URL),
+        fetchJson(NOAA_KP_URL),
+        fetchJson(NOAA_KP_1M_URL),
+        fetchJson(NOAA_KP_FORECAST_URL),
+        fetchAbiskoCameraAi(),
+      ]);
 
     const magObj =
       magRes.status === "fulfilled" ? unwrapFirstObject(magRes.value) : null;
@@ -482,6 +551,10 @@ export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
       kpRes.status === "fulfilled" ? unwrapFirstObject(kpRes.value) : null;
     const kp1mObj =
       kp1mRes.status === "fulfilled" ? unwrapFirstObject(kp1mRes.value) : null;
+    const abiskoCameraAi =
+      abiskoAiRes.status === "fulfilled" && abiskoAiRes.value
+        ? abiskoAiRes.value
+        : undefined;
 
     const kpForecast: { timeMs: number; kp: number }[] = [];
     if (kpFcRes.status === "fulfilled" && Array.isArray(kpFcRes.value)) {
@@ -549,6 +622,7 @@ export async function fetchAuroraLive(): Promise<AuroraSnapshot | null> {
       kp: finalKp,
       kpForecast: kpForecast.length > 0 ? kpForecast : undefined,
       activityLabel: classifyActivity(finalKp, finalBz, finalSpeed),
+      abiskoCameraAi,
       updatedAt:
         newestMs > 0 ? new Date(newestMs).toISOString() : new Date().toISOString(),
       source: "live",

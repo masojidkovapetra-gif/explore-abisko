@@ -239,7 +239,7 @@ async function fetchAbiskoConditions() {
   const blockingCloud = Math.min(100, low + Math.round(mid * 0.65));
   const openSkyPct = Math.max(0, 100 - blockingCloud);
 
-  const [magSummary, speedSummary, kp1mRaw, kp3hRaw] = await Promise.all([
+  const [magSummary, speedSummary, kp1mRaw, kp3hRaw, abiskoAiRaw] = await Promise.all([
     fetchJsonWithTimeout(
       "https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json"
     ).catch(() => null),
@@ -251,6 +251,9 @@ async function fetchAbiskoConditions() {
     ).catch(() => null),
     fetchJsonWithTimeout(
       "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+    ).catch(() => null),
+    fetchJsonWithTimeout(
+      "https://tromsoe-ai.cei.uec.ac.jp/~nanjo/public/aurora_alert/Data_abisko.json"
     ).catch(() => null),
   ]);
 
@@ -290,31 +293,90 @@ async function fetchAbiskoConditions() {
     }
   }
 
+  // Parse real-time Abisko all-sky AI camera classification (Tromsø AI / UEC)
+  let abiskoAi = null;
+  if (abiskoAiRaw && typeof abiskoAiRaw === "object" && abiskoAiRaw.Aurora) {
+    const timeStr = typeof abiskoAiRaw.Time === "string" ? abiskoAiRaw.Time.trim() : "";
+    const normalizedIso = timeStr
+      ? `${timeStr.replace(" ", "T")}${timeStr.endsWith("Z") ? "" : "Z"}`
+      : "";
+    const capturedMs = normalizedIso ? Date.parse(normalizedIso) : NaN;
+    const ageMinutes = Number.isFinite(capturedMs)
+      ? Math.max(0, Math.round((Date.now() - capturedMs) / 60_000))
+      : 999;
+
+    const a = abiskoAiRaw.Aurora;
+    const arc = Math.round(numOrNull(a["Arc"]) ?? 0);
+    const discrete = Math.round(numOrNull(a["Discrete"]) ?? 0);
+    const diffuse = Math.round(numOrNull(a["Diffuse"]) ?? 0);
+    const auroraCloudy = Math.round(numOrNull(a["Aurora but cloudy"]) ?? 0);
+    const auroraBright = Math.round(numOrNull(a["Aurora but bright"]) ?? 0);
+    const clear = Math.round(numOrNull(a["Clear"]) ?? 0);
+    const cloudy = Math.round(numOrNull(a["Cloudy"]) ?? 0);
+    const duskDawn = Math.round(numOrNull(a["Dusk/Dawn"]) ?? 0);
+    const visibleAuroraPct = Math.min(100, arc + discrete + diffuse);
+    const strongArcDiscretePct = Math.min(100, arc + discrete);
+
+    abiskoAi = {
+      capturedAtUtc: Number.isFinite(capturedMs) ? new Date(capturedMs).toISOString() : null,
+      ageMinutes,
+      isFresh: ageMinutes <= 30,
+      arc,
+      discrete,
+      diffuse,
+      auroraCloudy,
+      auroraBright,
+      clear,
+      cloudy,
+      duskDawn,
+      visibleAuroraPct,
+      strongArcDiscretePct,
+    };
+  }
+
   // STRONG AURORA ONLY (never faint horizon glow, never daytime, never overcast):
-  // 1. Sky truly dark (sun <= -10 deg)
-  // 2. Sky clear or mostly clear (blocking low+mid clouds <= 45%)
-  // 3. Strong solar wind / geomagnetic storm activity:
-  //    - Strong southward Bz <= -7.0 nT, OR
-  //    - Southward Bz <= -5.0 nT with fast wind >= 480 km/s, OR
-  //    - Strong Kp >= 4.0 with actively southward Bz <= -3.5 nT
-  const skiesClearEnough = blockingCloud <= 45;
+  // 1. Sky truly dark (sun <= -10 deg) and camera not reporting Dusk/Dawn
+  // 2. Sky clear or mostly clear (blocking low+mid clouds <= 45%) and camera not mostly cloudy
+  // 3. When fresh Abisko AI camera data exists (<=30 min old), require REAL optical detection:
+  //    - Arc + Discrete >= 55%, OR Arc + Discrete + Diffuse >= 75%
+  //    Otherwise fall back to strict solar wind storm conditions.
+  const cameraFresh = Boolean(abiskoAi?.isFresh);
+  const cameraTooBright = cameraFresh && (abiskoAi.duskDawn >= 40 || abiskoAi.auroraBright >= 40);
+  const cameraTooCloudy = cameraFresh && abiskoAi.cloudy >= 55;
+  const cameraConfirmedStrong =
+    cameraFresh &&
+    (abiskoAi.strongArcDiscretePct >= 55 || abiskoAi.visibleAuroraPct >= 75);
+
+  const skiesClearEnough = blockingCloud <= 45 && !cameraTooCloudy;
   const strongSolar =
     bz !== null &&
-    (bz <= -7.0 ||
-      (bz <= -5.0 && (speed ?? 0) >= 480) ||
-      ((kp ?? 0) >= 4.0 && bz <= -3.5));
+    (bz <= -7.5 ||
+      (bz <= -5.5 && (speed ?? 0) >= 500) ||
+      ((kp ?? 0) >= 4.5 && bz <= -4.0));
 
-  const isStrongAuroraNow = isDark && skiesClearEnough && strongSolar;
+  const isStrongAuroraNow =
+    isDark &&
+    !cameraTooBright &&
+    skiesClearEnough &&
+    (cameraFresh ? cameraConfirmedStrong : strongSolar);
 
   let reason = "Conditions checked";
-  if (!isDark) {
-    reason = `Sky too bright (sun at ${sunAltitudeDeg}°)`;
+  if (!isDark || cameraTooBright) {
+    reason = cameraTooBright
+      ? `Abisko camera reports twilight/bright sky (Dusk/Dawn ${abiskoAi.duskDawn}%)`
+      : `Sky too bright (sun at ${sunAltitudeDeg}°)`;
   } else if (!skiesClearEnough) {
-    reason = `Too cloudy (${blockingCloud}% blocking low/mid clouds)`;
-  } else if (!strongSolar) {
+    reason = cameraTooCloudy
+      ? `Abisko camera reports clouds (${abiskoAi.cloudy}%)`
+      : `Too cloudy (${blockingCloud}% blocking low/mid clouds)`;
+  } else if (cameraFresh && !cameraConfirmedStrong) {
+    reason = `Abisko AI camera sees no strong aurora yet (Arc ${abiskoAi.arc}%, Discrete ${abiskoAi.discrete}%, Clear ${abiskoAi.clear}%)`;
+  } else if (!cameraFresh && !strongSolar) {
     reason = `Activity too faint/quiet (Bz ${bz ?? "?"} nT, Kp ${kp ?? "?"}, wind ${speed ?? "?"} km/s)`;
   } else {
-    reason = `STRONG AURORA ACTIVE! (${openSkyPct}% clear sky, Bz ${bz} nT, Kp ${kp ?? "?"}, ${speed ?? "?"} km/s)`;
+    reason = cameraConfirmedStrong
+      ? `STRONG AURORA CONFIRMED ON ABISKO CAMERA! (Arc ${abiskoAi.arc}%, Discrete ${abiskoAi.discrete}%, Kp ${kp ?? "?"})`
+      : `STRONG AURORA ACTIVE! (${openSkyPct}% clear sky, Bz ${bz} nT, Kp ${kp ?? "?"}, ${speed ?? "?"} km/s)`;
   }
 
   return {
@@ -323,8 +385,10 @@ async function fetchAbiskoConditions() {
     sunAltitudeDeg,
     clouds: { low, mid, high, total, blockingCloud, openSkyPct },
     aurora: { bz, bt, speed, kp },
+    abiskoAi,
     skiesClearEnough,
     strongSolar,
+    cameraConfirmedStrong,
     isStrongAuroraNow,
     reason,
   };
