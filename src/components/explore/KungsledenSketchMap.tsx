@@ -675,11 +675,11 @@ export function KungsledenSketchMap({
               strokeWidth="1.2"
             />
             <ellipse cx="346" cy="656" rx="5.5" ry="2.2" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
-            <text x="234" y="690" textAnchor="middle" fontSize="9.2" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="232" y="692" textAnchor="middle" fontSize="9.1" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Lake Langas
             </text>
-            <text x="234" y="702" textAnchor="middle" fontSize="6.8" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice × · Snowmobile" : "Bus 93 · M/S Langas"}
+            <text x="232" y="704" textAnchor="middle" fontSize="6.7" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice × · Snowmobile" : "M/S Langas Ferry"}
             </text>
           </g>
 
@@ -761,7 +761,7 @@ export function KungsledenSketchMap({
           {/* 5. Kebnats ferry dock dot on the NORTH shore of Lake Langas */}
           <g transform="translate(296, 636)">
             <circle cx="0" cy="0" r="3" fill={crossingStroke} stroke="white" strokeWidth="1.3" />
-            <text x="0" y="-7.5" textAnchor="middle" fontSize="6.4" fontWeight="700" fill="#1c1917" paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+            <text x="5" y="-7.5" textAnchor="start" fontSize="6.4" fontWeight="700" fill="#1c1917" paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
               Kebnats
             </text>
           </g>
@@ -870,23 +870,84 @@ export function KungsledenSketchMap({
             opacity={!isNikka ? 1 : 0.48}
           />
 
-          {/* Road 827 (Bus 93) along NORTH shore: Vakkotavare -> Kebnats */}
+          {/* Road 827: Ritsem ← Vakkotavare → Kebnats → Gällivare */}
+          <path
+            d="M 10 660 C 78 656, 138 654, 192 644 C 224 636, 260 634, 296 636 C 334 637, 366 636, 390 634"
+            fill="none"
+            stroke="white"
+            strokeWidth="4.4"
+            strokeLinecap="round"
+            opacity="0.72"
+          />
+          <path
+            d="M 10 660 C 78 656, 138 654, 192 644 C 224 636, 260 634, 296 636 C 334 637, 366 636, 390 634"
+            fill="none"
+            stroke="#64748b"
+            strokeWidth="1.5"
+            strokeDasharray="4 3"
+            strokeLinecap="round"
+            opacity="0.72"
+          />
+          <text
+            x="22"
+            y="671"
+            textAnchor="start"
+            fontSize="6"
+            fontWeight="700"
+            fill="#475569"
+            paintOrder="stroke"
+            stroke={isWinter ? "#f4f8fc" : "#f3ede0"}
+            strokeWidth="2.4"
+            style={{ pointerEvents: "none" }}
+          >
+            ← Ritsem
+          </text>
+          <text
+            x="382"
+            y="627"
+            textAnchor="end"
+            fontSize="6"
+            fontWeight="700"
+            fill="#475569"
+            paintOrder="stroke"
+            stroke={isWinter ? "#f4f8fc" : "#f3ede0"}
+            strokeWidth="2.4"
+            style={{ pointerEvents: "none" }}
+          >
+            Gällivare →
+          </text>
+
+          {/* Stage 8 Bus 93 section along Road 827: Vakkotavare → Kebnats */}
           <path
             d="M 192 644 C 224 636, 260 634, 296 636"
             fill="none"
             stroke="white"
-            strokeWidth="5.4"
+            strokeWidth="5.6"
             strokeLinecap="round"
-            opacity={!isNikka ? 0.95 : 0.5}
+            opacity={!isNikka ? 0.96 : 0.55}
           />
           <path
             d="M 192 644 C 224 636, 260 634, 296 636"
             fill="none"
-            stroke="#475569"
-            strokeWidth={!isNikka ? 2.2 : 1.5}
+            stroke="#334155"
+            strokeWidth={!isNikka ? 2.4 : 1.6}
             strokeLinecap="round"
-            opacity={!isNikka ? 0.85 : 0.42}
+            opacity={!isNikka ? 0.92 : 0.45}
           />
+          <text
+            x="244"
+            y="627"
+            textAnchor="middle"
+            fontSize="6.1"
+            fontWeight="800"
+            fill="#334155"
+            paintOrder="stroke"
+            stroke={isWinter ? "#f4f8fc" : "#f3ede0"}
+            strokeWidth="2.6"
+            style={{ pointerEvents: "none" }}
+          >
+            Road · Bus 93
+          </text>
 
           {/* Lake Langas crossing (NORTH -> SOUTH): Kebnats -> Saltoluokta */}
           <path

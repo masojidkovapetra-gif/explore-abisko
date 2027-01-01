@@ -4,7 +4,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-abiskojaure",
     name: "Kungsleden — The King's Trail",
-    winterName: "Kungsleden — Winter Ski & Snowshoe Route",
     subtitle: "Sweden's legendary 440 km Arctic trail starts right here in Abisko",
     tag: "Kungsleden",
     image: "./images/place-kungsleden-v2.jpg",
@@ -630,7 +629,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-alesjaure",
     name: "Kungsleden Stage 2: Abiskojaure → STF Alesjaure",
-    winterName: "Kungsleden Stage 2 Ski Tour (Abiskojaure → Alesjaure)",
     subtitle: "High-tundra ascent above treeline to STF Alesjaure's ridge cabins & sauna",
     tag: "Kungsleden",
     image: "./images/hut-alesjaure.jpg",
@@ -667,7 +665,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-tjaktja",
     name: "Kungsleden Stage 3: STF Alesjaure → STF Tjäktja",
-    winterName: "Kungsleden Stage 3 Ski Tour (Alesjaure → Tjäktja)",
     subtitle: "Gentle high-arctic valley climb to Kungsleden's highest STF cabin (1,000 m)",
     tag: "Kungsleden",
     image: "./images/hut-tjaktja.jpg",
@@ -811,7 +808,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-salka",
     name: "Kungsleden Stage 4: STF Tjäktja → STF Sälka",
-    winterName: "Kungsleden Stage 4 Ski Tour (Tjäktja → Sälka)",
     subtitle: "High mountain pass Tjäktjapasset (1,150 m) into lush Tjäktjavagge",
     tag: "Kungsleden",
     image: "./images/hut-salka.jpg",
@@ -848,7 +844,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-singi",
     name: "Kungsleden Stage 5: STF Sälka → STF Singi",
-    winterName: "Kungsleden Stage 5 Ski Tour (Sälka → Singi)",
     subtitle: "Open glacial valley walk to the famous Nikkaluokta / Saltoluokta fork",
     tag: "Kungsleden",
     image: "./images/hut-singi.jpg",
@@ -885,7 +880,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-kebnekaise",
     name: "Nikkaluokta Branch: STF Singi → STF Kebnekaise",
-    winterName: "Winter Ski Route: STF Singi → STF Kebnekaise",
     subtitle: "Branch east into dramatic Ladtjovagge beneath Sweden's highest mountain",
     tag: "Kungsleden",
     image: "./images/hut-kebnekaise.jpg",
@@ -922,7 +916,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-nikkaluokta",
     name: "Nikkaluokta Branch: STF Kebnekaise → Nikkaluokta",
-    winterName: "Winter Ski Route: STF Kebnekaise → Nikkaluokta",
     subtitle: "Birch forest walk past Lake Láddjujávri to the bus for Kiruna",
     tag: "Kungsleden",
     image: "./images/place-nikkaluokta.jpg",
@@ -959,7 +952,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-kaitumjaure",
     name: "Saltoluokta Branch: STF Singi → STF Kaitumjaure",
-    winterName: "Winter Ski Tour: STF Singi → STF Kaitumjaure",
     subtitle: "Quieter pure Kungsleden south into wide valleys & birch slopes",
     tag: "Kungsleden",
     image: "./images/hut-kaitumjaure.jpg",
@@ -996,7 +988,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-teusajaure",
     name: "Saltoluokta Branch: STF Kaitumjaure → STF Teusajaure",
-    winterName: "Winter Ski Tour: STF Kaitumjaure → STF Teusajaure",
     subtitle: "Birch forest descent to Lake Teusajaure's famous rowboat crossing",
     tag: "Kungsleden",
     image: "./images/hut-teusajaure.jpg",
@@ -1033,7 +1024,6 @@ export const HIKES: HikeTrail[] = [
   {
     id: "kungsleden-saltoluokta",
     name: "Saltoluokta Branch: Teusajaure → Vakkotavare → Saltoluokta",
-    winterName: "Winter Ski Route: Teusajaure → Vakkotavare → Saltoluokta",
     subtitle: "Plateau climb to Vakkotavare, then bus & boat (or ice trail) to Saltoluokta",
     tag: "Kungsleden",
     image: "./images/hut-saltoluokta.jpg",
@@ -1051,7 +1041,7 @@ export const HIKES: HikeTrail[] = [
       autumn: "Sturdy boots, warm layers & check seasonal ferry/bus schedules",
     },
     winterNote:
-      "NO M/S Langas ferry runs in winter! From Kebnats, travelers ski or walk across the marked winter ice track on frozen Lake Langas directly to STF Saltoluokta. Check trail markers and ice safety before crossing.",
+      "NO M/S Langas ferry runs in winter! From Kebnats, travelers ski or walk across the marked winter ice track on frozen Lake Langas directly to STF Saltoluokta — or book STF's snowmobile transfer over the lake.",
     noCarNeeded: true,
     under2h: false,
     familyFriendly: false,
@@ -1064,7 +1054,7 @@ export const HIKES: HikeTrail[] = [
       "A dramatic finale ascending steeply above Teusajaure across open tundra before dropping beside waterfalls to Vakkotavare. From the road, catch the bus to Kebnats and sail across Lake Langas on M/S Langas to the cozy, beloved STF Saltoluokta.",
     localTip:
       "There is usually only one afternoon bus per day from Vakkotavare in summer — catch the morning boat across Teusajaure so you arrive with plenty of time.",
-    coordinates: { lat: 67.4258, lng: 18.515 },
+    coordinates: { lat: 67.394005, lng: 18.520455 },
     mapPointId: "map-saltoluokta-station",
   },
 ];

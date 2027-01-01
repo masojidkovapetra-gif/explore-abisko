@@ -50,6 +50,10 @@ interface ExploreTabProps {
   onLocateOnMap: (pinId?: string) => void;
   focusItemId?: string | null;
   onClearFocus?: () => void;
+  showKungsledenGuide: boolean;
+  onSetKungsledenGuide: (open: boolean) => void;
+  kungsledenStageId: string | null;
+  onSetKungsledenStageId: (stageId: string | null) => void;
 }
 
 const GUIDE_SUB_TABS: readonly GuideSubTabId[] = [
@@ -98,14 +102,18 @@ export function ExploreTab({
   onLocateOnMap,
   focusItemId,
   onClearFocus,
+  showKungsledenGuide,
+  onSetKungsledenGuide,
+  kungsledenStageId,
+  onSetKungsledenStageId,
 }: ExploreTabProps) {
   const [tourArea, setTourArea] = useState<TourAreaFilter>("all");
   const [showOffSeasonHikes, setShowOffSeasonHikes] = useState(false);
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
   const [seasonPickerOpen, setSeasonPickerOpen] = useState(false);
-  const [showKungsledenGuide, setShowKungsledenGuide] = useState(false);
-  const [kungsledenStageId, setKungsledenStageId] = useState<string | null>(null);
+  const setShowKungsledenGuide = onSetKungsledenGuide;
+  const setKungsledenStageId = onSetKungsledenStageId;
   const [expandedState, setExpandedState] = useState<{
     focusKey: string | null | undefined;
     id: string | null;

@@ -32,6 +32,8 @@ interface NavView {
   auroraSub: AuroraSubTabId;
   exploreSub: ExploreSubTabId;
   natureTopic: NatureTopicId;
+  kungsledenGuide?: boolean;
+  kungsledenStageId?: string | null;
 }
 
 interface HistoryPayload {
@@ -46,12 +48,20 @@ const INITIAL_NAV: NavView = {
   auroraSub: "now",
   exploreSub: "hikes",
   natureTopic: "rules",
+  kungsledenGuide: false,
+  kungsledenStageId: null,
 };
 
 function isSameNav(a: NavView, b: NavView): boolean {
   if (a.tab !== b.tab) return false;
   if (a.tab === "aurora") return a.auroraSub === b.auroraSub;
-  if (a.tab === "explore") return a.exploreSub === b.exploreSub;
+  if (a.tab === "explore") {
+    return (
+      a.exploreSub === b.exploreSub &&
+      Boolean(a.kungsledenGuide) === Boolean(b.kungsledenGuide) &&
+      (a.kungsledenStageId ?? null) === (b.kungsledenStageId ?? null)
+    );
+  }
   if (a.tab === "nature") return a.natureTopic === b.natureTopic;
   return true;
 }
@@ -469,19 +479,38 @@ export function ExploreAbiskoApp() {
     []
   );
 
-  const handleGoHome = useCallback(() => {
+  const handleGoBack = useCallback(() => {
+    const cur = navViewRef.current;
+    if (browserDepthRef.current > 0) {
+      if (cur.tab === "explore" && focusExploreItemId) {
+        setFocusExploreItemId(null);
+      }
+      window.history.back();
+      return;
+    }
+    if (cur.tab === "explore" && cur.kungsledenStageId) {
+      navigateTo({ kungsledenStageId: null }, true);
+      return;
+    }
+    if (cur.tab === "explore" && cur.kungsledenGuide) {
+      navigateTo({ kungsledenGuide: false, kungsledenStageId: null }, true);
+      return;
+    }
     setFocusExploreItemId(null);
-    navigateTo({ tab: "today" }, true);
-  }, [navigateTo]);
+    navigateTo({ tab: "today", kungsledenGuide: false, kungsledenStageId: null }, true);
+  }, [navigateTo, focusExploreItemId]);
 
   const handleChangeTab = (tab: MainTabId) => {
     setFocusExploreItemId(null);
-    navigateTo({ tab }, true);
+    navigateTo({ tab, kungsledenGuide: false, kungsledenStageId: null }, true);
   };
 
   const handleOpenExplore = (sub: ExploreSubTabId, itemId?: string) => {
     setFocusExploreItemId(itemId ?? null);
-    navigateTo({ tab: "explore", exploreSub: sub }, !itemId);
+    navigateTo(
+      { tab: "explore", exploreSub: sub, kungsledenGuide: false, kungsledenStageId: null },
+      !itemId
+    );
   };
 
   const handleLocateOnMap = (pinId?: string) => {
@@ -536,7 +565,7 @@ export function ExploreAbiskoApp() {
     <div className={isMapTab ? "min-h-dvh pb-20" : "min-h-dvh pb-28"}>
       <TopBar
         activeTab={activeTab}
-        onGoHome={handleGoHome}
+        onGoHome={handleGoBack}
         onOpenSettings={() => handleOpenSettings(null)}
         localTimeStr={astronomy.localTimeStr}
         isOffline={isOffline}
@@ -608,7 +637,10 @@ export function ExploreAbiskoApp() {
             subTab={exploreSubTab}
             onChangeSubTab={(sub) => {
               setFocusExploreItemId(null);
-              navigateTo({ exploreSub: sub }, false);
+              navigateTo(
+                { exploreSub: sub, kungsledenGuide: false, kungsledenStageId: null },
+                false
+              );
             }}
             activeSeason={activeSeason}
             onSelectSeason={(s) => setSelectedSeason(s)}
@@ -618,6 +650,17 @@ export function ExploreAbiskoApp() {
             onLocateOnMap={handleLocateOnMap}
             focusItemId={focusExploreItemId}
             onClearFocus={() => setFocusExploreItemId(null)}
+            showKungsledenGuide={Boolean(navView.kungsledenGuide)}
+            onSetKungsledenGuide={(open) =>
+              navigateTo(
+                { kungsledenGuide: open, ...(open ? {} : { kungsledenStageId: null }) },
+                true
+              )
+            }
+            kungsledenStageId={navView.kungsledenStageId ?? null}
+            onSetKungsledenStageId={(stageId) =>
+              navigateTo({ kungsledenStageId: stageId }, true)
+            }
           />
         )}
 

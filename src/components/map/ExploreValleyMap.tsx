@@ -46,6 +46,7 @@ import {
   type MapDetailBadge,
   type MapPinInAppLink,
 } from "@/data/mapPinDetails";
+import { HIKES } from "@/data/hikes";
 
 interface ExploreValleyMapProps {
   selectedPinId?: string;
@@ -381,6 +382,15 @@ export function ExploreValleyMap({
   const [showPinCard, setShowPinCard] = useState<boolean>(() =>
     Boolean(controlledPinId && controlledPinId !== "map-kungsleden")
   );
+  const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
+  const selectedStage = useMemo(
+    () => (selectedStageId ? HIKES.find((h) => h.id === selectedStageId) ?? null : null),
+    [selectedStageId]
+  );
+  const selectedStageRoute = useMemo(
+    () => (selectedStageId ? getTrailRouteByHikeId(selectedStageId) ?? null : null),
+    [selectedStageId]
+  );
   const [userPos, setUserPos] = useState<UserLocation | null>(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationNotice, setLocationNotice] = useState<{
@@ -571,6 +581,7 @@ export function ExploreValleyMap({
           prev === "all" || prev === "trails" ? prev : "trails"
         );
       }
+      setSelectedStageId(null);
       setInternalPinId(id);
       setShowHikesSheet(false);
       setShowPinCard(true);
@@ -588,6 +599,7 @@ export function ExploreValleyMap({
 
   const handleSelectLayer = (layer: MapLayerId) => {
     setActiveLayer(layer);
+    setSelectedStageId(null);
     setShowPinCard(false);
     setShowHikesSheet(false);
     if (layer === "trails") {
@@ -618,6 +630,7 @@ export function ExploreValleyMap({
     });
 
     map.on("click", () => {
+      setSelectedStageId(null);
       setShowPinCard(false);
       setShowHikesSheet(false);
       setShowStylePicker(false);
@@ -732,6 +745,7 @@ export function ExploreValleyMap({
 
       marker.on("click", (e) => {
         L.DomEvent.stopPropagation(e);
+        setSelectedStageId(null);
         setInternalPinId(pin.id);
         setShowHikesSheet(false);
         setShowPinCard(true);
@@ -796,6 +810,7 @@ export function ExploreValleyMap({
 
         clusterMarker.on("click", (e) => {
           L.DomEvent.stopPropagation(e);
+          setSelectedStageId(null);
           setShowPinCard(false);
           setShowHikesSheet(false);
           const bounds = L.latLngBounds(
@@ -828,7 +843,8 @@ export function ExploreValleyMap({
       trailsGroup.clearLayers();
       const showTrails = activeLayer === "all" || activeLayer === "trails";
       if (showTrails) {
-        const activeHikeId = showPinCard ? selectedPin?.hikeId : undefined;
+        const activeHikeId =
+          selectedStageId ?? (showPinCard ? selectedPin?.hikeId : undefined);
         const highlightedLayers: L.Polyline[] = [];
 
         TRAIL_ROUTES.forEach((route) => {
@@ -866,23 +882,15 @@ export function ExploreValleyMap({
             lineJoin: "round",
             interactive: true,
           });
-          hitTarget.bindTooltip(
-            route.hikeId.startsWith("kungsleden-")
-              ? `${route.name} · ${route.distanceKm} km (tap for stage)`
-              : `${route.name} · ${route.distanceKm} km`,
-            {
-              sticky: true,
-            }
-          );
+          hitTarget.bindTooltip(`${route.name} · ${route.distanceKm} km`, {
+            sticky: true,
+          });
           hitTarget.on("click", (e) => {
             L.DomEvent.stopPropagation(e);
-            if (route.hikeId.startsWith("kungsleden-") && onOpenInApp) {
-              onOpenInApp({
-                kind: "explore",
-                sub: "hikes",
-                itemId: route.hikeId,
-                label: route.name,
-              });
+            if (route.hikeId.startsWith("kungsleden-")) {
+              setShowHikesSheet(false);
+              setShowPinCard(false);
+              setSelectedStageId(route.hikeId);
               return;
             }
             const pin =
@@ -891,6 +899,7 @@ export function ExploreValleyMap({
                 : undefined) ??
               EXPLORE_MAP_PINS.find((p) => p.hikeId === route.hikeId);
             if (pin) {
+              setSelectedStageId(null);
               setInternalPinId(pin.id);
               setShowHikesSheet(false);
               setShowPinCard(true);
@@ -914,7 +923,7 @@ export function ExploreValleyMap({
         map.removeLayer(trailsGroup);
       }
     }
-  }, [visiblePins, selectedPin, showPinCard, activeLayer, mapZoom, onSelectPin, onOpenInApp]);
+  }, [visiblePins, selectedPin, selectedStageId, showPinCard, activeLayer, mapZoom, onSelectPin]);
 
   // Frame the full trail route (for hikes) or pan smoothly (for non-hike pins)
   useEffect(() => {
@@ -1392,8 +1401,103 @@ export function ExploreValleyMap({
           </div>
         )}
 
+        {/* Compact Kungsleden Stage Preview Card (Opens on Trail Line Click) */}
+        {selectedStage && (
+          <div
+            role="dialog"
+            aria-label={selectedStage.name}
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[455] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:w-[400px]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-2 flex justify-center">
+              <span className="h-1 w-9 rounded-full bg-[var(--border-strong)]" />
+            </div>
+
+            <div className="flex items-start gap-3">
+              <img
+                src={selectedStage.image}
+                alt={selectedStage.name}
+                className="night-media-filter h-16 w-16 shrink-0 rounded-2xl object-cover"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="truncate text-[14.5px] leading-snug font-bold text-[var(--text-primary)]">
+                      {selectedStage.name}
+                    </h3>
+                    <p className="truncate text-[11px] text-[var(--text-muted)]">
+                      Kungsleden · {selectedStage.trailhead}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close stage preview"
+                    onClick={() => setSelectedStageId(null)}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    <X strokeWidth={2.2} className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+
+                <div className="mt-1.5 flex flex-wrap gap-1">
+                  <span className="rounded-full bg-teal-500/12 px-2 py-0.5 text-[10px] font-semibold text-teal-700 dark:text-teal-300">
+                    {selectedStage.distanceKm}
+                  </span>
+                  <span className="rounded-full bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                    {selectedStage.duration}
+                  </span>
+                  <span className="rounded-full bg-[var(--bg-surface-elevated)] px-2 py-0.5 text-[10px] font-semibold text-[var(--text-secondary)]">
+                    +{selectedStage.elevationGainM} m
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <p className="mt-2.5 line-clamp-3 text-[12px] leading-relaxed text-[var(--text-secondary)]">
+              {selectedStage.summary}
+            </p>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--border-subtle)] pt-2.5">
+              {onOpenInApp && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenInApp({
+                      kind: "explore",
+                      sub: "hikes",
+                      itemId: selectedStage.id,
+                      label: selectedStage.name,
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold transition-transform active:scale-95"
+                  style={{
+                    background: "var(--season-primary)",
+                    color: "var(--season-ink)",
+                  }}
+                >
+                  <span>Stage details</span>
+                  <ArrowUpRight strokeWidth={2} className="h-3.5 w-3.5" />
+                </button>
+              )}
+              {selectedStageRoute && (
+                <button
+                  type="button"
+                  onClick={() => downloadTrailGpx(selectedStageRoute)}
+                  className="mono-num inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface-subtle)] px-3.5 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
+                >
+                  <Download
+                    strokeWidth={2}
+                    className="h-3.5 w-3.5 text-[var(--season-primary)]"
+                  />
+                  <span>GPX ({selectedStageRoute.distanceKm} km)</span>
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* Polished Bottom Info Sheet (Opens on Pin or Trail Click) */}
-        {showPinCard && selectedPin && selectedDetail && (
+        {showPinCard && !selectedStage && selectedPin && selectedDetail && (
           <div
             role="dialog"
             aria-label={selectedDetail.title}
