@@ -1173,19 +1173,21 @@ export function ExploreTab({
                           "linear-gradient(180deg, rgba(10,14,18,0.12) 25%, rgba(10,14,18,0.88) 100%)",
                       }}
                     />
-                    <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-1.5">
+                    <div className="absolute inset-x-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
                       <span
-                        className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md"
+                        className="inline-flex max-w-[calc(100%-88px)] items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md"
                         style={{
                           background: "var(--season-primary)",
                           color: "var(--season-ink)",
                         }}
                       >
-                        <Sparkles strokeWidth={2.2} className="h-3 w-3" />
-                        Guided · {HUB_DISPLAY_LABEL[featuredTour.hub] ?? "Abisko"}
+                        <Sparkles strokeWidth={2.2} className="h-3 w-3 shrink-0" />
+                        <span className="truncate">
+                          {featuredTour.provider ?? "Local operator"}
+                        </span>
                       </span>
                       {featuredTour.bookAhead && (
-                        <span className="rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-amber-200 backdrop-blur-md">
+                        <span className="shrink-0 rounded-full bg-black/55 px-2.5 py-1 text-[10px] font-semibold text-amber-200 backdrop-blur-md">
                           Book ahead
                         </span>
                       )}
@@ -1280,22 +1282,26 @@ export function ExploreTab({
                         loading="lazy"
                         className="night-media-filter animate-photo-reveal h-full w-full object-cover"
                       />
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-black/60 px-2 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
-                        {HUB_DISPLAY_LABEL[act.hub] ?? "Abisko"}
-                      </span>
                     </div>
-                    <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="line-clamp-2 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
-                          {act.name}
-                        </h3>
-                        <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
-                          {isOpen ? (
-                            <ChevronUp strokeWidth={1.9} className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown strokeWidth={1.9} className="h-4 w-4" />
-                          )}
-                        </span>
+                    <div className="flex min-w-0 flex-1 flex-col justify-between px-3 py-2.5">
+                      <div>
+                        <div className="flex items-start justify-between gap-2">
+                          <h3 className="line-clamp-2 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                            {act.name}
+                          </h3>
+                          <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
+                            {isOpen ? (
+                              <ChevronUp strokeWidth={1.9} className="h-4 w-4" />
+                            ) : (
+                              <ChevronDown strokeWidth={1.9} className="h-4 w-4" />
+                            )}
+                          </span>
+                        </div>
+                        {act.provider && (
+                          <p className="mt-0.5 truncate text-[11px] font-semibold text-[var(--season-primary)]">
+                            {act.provider}
+                          </p>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5 text-[10.5px]">
                         <span className="mono-num font-bold text-[var(--text-primary)]">
@@ -1316,11 +1322,6 @@ export function ExploreTab({
 
                   {isOpen && (
                     <div className="space-y-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                      {act.provider && (
-                        <p className="font-semibold text-[var(--season-primary)]">
-                          {act.provider}
-                        </p>
-                      )}
                       <p className="leading-relaxed text-[var(--text-secondary)]">
                         {act.summary}
                       </p>

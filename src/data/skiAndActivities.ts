@@ -608,7 +608,7 @@ export const ACTIVITIES: ActivityItem[] = [
   {
     id: "outback-aurora-sled",
     name: "Private Aurora Sled Ride",
-    image: "./images/hero-winter.jpg",
+    image: "./images/activity-snowmobile.jpg",
     category: "Winter",
     hub: "ostra",
     duration: "3 h + pickup",
