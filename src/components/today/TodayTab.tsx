@@ -924,13 +924,21 @@ export function TodayTab({
           {/* Clean Hero Greeting + Sky Mood Pill */}
           <div className="absolute inset-x-5 bottom-5 text-white">
             <span className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-[10.5px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
-              <span
-                className="h-2 w-2 rounded-full"
-                style={{
-                  background: auroraDotColor,
-                  boxShadow: `0 0 8px ${auroraDotColor}`,
-                }}
-              />
+              <span className="relative flex h-2 w-2 items-center justify-center">
+                {auroraSvgMode === "active" && (
+                  <span
+                    className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
+                    style={{ background: auroraDotColor }}
+                  />
+                )}
+                <span
+                  className="relative h-2 w-2 rounded-full"
+                  style={{
+                    background: auroraDotColor,
+                    boxShadow: `0 0 8px ${auroraDotColor}`,
+                  }}
+                />
+              </span>
               <span>{heroScene.badge}</span>
             </span>
             <h1 className="font-display text-[34px] leading-[1.04] font-extrabold tracking-[-0.03em] text-white drop-shadow-md">
@@ -1016,10 +1024,17 @@ export function TodayTab({
             type="button"
             id="today-aurora-banner"
             onClick={() => onOpenTab("aurora")}
-            className="today-vivid-card relative flex min-h-[146px] flex-col justify-between overflow-hidden rounded-[22px] border border-white/15 p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.98]"
+            className={`today-vivid-card relative flex min-h-[146px] flex-col justify-between overflow-hidden rounded-[22px] border p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.98] ${
+              auroraSvgMode === "active"
+                ? "animate-aurora-card-halo border-emerald-300/45"
+                : "border-white/15"
+            }`}
             style={{
               background: auroraTileGlow,
-              boxShadow: "0 8px 20px -12px rgba(4, 29, 26, 0.6)",
+              boxShadow:
+                auroraSvgMode === "active"
+                  ? undefined
+                  : "0 8px 20px -12px rgba(4, 29, 26, 0.6)",
             }}
           >
             <AuroraCurtainSvg mode={auroraSvgMode} />
@@ -1027,7 +1042,9 @@ export function TodayTab({
             <div className="relative flex items-center justify-between gap-1.5">
               <div className="flex items-center gap-2">
                 <span
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/16 ring-1 ring-white/20 backdrop-blur-xs"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/16 ring-1 ring-white/20 backdrop-blur-xs ${
+                    auroraSvgMode === "active" ? "animate-aurora-bell-halo" : ""
+                  }`}
                   style={{ color: auroraDotColor }}
                 >
                   <AuroraIcon strokeWidth={2.1} className="h-4 w-4" />
@@ -1042,12 +1059,14 @@ export function TodayTab({
               </div>
               <ArrowUpRight
                 strokeWidth={2.2}
-                className="h-4 w-4 shrink-0 text-white/85"
+                className={`h-4 w-4 shrink-0 text-white/85 ${
+                  auroraSvgMode === "active" ? "animate-aurora-nudge" : ""
+                }`}
               />
             </div>
 
-            <div className="relative mt-2.5">
-              <p className="line-clamp-2 text-[16px] leading-snug font-extrabold text-white drop-shadow-xs">
+            <div className="relative mt-2">
+              <p className="line-clamp-2 text-[15.5px] leading-tight font-extrabold text-white drop-shadow-xs">
                 {isBrightAllNight
                   ? isSummerSeason
                     ? "24h Arctic daylight"
@@ -1060,15 +1079,29 @@ export function TodayTab({
               </p>
             </div>
 
-            <div className="relative mt-2.5">
-              <span className="inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-black/40 px-2.5 py-0.5 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-xs">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{
-                    background: auroraDotColor,
-                    boxShadow: `0 0 6px ${auroraDotColor}`,
-                  }}
-                />
+            <div className="relative mt-2">
+              <span
+                className={`inline-flex max-w-full items-center gap-1.5 truncate rounded-full px-2.5 py-0.5 text-[10px] font-bold text-white ring-1 backdrop-blur-xs ${
+                  auroraSvgMode === "active"
+                    ? "animate-aurora-pill bg-emerald-950/65 ring-emerald-300/50"
+                    : "bg-black/40 ring-white/20"
+                }`}
+              >
+                <span className="relative flex h-1.5 w-1.5 shrink-0 items-center justify-center">
+                  {auroraSvgMode === "active" && (
+                    <span
+                      className="absolute inline-flex h-2.5 w-2.5 animate-ping rounded-full opacity-75"
+                      style={{ background: auroraDotColor }}
+                    />
+                  )}
+                  <span
+                    className="relative h-1.5 w-1.5 rounded-full"
+                    style={{
+                      background: auroraDotColor,
+                      boxShadow: `0 0 6px ${auroraDotColor}`,
+                    }}
+                  />
+                </span>
                 <span className="truncate">
                   {isBrightAllNight
                     ? "Returns late Aug"

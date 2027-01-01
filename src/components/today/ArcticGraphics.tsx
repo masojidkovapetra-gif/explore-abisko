@@ -143,6 +143,7 @@ export function AuroraCurtainSvg({
           <path
             d="M12 46 C 54 6, 104 64, 156 16 C 176 0, 192 14, 208 8 L 208 58 C 172 44, 134 72, 92 48 C 54 28, 30 62, 12 46 Z"
             fill="url(#aur-ribbon-2)"
+            className="animate-aurora-fast"
           />
           <g fill="rgba(255,255,255,0.75)">
             <circle cx="28" cy="20" r="1.1" />

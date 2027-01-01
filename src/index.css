@@ -366,6 +366,32 @@ body {
   }
 }
 
+@keyframes auroraPillPulse {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.45), 0 0 10px rgba(16, 185, 129, 0.28);
+  }
+  50% {
+    transform: translateY(-1px) scale(1.03);
+    box-shadow: 0 0 0 5px rgba(74, 222, 128, 0), 0 0 18px rgba(52, 211, 153, 0.55);
+  }
+}
+
+@keyframes auroraCardHalo {
+  0%, 100% {
+    box-shadow: 0 8px 22px -10px rgba(16, 185, 129, 0.48), inset 0 0 0 1px rgba(110, 231, 183, 0.28);
+  }
+  50% {
+    box-shadow: 0 10px 28px -8px rgba(52, 211, 153, 0.72), inset 0 0 0 1px rgba(110, 231, 183, 0.58);
+  }
+}
+
+@keyframes auroraArrowNudge {
+  0%, 60%, 100% { transform: translateX(0); }
+  75% { transform: translateX(2.5px); }
+  88% { transform: translateX(0.5px); }
+}
+
 .animate-aurora-slow { animation: auroraDrift 11s ease-in-out infinite; }
 .animate-aurora-fast { animation: auroraDriftFast 4.2s ease-in-out infinite; }
 .animate-cloud-drift { animation: cloudDrift 14s ease-in-out infinite; }
@@ -377,6 +403,15 @@ body {
 .animate-aurora-bell-halo {
   animation: auroraBellHalo 2.4s ease-out infinite;
 }
+.animate-aurora-pill {
+  animation: auroraPillPulse 2.3s ease-in-out infinite;
+}
+.animate-aurora-card-halo {
+  animation: auroraCardHalo 3.2s ease-in-out infinite;
+}
+.animate-aurora-nudge {
+  animation: auroraArrowNudge 2.3s ease-in-out infinite;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-aurora-slow,
@@ -384,7 +419,10 @@ body {
   .animate-cloud-drift,
   .animate-photo-reveal,
   .animate-bell-ring,
-  .animate-aurora-bell-halo {
+  .animate-aurora-bell-halo,
+  .animate-aurora-pill,
+  .animate-aurora-card-halo,
+  .animate-aurora-nudge {
     animation: none;
   }
 }
