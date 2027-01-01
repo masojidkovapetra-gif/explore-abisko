@@ -313,12 +313,12 @@ function getSmartTodayPlan(
         : "Calm winter day · Use spikes, snowshoes, or skis",
       ideas: [
         {
-          id: "win-kungsleden",
-          badge: "Skis or snowshoes",
-          title: "Kungsleden Winter Route",
-          shortLine: "Archway on foot · skis/snowshoes beyond",
-          image: "./images/place-kungsleden-v2.jpg",
-          action: { kind: "explore", sub: "hikes", itemId: "kungsleden-abiskojaure" },
+          id: "win-canyon",
+          badge: "Boots + spikes · 1–2 h",
+          title: "Abisko Canyon & Frozen Gorge",
+          shortLine: "Easy walk from STF · stay behind rails",
+          image: "./images/nature-canyon.jpg",
+          action: { kind: "explore", sub: "hikes", itemId: "abisko-canyon-delta" },
         },
         {
           id: "win-stornabben",
@@ -439,12 +439,12 @@ function getSmartTodayPlan(
       conditionTag: "Midnight Sun · Pack boots, shell & warm layer",
       ideas: [
         {
-          id: "sum-kungsleden",
-          badge: "Hiking boots + shell",
-          title: "Kungsleden — King's Trail",
-          shortLine: "Archway & suspension bridges",
-          image: "./images/place-kungsleden-v2.jpg",
-          action: { kind: "explore", sub: "hikes", itemId: "kungsleden-abiskojaure" },
+          id: "sum-canyon",
+          badge: "Easy · 1.5–2 h",
+          title: "Abisko Canyon & Delta",
+          shortLine: "Turquoise gorge & Torneträsk views",
+          image: "./images/nature-canyon.jpg",
+          action: { kind: "explore", sub: "hikes", itemId: "abisko-canyon-delta" },
         },
         {
           id: "sum-flowers",
