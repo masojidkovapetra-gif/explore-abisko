@@ -846,4 +846,146 @@ export function TornetraskDepthSvg({
   );
 }
 
+/**
+ * Illustrated Valley Profile & Protected Zones of Abisko National Park
+ * for Nature -> National Park, matching LapportenCrossSectionSvg & TornetraskDepthSvg.
+ */
+export function AbiskoParkZonesSvg({
+  season = "winter",
+}: {
+  season?: "winter" | "spring" | "summer" | "autumn";
+}) {
+  const isSnow = season === "winter" || season === "spring";
+  const isAutumn = season === "autumn";
+
+  const forestColor = isSnow
+    ? "#334155"
+    : isAutumn
+      ? "#B45309"
+      : "#166534";
+  const slopeHighlight = isSnow
+    ? "rgba(224, 242, 254, 0.65)"
+    : isAutumn
+      ? "rgba(253, 186, 116, 0.55)"
+      : "rgba(134, 239, 172, 0.55)";
+
+  return (
+    <svg
+      viewBox="0 0 360 144"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Cross-section of Abisko National Park from Lake Torneträsk (341 m) and the Bird Delta across naturum/Canyon and mountain birch forest up to Mt. Njullá (1,169 m)"
+    >
+      <defs>
+        <linearGradient id="pk-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0E2C4A" />
+          <stop offset="100%" stopColor="#1E5B88" />
+        </linearGradient>
+        <linearGradient id="pk-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#082F49" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="144" rx="16" fill="url(#pk-sky)" />
+
+      {/* Lake Torneträsk on left edge */}
+      <rect x="0" y="102" width="76" height="42" fill="url(#pk-water)" />
+      {isSnow && (
+        <rect x="0" y="100" width="76" height="4" fill="#E0F2FE" />
+      )}
+
+      {/* Ground profile: Delta -> Canyon dip -> Birch valley -> Mt. Njullá -> Alpine ridge */}
+      <path
+        d="M66 104 L 112 100 L 128 112 L 140 96 L 210 88 L 268 42 Q 282 32, 294 42 L 336 74 L 360 82 L 360 144 L 66 144 Z"
+        fill="#0B1929"
+      />
+
+      {/* Forest belt hint along valley floor */}
+      <path
+        d="M142 96 L 210 88 L 228 74 L 228 100 L 142 104 Z"
+        fill={forestColor}
+        opacity="0.52"
+      />
+
+      {/* Highlight ridge line */}
+      <path
+        d="M66 104 L 112 100 L 128 112 L 140 96 L 210 88 L 268 42 Q 282 32, 294 42 L 336 74 L 360 82"
+        fill="none"
+        stroke={slopeHighlight}
+        strokeWidth="1.7"
+      />
+
+      {/* Subtle markers for key park zones */}
+      <circle cx="88" cy="100" r="3" fill="#FBBF24" />
+      <circle cx="152" cy="94" r="3" fill="#5EEAD4" />
+      <circle cx="282" cy="36" r="3.2" fill="#7DD3FC" />
+
+      {/* Dashed park elevation reference guides */}
+      <line
+        x1="88"
+        y1="82"
+        x2="88"
+        y2="97"
+        stroke="rgba(251, 191, 36, 0.55)"
+        strokeWidth="1"
+        strokeDasharray="2 2"
+      />
+      <line
+        x1="152"
+        y1="68"
+        x2="152"
+        y2="91"
+        stroke="rgba(94, 234, 212, 0.55)"
+        strokeWidth="1"
+        strokeDasharray="2 2"
+      />
+
+      {/* Labels */}
+      <g
+        fill="#F8FAFC"
+        fontFamily="ui-sans-serif, system-ui, sans-serif"
+        fontSize="8.2"
+        fontWeight="700"
+      >
+        <text x="12" y="92" fill="#BAE6FD" fontSize="7.6">
+          Torneträsk
+        </text>
+        <text x="12" y="120" fill="#E0F2FE" fontSize="7.6">
+          341 m
+        </text>
+
+        <text x="88" y="68" textAnchor="middle" fill="#FDE68A" fontSize="7.8">
+          Bird Delta
+        </text>
+        <text x="88" y="78" textAnchor="middle" fill="#FCD34D" fontSize="6.9">
+          Closed May–Jul
+        </text>
+
+        <text x="156" y="54" textAnchor="middle" fill="#CCFBF1" fontSize="8">
+          naturum &amp; STF
+        </text>
+        <text x="156" y="64" textAnchor="middle" fill="#99F6E4" fontSize="7">
+          Canyon · Mile 0
+        </text>
+
+        <text x="206" y="114" textAnchor="middle" fill="#CBD5E1" fontSize="7.5">
+          Birch forest · Kungsleden
+        </text>
+
+        <text x="282" y="18" textAnchor="middle" fontSize="9">
+          Mt. Njullá
+        </text>
+        <text x="282" y="28" textAnchor="middle" fill="#7DD3FC" fontSize="8">
+          1,169 m · Alpine flora
+        </text>
+
+        <text x="180" y="135" textAnchor="middle" fill="#7DD3FC" fontSize="8.6">
+          77 km² · Founded 1909 · Gabna Sámi homeland
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 

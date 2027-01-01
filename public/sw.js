@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v111";
-const API_CACHE = "explore-abisko-api-v111";
+const STATIC_CACHE = "explore-abisko-pwa-v112";
+const API_CACHE = "explore-abisko-api-v112";
 
 const PRECACHE_URLS = [
   "./",

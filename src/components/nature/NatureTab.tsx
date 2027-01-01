@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Landmark,
   MoonStar,
-  ShieldAlert,
   Sparkles,
   Waves,
   Wind,
@@ -45,10 +44,10 @@ import {
   LavvuSamiIcon,
   ReindeerNatureIcon,
   SamiSunWheelIcon,
-  StfCabinIcon,
   type AbiskoIconComponent,
 } from "@/components/icons/AbiskoIcons";
 import {
+  AbiskoParkZonesSvg,
   LapportenCrossSectionSvg,
   SamiDuodjiRibbon,
   TornetraskDepthSvg,
@@ -1442,203 +1441,189 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 7. ABISKO NATIONAL PARK (Story, Landmarks, naturum & Official Rules) */}
+      {/* 7. ABISKO NATIONAL PARK — Mirrors Peaks & Waters layout (diagram, 5 highlights, official rules) */}
       {topic === "rules" && (
         <section
           className="space-y-3.5"
           aria-label="Abisko National Park overview and rules"
         >
-          {/* 1. National Park Overview, History (1909) & 4 Stats */}
+          {/* 1. Illustrated Park Valley & Zones Card (matching Lapporten & Torneträsk cards!) */}
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <KungsledenGateIcon strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Abisko National Park
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Sweden&apos;s first national parks (1909) · Gabna Sámi homeland
+                </p>
+              </div>
+            </div>
+
+            <AbiskoParkZonesSvg season={activeSeason} />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Founded in{" "}
+              <strong className="text-[var(--text-primary)]">1909</strong> —
+              when Sweden created Europe&apos;s first national parks — Abisko
+              protects 77 km² from Lake Torneträsk along the roaring Abiskojåkka
+              river to Mt. Njullá. Famous for its rain-shadow{" "}
+              <strong className="text-[var(--text-primary)]">Blue Hole</strong>,
+              rare alpine orchids, marble canyon, and Kungsleden Mile 0, it is
+              also living reindeer-herding land for{" "}
+              <strong className="text-[var(--text-primary)]">
+                Gabna Sámi village
+              </strong>
+              .
+            </p>
+
+            <div className="grid grid-cols-4 gap-1.5 pt-0.5 text-center">
+              {ABISKO_PARK_STATS.map((st) => (
+                <div
+                  key={st.label}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2"
+                >
+                  <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
+                    {st.value}
+                  </div>
+                  <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                    {st.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <a
+              href="https://www.sverigesnationalparker.se/en/parks/abisko-national-park"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold transition-transform active:scale-95"
+              style={{
+                background: "var(--season-primary-soft)",
+                color: "var(--season-primary)",
+              }}
+            >
+              <span>Official Park Website (Sveriges Nationalparker)</span>
+              <ExternalLink strokeWidth={1.9} className="h-3.5 w-3.5" />
+            </a>
+          </article>
+
+          {/* 2. Five Highlights Inside the Park (matching Peaks & Waters hero-photo list card!) */}
           <article className="surface-card overflow-hidden">
-            <div className="relative h-48 w-full overflow-hidden">
+            <div className="relative h-40 w-full overflow-hidden">
               <img
                 src={getSeasonalPhoto(
                   "./images/place-abisko-park.jpg",
                   activeSeason
                 )}
                 alt="Abisko National Park valley, birch forest, and mountains"
-                className="night-media-filter h-full w-full object-cover"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
               />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(10,14,20,0.14) 0%, rgba(10,14,20,0.18) 38%, rgba(10,14,20,0.88) 100%)",
+                    "linear-gradient(180deg, transparent 28%, rgba(12,14,18,0.86) 100%)",
                 }}
               />
-              <span className="mono-num absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/58 px-2.5 py-1 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
-                <StfCabinIcon strokeWidth={2} className="h-3.5 w-3.5 text-amber-300" />
-                <span>Sweden&apos;s First National Parks · 1909</span>
-              </span>
-              <div className="absolute inset-x-4 bottom-3.5 text-white">
-                <h2 className="font-display text-xl leading-tight font-extrabold text-white">
-                  Abisko National Park
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="text-base font-extrabold text-white">
+                  Five Highlights Inside the Park
                 </h2>
-                <p className="mt-0.5 text-[11.5px] font-medium text-white/86">
-                  77 km² alpine valley · Lake Torneträsk to Mt. Njullá
+                <p className="text-[11px] text-white/82">
+                  Visitor center, canyon, alpine flora &amp; bird sanctuary
                 </p>
               </div>
             </div>
-            <SamiDuodjiRibbon />
 
-            <div className="space-y-3.5 p-4 text-xs">
-              <div className="grid grid-cols-4 gap-1.5 text-center">
-                {ABISKO_PARK_STATS.map((st) => (
-                  <div
-                    key={st.label}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2.5"
-                  >
-                    <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
-                      {st.value}
-                    </div>
-                    <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
-                      {st.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <p className="leading-relaxed text-[var(--text-secondary)]">
-                Established in{" "}
-                <strong className="text-[var(--text-primary)]">1909</strong> —
-                the same year Sweden became the first country in Europe to create
-                national parks — Abisko protects a sunlit sub-Arctic valley
-                extending 15 km south from Lake Torneträsk along the roaring
-                Abiskojåkka river. Famous for its rain-shadow{" "}
-                <strong className="text-[var(--text-primary)]">Blue Hole</strong>
-                , rare alpine orchids, marble canyon, and Kungsleden trailhead,
-                the park is also living reindeer-herding homeland for{" "}
-                <strong className="text-[var(--text-primary)]">
-                  Gabna Sámi village
-                </strong>
-                .
-              </p>
-
-              <a
-                href="https://www.sverigesnationalparker.se/en/parks/abisko-national-park"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold transition-transform active:scale-95"
-                style={{
-                  background: "var(--season-primary-soft)",
-                  color: "var(--season-primary)",
-                }}
-              >
-                <span>Official Park Website (Sveriges Nationalparker)</span>
-                <ExternalLink strokeWidth={1.9} className="h-3.5 w-3.5" />
-              </a>
-            </div>
-          </article>
-
-          {/* 2. Key Landmarks & naturum Visitor Center Inside the Park */}
-          <section className="space-y-2.5" aria-label="Highlights Inside the Park">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <div>
-                <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-                  Explore the valley
-                </p>
-                <h3 className="font-display mt-0.5 text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
-                  Highlights Inside the Park
-                </h3>
-              </div>
-              <span
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                style={{
-                  background: "color-mix(in srgb, var(--season-primary) 13%, transparent 87%)",
-                  color: "var(--season-primary)",
-                }}
-              >
-                <KungsledenGateIcon strokeWidth={2} className="h-4.5 w-4.5" />
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
+            <div className="divide-y divide-[var(--border-subtle)]">
               {ABISKO_PARK_LANDMARKS.map((lm) => {
                 const isOpen = expandedId === `lm-${lm.id}`;
                 const isSanctuary = lm.id === "bird-delta";
                 return (
-                  <article key={lm.id} className="surface-card overflow-hidden">
+                  <div key={lm.id} className="px-4 py-3 text-xs">
                     <button
                       type="button"
                       onClick={() => toggleExpand(`lm-${lm.id}`)}
                       aria-expanded={isOpen}
-                      className="flex w-full items-stretch text-left"
+                      className="flex w-full items-center gap-3 text-left"
                     >
-                      <div className="relative h-24 w-24 shrink-0 overflow-hidden">
-                        <img
-                          src={getSeasonalPhoto(lm.image, activeSeason)}
-                          alt={lm.title}
-                          loading="lazy"
-                          className="night-media-filter h-full w-full object-cover"
-                        />
-                        <div
-                          className="absolute inset-0"
-                          style={{
-                            background:
-                              "linear-gradient(180deg, rgba(10,12,16,0.02) 45%, rgba(10,12,16,0.38) 100%)",
-                          }}
-                        />
-                      </div>
-                      <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
-                            <span
-                              className="mono-num inline-flex items-center rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.06em]"
-                              style={
-                                isSanctuary
-                                  ? {
-                                      background: "rgba(217, 119, 6, 0.14)",
-                                      color: "#b45309",
-                                    }
-                                  : {
-                                      background:
-                                        "color-mix(in srgb, var(--season-primary) 12%, transparent 88%)",
-                                      color: "var(--season-primary)",
-                                    }
-                              }
-                            >
-                              {lm.tag}
-                            </span>
-                            <h4 className="mt-1 truncate text-[13.5px] font-extrabold text-[var(--text-primary)]">
-                              {lm.title}
-                            </h4>
-                          </div>
-                          <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
-                            {isOpen ? (
-                              <ChevronUp strokeWidth={2} className="h-4 w-4" />
-                            ) : (
-                              <ChevronDown strokeWidth={2} className="h-4 w-4" />
-                            )}
+                      <img
+                        src={getSeasonalPhoto(lm.image, activeSeason)}
+                        alt={lm.title}
+                        loading="lazy"
+                        className="night-media-filter h-14 w-14 shrink-0 rounded-xl object-cover"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <span className="truncate font-extrabold text-[var(--text-primary)]">
+                          {lm.title}
+                        </span>
+                        <div className="mt-1">
+                          <span
+                            className="mono-num inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold"
+                            style={
+                              isSanctuary
+                                ? {
+                                    background: "rgba(217, 119, 6, 0.14)",
+                                    color: "#b45309",
+                                  }
+                                : {
+                                    background: "var(--season-primary-soft)",
+                                    color: "var(--season-primary)",
+                                  }
+                            }
+                          >
+                            {lm.tag}
                           </span>
                         </div>
-                        <p className="text-[10.5px] font-medium text-[var(--text-muted)]">
-                          {isOpen ? "Tap to hide details" : "Tap for details"}
-                        </p>
                       </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                        )}
+                      </span>
                     </button>
                     {isOpen && (
-                      <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <div className="mt-2.5 rounded-xl bg-[var(--bg-surface-subtle)] p-3 leading-relaxed text-[var(--text-secondary)]">
                         {lm.summary}
                       </div>
                     )}
-                  </article>
+                  </div>
                 );
               })}
             </div>
-          </section>
+          </article>
 
-          {/* 3. Official National Park Rules (Kept Clean & Complete Below!) */}
+          {/* 3. National Park Rules (matching Geology & Water Science hero-photo card!) */}
           <article className="surface-card overflow-hidden">
-            <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] px-4 py-3.5">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/14 text-amber-700 dark:text-amber-400">
-                <ShieldAlert strokeWidth={2} className="h-4.5 w-4.5" />
-              </span>
-              <div>
-                <h3 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+            <div className="relative h-44 w-full overflow-hidden">
+              <img
+                src={getSeasonalPhoto("./images/place-njulla.jpg", activeSeason)}
+                alt="Mt. Njullá inside Abisko National Park"
+                loading="lazy"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.84) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="font-display text-lg font-extrabold text-white">
                   National Park Rules
-                </h3>
-                <p className="text-[11px] text-[var(--text-muted)]">
-                  Special rules override Sweden&apos;s general Right of Public Access
+                </h2>
+                <p className="text-[11px] text-white/82">
+                  Special rules override Sweden&apos;s Right of Public Access
                 </p>
               </div>
             </div>
