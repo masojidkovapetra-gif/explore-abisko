@@ -11,7 +11,8 @@ const VAPID_SUBJECT =
 
 const ABISKO_LAT = 68.355;
 const ABISKO_LON = 18.784;
-const ALERT_COOLDOWN_MS = 2.5 * 60 * 60 * 1000; // 2.5 hours anti-spam cooldown
+const ALERT_COOLDOWN_MS = 40 * 60 * 1000; // 40 min anti-spam cooldown for continuous same-state aurora
+const ESCALATION_COOLDOWN_MS = 15 * 60 * 1000; // Allow fast follow-up when aurora escalates (building->live or arc->discrete)
 const CHECK_MIN_INTERVAL_MS = 2 * 60 * 1000; // Rate-limit live upstream polls to once per 2 min
 const MAX_BODY_BYTES = 16 * 1024;
 
@@ -320,7 +321,7 @@ async function fetchAbiskoConditions() {
     abiskoAi = {
       capturedAtUtc: Number.isFinite(capturedMs) ? new Date(capturedMs).toISOString() : null,
       ageMinutes,
-      isFresh: ageMinutes <= 25,
+      isFresh: ageMinutes <= 40,
       arc,
       discrete,
       diffuse,
@@ -424,7 +425,26 @@ async function runAuroraCheck() {
   }
 
   const conditions = await fetchAbiskoConditions();
-  const cooldownActive = nowMs - lastAlertMs < ALERT_COOLDOWN_MS;
+  const prevStatus = stateData?.lastStatus ?? null;
+  const lastAlertKind = stateData?.lastAlertKind ?? null;
+  const timeSinceAlertMs = nowMs - lastAlertMs;
+
+  // Determine alert tier for smart escalation:
+  // "discrete" (bright moving curtains) > "active" (camera arc/visible) > "building" (solar wind arriving)
+  const alertKind = conditions.cameraConfirmedStrong
+    ? conditions.abiskoAi?.discrete >= 40
+      ? "discrete"
+      : "active"
+    : "building";
+
+  const wasQuiet = prevStatus && prevStatus.isStrongAuroraNow === false;
+  const isEscalation =
+    timeSinceAlertMs >= ESCALATION_COOLDOWN_MS &&
+    ((lastAlertKind === "building" && (alertKind === "active" || alertKind === "discrete")) ||
+      (lastAlertKind === "active" && alertKind === "discrete"));
+
+  const cooldownActive =
+    timeSinceAlertMs < ALERT_COOLDOWN_MS && !wasQuiet && !isEscalation;
 
   let sentCount = 0;
   let removedCount = 0;
@@ -436,6 +456,7 @@ async function runAuroraCheck() {
       {
         lastCheckedAt: Timestamp.now(),
         lastAlertSentAt: Timestamp.now(),
+        lastAlertKind: alertKind,
         lastStatus: conditions,
       },
       { merge: true }
@@ -458,11 +479,14 @@ async function runAuroraCheck() {
       .join(" · ");
 
     const payload = {
-      title: conditions.cameraConfirmedStrong
-        ? "Aurora Active Over Abisko!"
-        : "Aurora Building Over Abisko!",
+      title:
+        alertKind === "discrete"
+          ? "BIG Aurora Over Abisko!"
+          : alertKind === "active"
+            ? "Aurora Active Over Abisko!"
+            : "Aurora Building Over Abisko!",
       body: conditions.cameraConfirmedStrong
-        ? `Confirmed on the Abisko all-sky camera (Arc ${conditions.abiskoAi.arc}%${metricBits ? ` · ${metricBits}` : ""}). Step outside and look up!`
+        ? `Confirmed on the Abisko camera (Arc ${conditions.abiskoAi.arc}%, Discrete ${conditions.abiskoAi.discrete}%${metricBits ? ` · ${metricBits}` : ""}). Step outside and look up!`
         : `Solar wind arriving now${detailBits ? ` (${detailBits})` : ""} — check the north sky in ~20–40 min!`,
       tag: "explore-abisko-strong-aurora",
       url: "./?tab=aurora",
