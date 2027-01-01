@@ -166,8 +166,17 @@ export function ExploreTab({
     setExpandedId((prev) => (prev === id ? null : id));
 
   // Filter Trails strictly by active season first (unless off-season drawer opened)
-  const seasonalHikes = HIKES.filter((h) => h.seasons.includes(activeSeason));
-  const offSeasonHikes = HIKES.filter((h) => !h.seasons.includes(activeSeason));
+  const kungsledenStageIds = new Set([
+    "kungsleden-abiskojaure",
+    "kungsleden-alesjaure",
+    "kungsleden-tjaktja",
+  ]);
+  const seasonalHikes = HIKES.filter(
+    (h) => h.seasons.includes(activeSeason) && !kungsledenStageIds.has(h.id)
+  );
+  const offSeasonHikes = HIKES.filter(
+    (h) => !h.seasons.includes(activeSeason) && !kungsledenStageIds.has(h.id)
+  );
 
   const filteredHikes = seasonalHikes;
 
