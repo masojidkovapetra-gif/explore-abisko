@@ -676,34 +676,36 @@ export function TransportRoutePlanner({
 }: {
   activeSeason?: SeasonId;
 }) {
-  const [fromStop, setFromStop] = useState<TravelStopId>("krn");
-  const [toStop, setToStop] = useState<TravelStopId>("stf");
+  const [fromStop, setFromStop] = useState<TravelStopId | "">("");
+  const [toStop, setToStop] = useState<TravelStopId | "">("");
   const [party, setParty] = useState<PartySize>(2);
   const [sortMode, setSortMode] = useState<SortMode>("best");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const isWinterLike = activeSeason === "winter" || activeSeason === "spring";
+  const hasRoute = Boolean(fromStop && toStop && fromStop !== toStop);
 
   const handleSwap = () => {
+    if (!fromStop && !toStop) return;
     setFromStop(toStop);
     setToStop(fromStop);
     setExpandedId(null);
   };
 
-  const handleChangeFrom = (next: TravelStopId) => {
-    if (next === toStop) setToStop(fromStop);
+  const handleChangeFrom = (next: TravelStopId | "") => {
+    if (next && next === toStop) setToStop(fromStop);
     setFromStop(next);
     setExpandedId(null);
   };
 
-  const handleChangeTo = (next: TravelStopId) => {
-    if (next === fromStop) setFromStop(toStop);
+  const handleChangeTo = (next: TravelStopId | "") => {
+    if (next && next === fromStop) setFromStop(toStop);
     setToStop(next);
     setExpandedId(null);
   };
 
   const rawRoutes = useMemo(
-    () => buildRoutesBetween(fromStop, toStop),
+    () => (fromStop && toStop && fromStop !== toStop ? buildRoutesBetween(fromStop, toStop) : []),
     [fromStop, toStop]
   );
 
@@ -722,7 +724,7 @@ export function TransportRoutePlanner({
   }, [rawRoutes, sortMode, party]);
 
   const summary = useMemo(() => {
-    if (!rawRoutes.length) return null;
+    if (!rawRoutes.length || !fromStop || !toStop) return null;
     const fastest = rawRoutes.reduce((acc, r) =>
       r.durationMin < acc.durationMin ? r : acc
     );
@@ -737,8 +739,8 @@ export function TransportRoutePlanner({
     };
   }, [rawRoutes, fromStop, toStop, party]);
 
-  const fromInfo = stopInfo(fromStop);
-  const toInfo = stopInfo(toStop);
+  const fromInfo = fromStop ? stopInfo(fromStop) : null;
+  const toInfo = toStop ? stopInfo(toStop) : null;
 
   // Detect if private taxi is cheaper per person than shuttle for current group size
   const shuttleOpt = rawRoutes.find((r) => !r.perCar && r.icon === "bus" && r.priceMin >= 300);
@@ -808,18 +810,23 @@ export function TransportRoutePlanner({
                 <select
                   id="planner-from-select"
                   value={fromStop}
-                  onChange={(e) => handleChangeFrom(e.target.value as TravelStopId)}
-                  className="mt-0.5 w-full appearance-none bg-transparent text-[14px] font-bold text-[var(--text-primary)] focus:outline-none"
+                  onChange={(e) => handleChangeFrom(e.target.value as TravelStopId | "")}
+                  className={`mt-0.5 w-full appearance-none bg-transparent text-[14px] font-bold focus:outline-none ${
+                    fromStop ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"
+                  }`}
                 >
+                  <option value="">Choose starting point…</option>
                   {STOPS.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
                     </option>
                   ))}
                 </select>
-                <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
-                  {fromInfo.hubHint}
-                </p>
+                {fromInfo && (
+                  <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
+                    {fromInfo.hubHint}
+                  </p>
+                )}
               </div>
 
               <div className="pt-2.5">
@@ -833,18 +840,23 @@ export function TransportRoutePlanner({
                   id="planner-to-select"
                   aria-label="To"
                   value={toStop}
-                  onChange={(e) => handleChangeTo(e.target.value as TravelStopId)}
-                  className="mt-0.5 w-full appearance-none bg-transparent text-[14px] font-bold text-[var(--text-primary)] focus:outline-none"
+                  onChange={(e) => handleChangeTo(e.target.value as TravelStopId | "")}
+                  className={`mt-0.5 w-full appearance-none bg-transparent text-[14px] font-bold focus:outline-none ${
+                    toStop ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"
+                  }`}
                 >
+                  <option value="">Choose destination…</option>
                   {STOPS.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.label}
                     </option>
                   ))}
                 </select>
-                <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
-                  {toInfo.hubHint}
-                </p>
+                {toInfo && (
+                  <p className="mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
+                    {toInfo.hubHint}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -853,9 +865,10 @@ export function TransportRoutePlanner({
             type="button"
             id="transport-swap-btn"
             onClick={handleSwap}
+            disabled={!fromStop && !toStop}
             aria-label="Swap origin and destination"
             title="Swap From and To"
-            className="absolute top-1/2 right-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--season-primary)] shadow-sm transition-transform active:scale-90"
+            className="absolute top-1/2 right-0 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--season-primary)] shadow-sm transition-transform active:scale-90 disabled:opacity-40"
           >
             <ArrowUpDown strokeWidth={2.1} className="h-4 w-4" />
           </button>
@@ -948,39 +961,41 @@ export function TransportRoutePlanner({
       )}
 
       {/* Sort Bar */}
-      <div className="flex items-center justify-between gap-2 px-0.5">
-        <div className="flex items-center gap-1">
-          {(
-            [
-              { id: "best", label: "Best" },
-              { id: "fastest", label: "Fastest" },
-              { id: "cheapest", label: "Cheapest" },
-              { id: "scenic", label: "Scenic" },
-            ] as const
-          ).map((s) => {
-            const active = sortMode === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setSortMode(s.id)}
-                className="rounded-full px-2.5 py-1 text-[10.5px] font-bold transition-colors"
-                style={{
-                  background: active
-                    ? "color-mix(in srgb, var(--season-primary) 14%, transparent 86%)"
-                    : "transparent",
-                  color: active ? "var(--season-primary)" : "var(--text-muted)",
-                }}
-              >
-                {s.label}
-              </button>
-            );
-          })}
+      {hasRoute && fromInfo && toInfo && (
+        <div className="flex items-center justify-between gap-2 px-0.5">
+          <div className="flex items-center gap-1">
+            {(
+              [
+                { id: "best", label: "Best" },
+                { id: "fastest", label: "Fastest" },
+                { id: "cheapest", label: "Cheapest" },
+                { id: "scenic", label: "Scenic" },
+              ] as const
+            ).map((s) => {
+              const active = sortMode === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSortMode(s.id)}
+                  className="rounded-full px-2.5 py-1 text-[10.5px] font-bold transition-colors"
+                  style={{
+                    background: active
+                      ? "color-mix(in srgb, var(--season-primary) 14%, transparent 86%)"
+                      : "transparent",
+                    color: active ? "var(--season-primary)" : "var(--text-muted)",
+                  }}
+                >
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+          <span className="mono-num text-[10px] font-semibold text-[var(--text-muted)]">
+            {fromInfo.code} → {toInfo.code}
+          </span>
         </div>
-        <span className="mono-num text-[10px] font-semibold text-[var(--text-muted)]">
-          {fromInfo.code} → {toInfo.code}
-        </span>
-      </div>
+      )}
 
       {/* Group Taxi Smart Tip */}
       {groupTaxiWins && (
@@ -1053,7 +1068,7 @@ export function TransportRoutePlanner({
                 {/* Visual Leg-by-Leg Timeline */}
                 <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-[var(--bg-surface-subtle)] px-2.5 py-2 text-[10.5px]">
                   <span className="mono-num font-bold text-[var(--text-primary)]">
-                    {fromInfo.code}
+                    {fromInfo?.code}
                   </span>
                   {opt.legs.map((leg, i) => {
                     const lc = modeColors(leg.mode);
@@ -1073,7 +1088,7 @@ export function TransportRoutePlanner({
                     );
                   })}
                   <span className="mono-num font-bold text-[var(--text-primary)]">
-                    {toInfo.code}
+                    {toInfo?.code}
                   </span>
                 </div>
 
