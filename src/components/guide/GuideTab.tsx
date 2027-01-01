@@ -35,7 +35,6 @@ import {
   PRACTICAL_TIPS,
   TRANSPORT_OPTIONS,
   type TransportCategory,
-  type TransportRouteId,
 } from "@/data/natureAndPlan";
 import { getSeasonalPhoto } from "@/lib/seasons";
 import { loadCheckedPacking, saveCheckedPacking } from "@/lib/bookmarks";
@@ -61,7 +60,6 @@ interface GuideTabProps {
 
 type HubFilter = "all" | HubId;
 type TransportFilter = "all" | TransportCategory;
-type RouteFilter = "all" | TransportRouteId;
 
 const SUB_TABS: {
   id: GuideSubTabId;
@@ -112,8 +110,6 @@ export function GuideTab({
   const [hub, setHub] = useState<HubFilter>("all");
   const [transportFilter, setTransportFilter] =
     useState<TransportFilter>("all");
-  const [routeFilter, setRouteFilter] = useState<RouteFilter>("all");
-  const [transportQuery, setTransportQuery] = useState("");
   const [expandedState, setExpandedState] = useState<{
     focusKey: string | null | undefined;
     id: string | null;
@@ -159,21 +155,6 @@ export function GuideTab({
     hub === "all" ? STAY_PLACES : STAY_PLACES.filter((s) => s.hub === hub);
   const filteredEat =
     hub === "all" ? EAT_PLACES : EAT_PLACES.filter((e) => e.hub === hub);
-
-  const normalizedQuery = transportQuery.trim().toLowerCase();
-  const filteredTransport = TRANSPORT_OPTIONS.filter((t) => {
-    if (transportFilter !== "all" && t.category !== transportFilter) {
-      return false;
-    }
-    if (routeFilter !== "all" && !t.routes.includes(routeFilter)) {
-      return false;
-    }
-    if (normalizedQuery) {
-      const hay = `${t.title} ${t.mode} ${t.duration} ${t.summary} ${t.details.join(" ")}`.toLowerCase();
-      return hay.includes(normalizedQuery);
-    }
-    return true;
-  });
 
   const togglePackItem = (id: string) => {
     setCheckedPacking((prev) => {
@@ -709,246 +690,217 @@ export function GuideTab({
           {/* 2. Interactive A -> B Travel Route Planner */}
           <TransportRoutePlanner activeSeason={activeSeason} />
 
-          {/* 3. Direct Booking Links & Operators */}
-          <div className="space-y-2.5 pt-1">
-            <div className="flex items-center justify-between gap-2 px-0.5">
-              <h3 className="font-display text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
-                Operators &amp; Tickets
-              </h3>
-              <span className="mono-num text-[10.5px] font-semibold text-[var(--text-muted)]">
-                {filteredTransport.length}
-              </span>
-            </div>
+          {/* 3. Visual 2x2 Transport Mode Hub (calm by default — tap a tile to see tickets & details) */}
+          <div className="space-y-3 pt-1">
+            <h3 className="font-display px-0.5 text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
+              Operators &amp; Tickets
+            </h3>
 
-            <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
-              {TRANSPORT_FILTERS.map((f) => {
-                const active = transportFilter === f.id;
+            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
+              {(
+                [
+                  {
+                    id: "train" as const,
+                    label: "Trains",
+                    sub: "SJ Night · Arctic",
+                    accent: "#0284C7",
+                    soft: "rgba(14, 165, 233, 0.14)",
+                    border: "rgba(14, 165, 233, 0.34)",
+                  },
+                  {
+                    id: "bus" as const,
+                    label: "Buses",
+                    sub: "Bus 91 · Shuttle",
+                    accent: "#059669",
+                    soft: "rgba(16, 185, 129, 0.14)",
+                    border: "rgba(16, 185, 129, 0.34)",
+                  },
+                  {
+                    id: "taxi" as const,
+                    label: "Taxi",
+                    sub: "Book ahead only",
+                    accent: "#D97706",
+                    soft: "rgba(245, 158, 11, 0.15)",
+                    border: "rgba(245, 158, 11, 0.36)",
+                  },
+                  {
+                    id: "other" as const,
+                    label: "Flights & Car",
+                    sub: "KRN · Narvik",
+                    accent: "#6366F1",
+                    soft: "rgba(99, 102, 241, 0.14)",
+                    border: "rgba(99, 102, 241, 0.34)",
+                  },
+                ] as const
+              ).map((tile) => {
+                const count = TRANSPORT_OPTIONS.filter(
+                  (opt) => opt.category === tile.id
+                ).length;
+                const active = transportFilter === tile.id;
+                const TileIcon = getTransportIcon(tile.id, tile.id);
                 return (
                   <button
-                    key={f.id}
+                    key={tile.id}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => {
-                      setTransportFilter(f.id);
+                      setTransportFilter(active ? "all" : tile.id);
                       setExpandedId(null);
                     }}
-                    className="shrink-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors"
+                    className="surface-card flex cursor-pointer flex-col items-start gap-2.5 p-3.5 text-left transition-all active:scale-[0.98]"
                     style={{
-                      background: active
-                        ? "var(--season-primary)"
-                        : "var(--bg-surface-solid)",
-                      color: active
-                        ? "var(--season-ink)"
-                        : "var(--text-secondary)",
-                      borderColor: active
-                        ? "transparent"
-                        : "var(--border-subtle)",
+                      background: active ? tile.soft : "var(--bg-surface-solid)",
+                      borderColor: active ? tile.border : "var(--border-subtle)",
                     }}
                   >
-                    {f.label}
+                    <div className="flex w-full items-center justify-between gap-2">
+                      <span
+                        className="flex h-10 w-10 items-center justify-center rounded-2xl"
+                        style={{
+                          background: active ? tile.accent : tile.soft,
+                          color: active ? "#FFFFFF" : tile.accent,
+                        }}
+                      >
+                        <TileIcon strokeWidth={2} className="h-5 w-5" />
+                      </span>
+                      <span
+                        className="mono-num rounded-full px-2 py-0.5 text-[10px] font-bold"
+                        style={{
+                          background: active
+                            ? "rgba(255,255,255,0.65)"
+                            : "var(--bg-surface-subtle)",
+                          color: tile.accent,
+                        }}
+                      >
+                        {count}
+                      </span>
+                    </div>
+                    <div>
+                      <p className="font-display text-[15px] leading-tight font-bold text-[var(--text-primary)]">
+                        {tile.label}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                        {tile.sub}
+                      </p>
+                    </div>
                   </button>
                 );
               })}
             </div>
-          </div>
 
-          {filteredTransport.length === 0 && (
-            <div className="surface-card p-4 text-xs">
-              <p className="font-semibold text-[var(--text-primary)]">
-                No transport options match that filter.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setTransportFilter("all");
-                  setRouteFilter("all");
-                  setTransportQuery("");
-                }}
-                className="mt-2 font-semibold text-[var(--season-primary)]"
-              >
-                Show all transport →
-              </button>
-            </div>
-          )}
+            {transportFilter !== "all" && (
+              <div className="space-y-2.5 pt-1">
+                {TRANSPORT_OPTIONS.filter(
+                  (t) => t.category === transportFilter
+                ).map((t) => {
+                  const accentColor =
+                    t.category === "train"
+                      ? "#0284C7"
+                      : t.category === "bus"
+                        ? "#059669"
+                        : t.category === "taxi"
+                          ? "#D97706"
+                          : "#6366F1";
+                  const ModeIcon = getTransportIcon(t.id, t.category);
 
-          {filteredTransport.length > 0 && (
-            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-              {filteredTransport.map((t) => {
-                const isOpen = expandedId === t.id;
-                const ModeIcon = getTransportIcon(t.id, t.category);
-                const modeTheme =
-                  t.category === "train"
-                    ? {
-                        accent: "#0284C7",
-                        soft: "rgba(14, 165, 233, 0.14)",
-                        pillText: "#0369A1",
-                      }
-                    : t.category === "bus"
-                      ? {
-                          accent: "#059669",
-                          soft: "rgba(16, 185, 129, 0.14)",
-                          pillText: "#047857",
-                        }
-                      : t.category === "taxi"
-                        ? {
-                            accent: "#D97706",
-                            soft: "rgba(245, 158, 11, 0.15)",
-                            pillText: "#B45309",
-                          }
-                        : {
-                            accent: "#6366F1",
-                            soft: "rgba(99, 102, 241, 0.14)",
-                            pillText: "#4F46E5",
-                          };
-
-                return (
-                  <article
-                    key={t.id}
-                    id={`guide-item-${t.id}`}
-                    className={`surface-card overflow-hidden transition-all ${
-                      isOpen ? "md:col-span-2" : ""
-                    }`}
-                  >
-                    <div
-                      className="h-1 w-full"
-                      style={{ background: modeTheme.accent, opacity: 0.78 }}
-                      aria-hidden="true"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => toggleExpand(t.id)}
-                      className="flex w-full cursor-pointer flex-col gap-2.5 px-3.5 py-3 text-left transition-colors hover:bg-[var(--bg-surface-subtle)]/45"
+                  return (
+                    <article
+                      key={t.id}
+                      id={`guide-item-${t.id}`}
+                      className="surface-card space-y-3 overflow-hidden p-4 text-xs"
                     >
-                      <div className="flex items-start justify-between gap-2.5">
-                        <div className="flex items-center gap-2.5">
-                          <div
-                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                             style={{
-                              background: modeTheme.soft,
-                              color: modeTheme.accent,
+                              background: `${accentColor}1A`,
+                              color: accentColor,
                             }}
                           >
-                            <ModeIcon strokeWidth={2} className="h-4.5 w-4.5" />
+                            <ModeIcon strokeWidth={2} className="h-4 w-4" />
+                          </span>
+                          <div className="min-w-0">
+                            <h4 className="font-display text-[15px] leading-snug font-bold text-[var(--text-primary)]">
+                              {t.title}
+                            </h4>
+                            <p className="mono-num text-[11px] font-medium text-[var(--text-muted)]">
+                              {t.duration} · {t.frequency}
+                              {t.priceHint ? ` · ${t.priceHint}` : ""}
+                            </p>
                           </div>
-                          <span
-                            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
-                            style={{
-                              background: modeTheme.soft,
-                              color: modeTheme.accent,
-                            }}
-                          >
-                            {t.mode}
-                          </span>
                         </div>
-                        {isOpen ? (
-                          <ChevronUp
-                            strokeWidth={2}
-                            className="mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                          />
-                        ) : (
-                          <ChevronDown
-                            strokeWidth={2}
-                            className="mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                          />
-                        )}
                       </div>
 
-                      <h4 className="font-display text-[15px] leading-snug font-bold text-[var(--text-primary)]">
-                        {t.title}
-                      </h4>
+                      <p className="leading-relaxed text-[var(--text-secondary)]">
+                        {t.summary}
+                      </p>
 
-                      <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
-                        {t.priceHint && (
-                          <span
-                            className="mono-num rounded-full px-2.5 py-0.5"
-                            style={{
-                              background: "var(--bg-surface-elevated)",
-                              color: "var(--text-primary)",
-                            }}
-                          >
-                            {t.priceHint}
-                          </span>
-                        )}
-                        <span className="rounded-full bg-[var(--bg-surface-subtle)] px-2.5 py-0.5 text-[var(--text-secondary)]">
-                          {t.frequency}
-                        </span>
-                      </div>
-                    </button>
+                      {t.details.length > 0 && (
+                        <ul className="space-y-1.5 text-[var(--text-secondary)]">
+                          {t.details.map((point) => (
+                            <li key={point} className="flex items-start gap-2">
+                              <span
+                                className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full"
+                                style={{ background: accentColor }}
+                              />
+                              <span className="leading-relaxed">{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
 
-                    {isOpen && (
-                      <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                        <div className="flex flex-wrap gap-1.5 text-[10.5px] font-semibold text-[var(--text-secondary)]">
-                          <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
-                            {t.duration}
-                          </span>
-                        </div>
+                      <p className="rounded-xl bg-[var(--bg-surface-subtle)] px-3 py-2 text-[var(--text-secondary)]">
+                        <strong
+                          className="font-semibold"
+                          style={{ color: accentColor }}
+                        >
+                          Tip:{" "}
+                        </strong>
+                        {t.bookingTip}
+                      </p>
 
-                        <p className="leading-relaxed text-[var(--text-secondary)]">
-                          {t.summary}
-                        </p>
-
-                        {t.details.length > 0 && (
-                          <ul className="space-y-1.5 text-[var(--text-secondary)]">
-                        {t.details.map((point) => (
-                          <li key={point} className="flex items-start gap-2">
-                            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
-                            <span className="leading-relaxed">{point}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-
-                    <p className="rounded-xl bg-[var(--bg-surface-solid)] px-3 py-2 text-[var(--text-secondary)]">
-                      <strong className="font-semibold text-[var(--season-primary)]">
-                        Local tip:{" "}
-                      </strong>
-                      {t.bookingTip}
-                    </p>
-
-                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                        <a
+                          href={t.bookingCta.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold text-white transition-transform active:scale-95"
+                          style={{ background: accentColor }}
+                        >
+                          <Ticket strokeWidth={1.9} className="h-3.5 w-3.5" />
+                          <span>{t.bookingCta.label}</span>
+                          <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                        </a>
+                        {t.phone && (
                           <a
-                            href={t.bookingCta.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
-                            style={{
-                              background: "var(--season-primary)",
-                              color: "var(--season-ink)",
-                            }}
+                            href={`tel:${t.phone}`}
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
                           >
-                            <Ticket strokeWidth={1.9} className="h-3.5 w-3.5" />
-                            <span>{t.bookingCta.label}</span>
-                            <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                            <PhoneCall strokeWidth={1.8} className="h-3.5 w-3.5" />
+                            <span>Call</span>
                           </a>
-                          {t.phone && (
+                        )}
+                        {t.links.length > 1 &&
+                          t.links.map((link) => (
                             <a
-                              href={`tel:${t.phone}`}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
+                              key={link.label}
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3 py-2 text-[11px] font-semibold text-[var(--text-primary)]"
                             >
-                              <PhoneCall strokeWidth={1.8} className="h-3.5 w-3.5" />
-                              <span>Call</span>
+                              <span>{link.label}</span>
+                              <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
                             </a>
-                          )}
-                          {t.links.length > 1 &&
-                            t.links.map((link) => (
-                              <a
-                                key={link.label}
-                                href={link.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
-                              >
-                                <span>{link.label}</span>
-                                <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
-                              </a>
-                            ))}
-                        </div>
+                          ))}
                       </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </section>
       )}
 
