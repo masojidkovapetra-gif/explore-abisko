@@ -7,7 +7,7 @@ export const HIKES: HikeTrail[] = [
     winterName: "Kungsleden — Winter Ski & Snowshoe Route",
     subtitle: "Sweden's legendary 440 km Arctic trail starts right here in Abisko",
     tag: "Kungsleden",
-    image: "./images/place-kungsleden.jpg",
+    image: "./images/place-kungsleden-v2.jpg",
     hub: "turiststation",
     trailhead: "Wooden Kungsleden Portal at STF Abisko Turiststation",
     distanceKm: "3–6 km (canyon/bridge) · 15 km (Abiskojaure) · 440 km total",

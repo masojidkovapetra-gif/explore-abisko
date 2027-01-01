@@ -217,10 +217,10 @@ const GLOBAL_SEASONAL_PHOTOS: Record<
   string,
   Partial<Record<SeasonId, string>>
 > = {
-  "./images/place-kungsleden.jpg": {
-    winter: "./images/place-kungsleden-winter.jpg",
-    spring: "./images/place-kungsleden-winter.jpg",
-    summer: "./images/place-kungsleden.jpg",
+  "./images/place-kungsleden-v2.jpg": {
+    winter: "./images/place-kungsleden-winter-v2.jpg",
+    spring: "./images/place-kungsleden-winter-v2.jpg",
+    summer: "./images/place-kungsleden-v2.jpg",
     autumn: "./images/place-kungsleden-autumn.jpg",
   },
   "./images/nature-canyon.jpg": {
@@ -368,8 +368,8 @@ const GLOBAL_SEASONAL_PHOTOS: Record<
     autumn: "./images/hut-abiskojaure.jpg",
   },
   "./images/hut-alesjaure.jpg": {
-    winter: "./images/place-kungsleden-winter.jpg",
-    spring: "./images/place-kungsleden-winter.jpg",
+    winter: "./images/place-kungsleden-winter-v2.jpg",
+    spring: "./images/place-kungsleden-winter-v2.jpg",
     summer: "./images/hut-alesjaure.jpg",
     autumn: "./images/hut-alesjaure.jpg",
   },
@@ -386,8 +386,8 @@ const GLOBAL_SEASONAL_PHOTOS: Record<
     autumn: "./images/place-kratersjon.jpg",
   },
   "./images/hut-tjaktja.jpg": {
-    winter: "./images/place-kungsleden-winter.jpg",
-    spring: "./images/place-kungsleden-winter.jpg",
+    winter: "./images/place-kungsleden-winter-v2.jpg",
+    spring: "./images/place-kungsleden-winter-v2.jpg",
     summer: "./images/hut-tjaktja.jpg",
     autumn: "./images/hut-tjaktja.jpg",
   },

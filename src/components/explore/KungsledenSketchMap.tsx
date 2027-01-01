@@ -38,7 +38,7 @@ const SKETCH_STOPS: SketchStop[] = [
     ele: "385 m",
     kind: "start",
     branch: "shared",
-    image: "./images/place-kungsleden.jpg",
+    image: "./images/place-kungsleden-v2.jpg",
     summerFact: "SJ night train drops you 2 min from the wooden Kungsleden portal arch, Naturum, gear rental & STF Turiststation.",
     winterFact: "Start of the Swedish red-cross (×) winter ski route. Rent touring skis or snowshoes at STF Fjällboden.",
     stageStep: "1",

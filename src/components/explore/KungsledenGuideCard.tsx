@@ -422,7 +422,7 @@ export function KungsledenEntryCard({
   activeSeason,
   onOpen,
 }: KungsledenBannerProps) {
-  const heroImg = getSeasonalPhoto("./images/place-kungsleden.jpg", activeSeason);
+  const heroImg = getSeasonalPhoto("./images/place-kungsleden-v2.jpg", activeSeason);
   const isPrimeSeason = activeSeason === "spring" || activeSeason === "summer";
 
   return (
@@ -514,7 +514,7 @@ export function KungsledenDetailView({
 }: KungsledenDetailViewProps) {
   const [route, setRoute] = useState<RouteOption>("nikkaluokta");
   const meta = ROUTE_META[route];
-  const heroImg = getSeasonalPhoto("./images/place-kungsleden.jpg", activeSeason);
+  const heroImg = getSeasonalPhoto("./images/place-kungsleden-v2.jpg", activeSeason);
   const isSnowSeason = activeSeason === "winter" || activeSeason === "spring";
 
   return (
@@ -638,7 +638,7 @@ export function KungsledenDetailView({
           <div className="surface-card overflow-hidden rounded-[20px] border border-[var(--border-subtle)]">
             <div className="relative h-24 w-full">
               <img
-                src="./images/place-kungsleden-winter.jpg"
+                src="./images/place-kungsleden-winter-v2.jpg"
                 alt="Kungsleden in spring ski touring season"
                 className="night-media-filter h-full w-full object-cover"
                 loading="lazy"
@@ -668,7 +668,7 @@ export function KungsledenDetailView({
           <div className="surface-card overflow-hidden rounded-[20px] border border-[var(--border-subtle)]">
             <div className="relative h-24 w-full">
               <img
-                src="./images/place-kungsleden.jpg"
+                src="./images/place-kungsleden-v2.jpg"
                 alt="Kungsleden in summer hiking season"
                 className="night-media-filter h-full w-full object-cover"
                 loading="lazy"

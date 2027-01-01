@@ -317,7 +317,7 @@ function getSmartTodayPlan(
           badge: "Skis or snowshoes",
           title: "Kungsleden Winter Route",
           shortLine: "Archway on foot · skis/snowshoes beyond",
-          image: "./images/place-kungsleden.jpg",
+          image: "./images/place-kungsleden-v2.jpg",
           action: { kind: "explore", sub: "hikes", itemId: "kungsleden-abiskojaure" },
         },
         {
@@ -443,7 +443,7 @@ function getSmartTodayPlan(
           badge: "Hiking boots + shell",
           title: "Kungsleden — King's Trail",
           shortLine: "Archway & suspension bridges",
-          image: "./images/place-kungsleden.jpg",
+          image: "./images/place-kungsleden-v2.jpg",
           action: { kind: "explore", sub: "hikes", itemId: "kungsleden-abiskojaure" },
         },
         {
