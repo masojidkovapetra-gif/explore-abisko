@@ -247,14 +247,14 @@ const SKETCH_STOPS: SketchStop[] = [
     id: "vakkotavare",
     label: "Vakkotavare",
     x: 192,
-    y: 656,
+    y: 644,
     km: "108 km",
     ele: "430 m",
     kind: "hut",
     branch: "saltoluokta",
     image: "./images/hut-saltoluokta.jpg",
-    summerFact: "Small STF cabin right by the road! Catch Bus 93 here to Kebnats, then board M/S Langas ferry to Saltoluokta.",
-    winterFact: "STF cabin by the road (late Feb – late Apr). From Kebnats, ski across frozen Lake Langas or book STF's snowmobile transfer.",
+    summerFact: "Small STF cabin right by the road! Catch Bus 93 here east to Kebnats, then cross Lake Langas on M/S Langas ferry.",
+    winterFact: "STF cabin by the road (late Feb – late Apr). From Kebnats, ski south across frozen Lake Langas or book STF's snowmobile transfer.",
     stageStep: "8",
     mapPinId: "map-saltoluokta-station",
     labelSide: "left",
@@ -264,20 +264,20 @@ const SKETCH_STOPS: SketchStop[] = [
   {
     id: "saltoluokta",
     label: "Saltoluokta",
-    x: 336,
-    y: 632,
+    x: 296,
+    y: 682,
     km: "109 km",
     ele: "390 m",
     kind: "end-salto",
     branch: "saltoluokta",
     image: "./images/hut-saltoluokta.jpg",
-    summerFact: "Walk to Vakkotavare, Bus 93 to Kebnats, then sail the historic M/S Langas ferry across Lake Langas.",
-    winterFact: "No ferry in winter! Ski/walk the marked ice trail across frozen Lake Langas from Kebnats — or book STF's snowmobile service over the lake.",
+    summerFact: "Historic STF Fjällstation on the south shore of Lake Langas, reached by Bus 93 to Kebnats + M/S Langas ferry.",
+    winterFact: "No ferry in winter! Ski/walk the marked ice trail south from Kebnats across frozen Lake Langas — or book STF's snowmobile service.",
     stageStep: "8",
     mapPinId: "map-saltoluokta-station",
-    labelSide: "top",
-    dx: -4,
-    dy: -25,
+    labelSide: "right",
+    dx: 17,
+    dy: 1,
     isStation: true,
   },
 ];
@@ -404,7 +404,7 @@ export function KungsledenSketchMap({
           [134, 511],
           [125, 567],
           [166, 616], // Straight across frozen Teusajaure
-          [284, 650], // Straight across frozen Lake Langas (no ferry in winter!)
+          [296, 659], // Straight south across frozen Lake Langas (Kebnats → Saltoluokta)
         ] as [number, number][])),
   ];
 
@@ -670,20 +670,20 @@ export function KungsledenSketchMap({
             )}
           </g>
 
-          {/* 5. LAKE LANGAS (Láŋŋas) — sweeping curving fjord lake */}
+          {/* 5. LAKE LANGAS (Láŋŋas) — true east–west fjord lake between Kebnats (N) and Saltoluokta (S) */}
           <g>
             <path
-              d="M 206 668 C 228 656, 256 648, 290 644 C 322 640, 352 642, 366 654 C 374 662, 364 674, 340 676 C 308 678, 272 680, 238 682 C 216 683, 198 676, 206 668 Z"
+              d="M 196 654 C 224 642, 260 638, 304 636 C 338 635, 366 640, 376 650 C 382 658, 366 672, 336 676 C 296 680, 250 676, 212 672 C 192 670, 186 660, 196 654 Z"
               fill={isWinter ? "url(#fj-water-win)" : "url(#fj-water-sum)"}
               stroke={isWinter ? "#8db3d0" : "#3d7f98"}
               strokeWidth="1.2"
             />
-            <ellipse cx="322" cy="664" rx="5.5" ry="2.2" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
-            <text x="288" y="695" textAnchor="middle" fontSize="9.2" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <ellipse cx="346" cy="656" rx="5.5" ry="2.2" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
+            <text x="234" y="690" textAnchor="middle" fontSize="9.2" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Lake Langas
             </text>
-            <text x="288" y="707" textAnchor="middle" fontSize="6.9" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice × · Snowmobile" : "Bus · Ferry"}
+            <text x="234" y="702" textAnchor="middle" fontSize="6.8" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice × · Snowmobile" : "Bus 93 · M/S Langas"}
             </text>
           </g>
 
@@ -762,10 +762,10 @@ export function KungsledenSketchMap({
             <path d="M -2.8 -7.5 L 0 -4.8 M 2.8 -7.5 L 0 -4.8" stroke="#5c4632" strokeWidth="1" strokeLinecap="round" />
           </g>
 
-          {/* 5. Kebnats ferry dock dot (label below line so line NEVER cuts text!) */}
-          <g transform="translate(242, 660)">
-            <circle cx="0" cy="0" r="2.9" fill={crossingStroke} stroke="white" strokeWidth="1.2" />
-            <text x="0" y="11" textAnchor="middle" fontSize="6.1" fontWeight="700" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#dfedf8" : "#d8edf4"} strokeWidth="2.4" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+          {/* 5. Kebnats ferry dock dot on the NORTH shore of Lake Langas */}
+          <g transform="translate(296, 636)">
+            <circle cx="0" cy="0" r="3" fill={crossingStroke} stroke="white" strokeWidth="1.3" />
+            <text x="0" y="-7.5" textAnchor="middle" fontSize="6.4" fontWeight="700" fill="#1c1917" paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
               Kebnats
             </text>
           </g>
@@ -857,7 +857,7 @@ export function KungsledenSketchMap({
 
           {/* Teusajaure lake crossing -> Vakkotavare */}
           <path
-            d="M 132 594 C 148 606, 166 616, 174 630 L 192 658"
+            d="M 132 594 C 148 604, 166 614, 178 626 L 192 644"
             fill="none"
             stroke="white"
             strokeWidth={!isNikka ? 6 : 4.5}
@@ -865,7 +865,7 @@ export function KungsledenSketchMap({
             opacity={!isNikka ? 0.95 : 0.55}
           />
           <path
-            d="M 132 594 C 148 606, 166 616, 174 630 L 192 658"
+            d="M 132 594 C 148 604, 166 614, 178 626 L 192 644"
             fill="none"
             stroke={crossingStroke}
             strokeWidth={!isNikka ? 2.8 : 1.9}
@@ -874,9 +874,27 @@ export function KungsledenSketchMap({
             opacity={!isNikka ? 1 : 0.48}
           />
 
-          {/* Vakkotavare -> Kebnats -> Saltoluokta */}
+          {/* Road 827 (Bus 93) along NORTH shore: Vakkotavare -> Kebnats */}
           <path
-            d="M 192 658 C 212 660, 226 660, 242 660 C 278 656, 308 644, 336 632"
+            d="M 192 644 C 224 636, 260 634, 296 636"
+            fill="none"
+            stroke="white"
+            strokeWidth="5.4"
+            strokeLinecap="round"
+            opacity={!isNikka ? 0.95 : 0.5}
+          />
+          <path
+            d="M 192 644 C 224 636, 260 634, 296 636"
+            fill="none"
+            stroke="#475569"
+            strokeWidth={!isNikka ? 2.2 : 1.5}
+            strokeLinecap="round"
+            opacity={!isNikka ? 0.85 : 0.42}
+          />
+
+          {/* Lake Langas crossing (NORTH -> SOUTH): Kebnats -> Saltoluokta */}
+          <path
+            d="M 296 636 L 296 682"
             fill="none"
             stroke="white"
             strokeWidth="6"
@@ -884,7 +902,7 @@ export function KungsledenSketchMap({
             opacity={!isNikka ? 0.95 : 0.52}
           />
           <path
-            d="M 192 658 C 212 660, 226 660, 242 660 C 278 656, 308 644, 336 632"
+            d="M 296 636 L 296 682"
             fill="none"
             stroke={crossingStroke}
             strokeWidth={!isNikka ? 2.8 : 1.9}
@@ -892,7 +910,7 @@ export function KungsledenSketchMap({
             strokeLinecap="round"
             opacity={!isNikka ? 1 : 0.48}
           />
-          {!isWinter && <BoatGlyph x={286} y={653} type="ferry" />}
+          {!isWinter && <BoatGlyph x={296} y={656} type="ferry" />}
 
           {/* Authentic Swedish red-cross (×) pole markers in Winter */}
           {isWinter &&
