@@ -677,6 +677,7 @@ export function ExploreTab({
         >
           {navTiles.map(({ id, label, Icon }) => {
             const active = subTab === id;
+            const isGoodToKnow = id === "seasons";
             return (
               <button
                 key={id}
@@ -685,11 +686,7 @@ export function ExploreTab({
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectSubTab(id)}
-                className={`flex items-center justify-center rounded-2xl border py-2.5 text-[11px] font-bold transition-all active:scale-95 ${
-                  id === "seasons"
-                    ? "col-span-2 flex-row gap-1.5"
-                    : "flex-col gap-1"
-                }`}
+                className="flex flex-col items-center justify-center gap-1 rounded-2xl border py-2.5 px-1 text-[10.5px] leading-tight font-bold transition-all active:scale-95"
                 style={{
                   background: active
                     ? "var(--season-primary)"
@@ -701,10 +698,22 @@ export function ExploreTab({
                 }}
               >
                 <Icon strokeWidth={active ? 2.1 : 1.8} className="h-4.5 w-4.5" />
-                <span>{label}</span>
+                <span className={isGoodToKnow ? "text-[10px]" : ""}>{label}</span>
               </button>
             );
           })}
+          <button
+            id="explore-sub-kungsleden"
+            type="button"
+            onClick={() => {
+              onChangeSubTab("hikes");
+              setShowKungsledenGuide(true);
+            }}
+            className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-teal-500/40 bg-teal-600/12 py-2.5 px-1 text-[10.5px] leading-tight font-extrabold text-teal-800 transition-all active:scale-95 dark:border-teal-400/35 dark:bg-teal-500/18 dark:text-teal-200"
+          >
+            <KungsledenGateIcon strokeWidth={2.1} className="h-4.5 w-4.5" />
+            <span>Kungsleden</span>
+          </button>
         </div>
       </section>
 
