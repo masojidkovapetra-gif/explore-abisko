@@ -105,6 +105,7 @@ const SHARED_STAGES: StageItem[] = [
   },
   {
     step: "4",
+    id: "kungsleden-salka",
     mapPinId: "map-salka-cabin",
     title: "STF Tjäktja → STF Sälka",
     distance: "12.1 km",
@@ -122,6 +123,7 @@ const SHARED_STAGES: StageItem[] = [
   },
   {
     step: "5",
+    id: "kungsleden-singi",
     mapPinId: "map-singi-cabin",
     title: "STF Sälka → STF Singi",
     distance: "11.7 km",
@@ -142,6 +144,7 @@ const SHARED_STAGES: StageItem[] = [
 const NIKKALUOKTA_BRANCH: StageItem[] = [
   {
     step: "6",
+    id: "kungsleden-kebnekaise",
     mapPinId: "map-kebnekaise-station",
     title: "STF Singi → STF Kebnekaise",
     distance: "14.1 km",
@@ -158,6 +161,7 @@ const NIKKALUOKTA_BRANCH: StageItem[] = [
   },
   {
     step: "7",
+    id: "kungsleden-nikkaluokta",
     mapPinId: "map-nikkaluokta",
     title: "STF Kebnekaise → Nikkaluokta",
     distance: "18.4 km",
@@ -177,6 +181,7 @@ const NIKKALUOKTA_BRANCH: StageItem[] = [
 const SALTOLUOKTA_BRANCH: StageItem[] = [
   {
     step: "6",
+    id: "kungsleden-kaitumjaure",
     mapPinId: "map-kaitumjaure-cabin",
     title: "STF Singi → STF Kaitumjaure",
     distance: "12.3 km",
@@ -192,6 +197,7 @@ const SALTOLUOKTA_BRANCH: StageItem[] = [
   },
   {
     step: "7",
+    id: "kungsleden-teusajaure",
     mapPinId: "map-teusajaure-cabin",
     title: "STF Kaitumjaure → STF Teusajaure",
     distance: "8.6 km",
@@ -207,6 +213,7 @@ const SALTOLUOKTA_BRANCH: StageItem[] = [
   },
   {
     step: "8",
+    id: "kungsleden-saltoluokta",
     mapPinId: "map-saltoluokta-station",
     title: "STF Teusajaure → Vakkotavare → Salto",
     distance: "14.5 km + bus/boat",

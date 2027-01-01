@@ -170,6 +170,13 @@ export function ExploreTab({
     "kungsleden-abiskojaure",
     "kungsleden-alesjaure",
     "kungsleden-tjaktja",
+    "kungsleden-salka",
+    "kungsleden-singi",
+    "kungsleden-kebnekaise",
+    "kungsleden-nikkaluokta",
+    "kungsleden-kaitumjaure",
+    "kungsleden-teusajaure",
+    "kungsleden-saltoluokta",
   ]);
   const seasonalHikes = HIKES.filter(
     (h) => h.seasons.includes(activeSeason) && !kungsledenStageIds.has(h.id)

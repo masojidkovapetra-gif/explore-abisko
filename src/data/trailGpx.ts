@@ -367,7 +367,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-salka",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-salka",
     targetPinId: "map-salka-cabin",
     name: "Kungsleden Stage 4 (STF Tjäktja → Tjäktjapasset → STF Sälka)",
     color: "#0f766e",
@@ -384,7 +384,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-singi",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-singi",
     targetPinId: "map-singi-cabin",
     name: "Kungsleden Stage 5 (STF Sälka → STF Singi)",
     color: "#0f766e",
@@ -400,7 +400,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-kebnekaise",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-kebnekaise",
     targetPinId: "map-kebnekaise-station",
     name: "Nikkaluokta Branch (STF Singi → STF Kebnekaise)",
     color: "#0f766e",
@@ -416,7 +416,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-nikkaluokta",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-nikkaluokta",
     targetPinId: "map-nikkaluokta",
     name: "Nikkaluokta Branch (STF Kebnekaise → Nikkaluokta)",
     color: "#0f766e",
@@ -432,7 +432,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-kaitumjaure",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-kaitumjaure",
     targetPinId: "map-kaitumjaure-cabin",
     name: "Saltoluokta Branch (STF Singi → STF Kaitumjaure)",
     color: "#0f766e",
@@ -448,7 +448,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-teusajaure",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-teusajaure",
     targetPinId: "map-teusajaure-cabin",
     name: "Saltoluokta Branch (STF Kaitumjaure → STF Teusajaure)",
     color: "#0f766e",
@@ -464,7 +464,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-kungsleden-saltoluokta",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-saltoluokta",
     targetPinId: "map-saltoluokta-station",
     name: "Saltoluokta Branch (STF Teusajaure → Vakkotavare)",
     color: "#0f766e",
@@ -480,7 +480,7 @@ export const TRAIL_ROUTES: TrailRouteLine[] = [
   },
   {
     id: "route-vakkotavare-saltoluokta-link",
-    hikeId: "kungsleden-tjaktja",
+    hikeId: "kungsleden-saltoluokta",
     targetPinId: "map-saltoluokta-station",
     name: "Bus + M/S Langas Boat (Vakkotavare → Kebnats → STF Saltoluokta)",
     color: "#0369a1",
