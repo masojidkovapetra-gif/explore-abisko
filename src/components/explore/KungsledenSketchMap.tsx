@@ -235,13 +235,31 @@ const SKETCH_STOPS: SketchStop[] = [
     kind: "hut",
     branch: "saltoluokta",
     image: "./images/hut-teusajaure.jpg",
-    summerFact: "Cross Lake Teusajaure (Dievssajávri) by free STF rowboat (keep at least 1 boat on each shore) or paid motorboat. No shop.",
+    summerFact: "Cross Lake Teusajaure by STF motorboat service OR free STF rowboats (keep at least 1 boat on each shore). No shop.",
     winterFact: "No boats needed — ski straight across frozen Lake Teusajaure along red crosses (×).",
     stageStep: "7",
     mapPinId: "map-teusajaure-cabin",
     labelSide: "left",
     dx: -18,
     dy: 0,
+  },
+  {
+    id: "vakkotavare",
+    label: "Vakkotavare",
+    x: 192,
+    y: 656,
+    km: "108 km",
+    ele: "430 m",
+    kind: "hut",
+    branch: "saltoluokta",
+    image: "./images/hut-saltoluokta.jpg",
+    summerFact: "Small STF cabin right by the road! Catch Bus 93 here to Kebnats, then board M/S Langas ferry to Saltoluokta.",
+    winterFact: "STF cabin by the road (open late Feb – late Apr). Ski/walk the marked ice trail from Kebnats across frozen Lake Langas.",
+    stageStep: "8",
+    mapPinId: "map-saltoluokta-station",
+    labelSide: "left",
+    dx: -16,
+    dy: 4,
   },
   {
     id: "saltoluokta",
@@ -253,7 +271,7 @@ const SKETCH_STOPS: SketchStop[] = [
     kind: "end-salto",
     branch: "saltoluokta",
     image: "./images/hut-saltoluokta.jpg",
-    summerFact: "Walk to Vakkotavare, Bus 93 to Kebnats, then sail the historic M/S Langas ferry (paid boat, no rowboats) across Lake Langas.",
+    summerFact: "Walk to Vakkotavare, Bus 93 to Kebnats, then sail the historic M/S Langas ferry across Lake Langas.",
     winterFact: "No ferry in winter! Ski or walk the marked red-cross (×) ice trail across frozen Lake Langas from Kebnats.",
     stageStep: "8",
     mapPinId: "map-saltoluokta-station",
@@ -556,16 +574,16 @@ export function KungsledenSketchMap({
             </g>
           )}
           <text
-            x="222"
+            x="278"
             y="38"
             textAnchor="middle"
-            fontSize="10.5"
+            fontSize="10.4"
             fontWeight="600"
             fontStyle="italic"
             fill={waterInk}
             style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}
           >
-            Lake Torneträsk {isWinter ? "(frozen)" : ""}
+            Torneträsk {isWinter ? "(ice)" : ""}
           </text>
 
           {/* Malmbanan Railway + Classic SJ Night Train */}
@@ -587,7 +605,7 @@ export function KungsledenSketchMap({
             <circle cx="7" cy="3" r="1.4" fill="#0f172a" />
           </g>
           <text x="82" y="81" textAnchor="middle" fontSize="5.8" fontWeight="700" fill="#334155" opacity="0.78" style={{ pointerEvents: "none" }}>
-            SJ Night Train
+            SJ Train
           </text>
 
           {/* 2. LAKE ALESJAURE (Álesjávri) — authentic slender curved glacial lake */}
@@ -603,10 +621,7 @@ export function KungsledenSketchMap({
               Álesjávri
             </text>
             <text x="250" y="229" textAnchor="start" fontSize="6.4" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ski over ice (×)" : "Paid motorboat (-5.5 km)"}
-            </text>
-            <text x="250" y="238" textAnchor="start" fontSize="5.8" fontWeight="600" fill="#64748b" style={{ pointerEvents: "none" }}>
-              {isWinter ? "flat & fast" : "no rowboats"}
+              {isWinter ? "Ice trail ×" : "Boat service"}
             </text>
             {!isWinter && (
               <>
@@ -616,7 +631,7 @@ export function KungsledenSketchMap({
             )}
           </g>
 
-          {/* 3. LAKE LÁDDJUJÁVRI — organic narrow delta lake with braided channels */}
+          {/* 3. LAKE LÁDDJUJÁVRI — organic narrow delta lake (label above, ZERO overlap with Nikkaluokta!) */}
           <g>
             <path
               d="M 248 474 C 262 464, 286 462, 312 466 C 328 469, 336 476, 330 484 C 322 492, 294 490, 272 487 C 254 485, 240 480, 248 474 Z"
@@ -624,18 +639,16 @@ export function KungsledenSketchMap({
               stroke={isWinter ? "#8db3d0" : "#3d7f98"}
               strokeWidth="1.2"
             />
-            {/* Tiny delta island */}
             <ellipse cx="268" cy="477" rx="4.5" ry="1.8" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
-            <text x="290" y="502" textAnchor="middle" fontSize="8.4" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="292" y="450" textAnchor="middle" fontSize="8.3" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Láddjujávri
             </text>
-            <text x="290" y="512" textAnchor="middle" fontSize="6.3" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice track (×)" : "Paid motorboat (-5.5 km)"}
+            <text x="292" y="459" textAnchor="middle" fontSize="6.2" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice trail ×" : "Boat service"}
             </text>
-            {!isWinter && <text x="290" y="520" textAnchor="middle" fontSize="5.6" fontWeight="600" fill="#64748b" style={{ pointerEvents: "none" }}>no rowboats</text>}
           </g>
 
-          {/* 4. LAKE TEUSAJAURE (Dievssajávri) — steep narrow fjord pinching at boat crossing */}
+          {/* 4. LAKE TEUSAJAURE — BOTH STF motorboat service AND free STF rowboats */}
           <g>
             <path
               d="M 136 596 C 148 592, 166 598, 184 602 C 202 606, 220 606, 226 614 C 230 622, 214 628, 194 624 C 174 620, 152 618, 138 612 C 128 608, 128 599, 136 596 Z"
@@ -647,12 +660,12 @@ export function KungsledenSketchMap({
               Teusajaure
             </text>
             <text x="234" y="618" textAnchor="start" fontSize="6.3" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice trail (×)" : "Free STF rowboat"}
+              {isWinter ? "Ice trail ×" : "STF Boat · Rowboat"}
             </text>
             {!isWinter && (
               <>
-                <text x="234" y="626" textAnchor="start" fontSize="5.7" fontWeight="600" fill="#64748b" style={{ pointerEvents: "none" }}>or paid motorboat</text>
-                <BoatGlyph x={176} y={608} type="rowboat" />
+                <BoatGlyph x={165} y={606} type="rowboat" />
+                <BoatGlyph x={198} y={614} type="motorboat" />
               </>
             )}
           </g>
@@ -665,13 +678,12 @@ export function KungsledenSketchMap({
               stroke={isWinter ? "#8db3d0" : "#3d7f98"}
               strokeWidth="1.2"
             />
-            {/* Tiny fjord islet */}
             <ellipse cx="322" cy="664" rx="5.5" ry="2.2" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
-            <text x="286" y="694" textAnchor="middle" fontSize="8.5" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="288" y="694" textAnchor="middle" fontSize="8.5" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Lake Langas
             </text>
-            <text x="286" y="704" textAnchor="middle" fontSize="6.2" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "No ferry — marked ice track (×)" : "Bus 93 → Kebnats + M/S Langas ferry"}
+            <text x="288" y="704" textAnchor="middle" fontSize="6.2" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice trail ×" : "Bus · Ferry"}
             </text>
           </g>
 
@@ -692,7 +704,6 @@ export function KungsledenSketchMap({
             <path d="M 0 32 L 16 5 L 28 22 Q 36 28, 44 22 L 56 5 L 72 32 Z" fill={isWinter ? "#d8e5f2" : "#ced5cd"} stroke="#475569" strokeWidth="1.2" strokeLinejoin="round" />
             <path d="M 16 5 L 28 22 L 20 32 L 0 32 Z" fill="rgba(255,255,255,0.62)" />
             <path d="M 56 5 L 64 32 L 72 32 Z" fill="rgba(15,23,42,0.1)" />
-            {/* Hachure ridge lines */}
             <path d="M 19 12 L 23 20 M 49 12 L 53 20 M 53 16 L 57 25" stroke="#475569" strokeWidth="0.6" opacity="0.45" />
           </g>
 
@@ -701,7 +712,6 @@ export function KungsledenSketchMap({
             <path d="M -6 44 L 22 4 L 38 28 L 54 10 L 82 44 Z" fill={isWinter ? "#d1dfee" : "#c9d2cc"} stroke="#475569" strokeWidth="1.25" strokeLinejoin="round" />
             <path d="M 22 4 L 10 44 L -6 44 Z" fill="rgba(255,255,255,0.68)" />
             <path d="M 22 4 L 38 28 L 28 44 L 22 44 Z" fill="rgba(15,23,42,0.1)" />
-            {/* Glacier & Sydtoppen snow cap */}
             <path d="M 13 17 L 22 4 L 30 16 L 23 13 Z" fill="white" />
             <path d="M 48 18 L 54 10 L 60 19 L 54 17 Z" fill="white" opacity="0.88" />
             <path d="M 26 16 L 32 28 M 50 18 L 46 30" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
@@ -709,87 +719,53 @@ export function KungsledenSketchMap({
               Kebnekaise
             </text>
             <text x="38" y="4.5" textAnchor="middle" fontSize="6.4" fontWeight="600" fill="#475569" style={{ fontFamily: FONT_MONO, pointerEvents: "none" }}>
-              2,096 m · Sweden&apos;s roof
+              2,096 m
             </text>
           </g>
 
-          {/* SWEDISH LAPLAND CHARMING LOCAL DETAILS */}
-          {/* 1. Reindeer silhouette + friendly reminder */}
+          {/* SWEDISH LAPLAND ICONS (icons speak for themselves — minimal text!) */}
+          {/* 1. Reindeer silhouette */}
           <g transform="translate(274, 300)" opacity="0.76">
             <path
               d="M -6 4 L -5 -1 L 3 -1 L 5 4 M -3 4 L -3 9 M 3 4 L 3 9 M -5 -1 L -7 -6 M -7 -6 L -10 -5 M -7 -6 L -8 -10 M -8 -10 L -11 -11 M -8 -10 L -6 -12 M -7 -6 L -5 -10"
               fill="none"
               stroke="#5c4632"
-              strokeWidth="1.25"
+              strokeWidth="1.3"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
-            <text x="1" y="18" textAnchor="middle" fontSize="5.6" fontWeight="700" fontStyle="italic" fill="#5c4632" style={{ pointerEvents: "none" }}>
-              reindeer have right of way!
-            </text>
           </g>
 
           {/* 2. Steaming kokkaffe kettle (summer) */}
           {!isWinter && (
-            <g transform="translate(272, 178)" opacity="0.78">
+            <g transform="translate(276, 178)" opacity="0.8">
               <path d="M -5 5 L 5 5 L 4 -1 L -4 -1 Z" fill="#334155" />
               <path d="M -4 2 L -7 0" stroke="#334155" strokeWidth="1.2" strokeLinecap="round" />
               <path d="M -2 -3 Q -3 -6 -1 -8 M 2 -3 Q 3 -6 1 -8" fill="none" stroke="#94a3b8" strokeWidth="0.9" strokeLinecap="round" />
-              <text x="0" y="13.5" textAnchor="middle" fontSize="5.5" fontWeight="700" fontStyle="italic" fill="#5c4632" style={{ pointerEvents: "none" }}>
-                fika &amp; kokkaffe
-              </text>
             </g>
           )}
 
-          {/* 3. Golden cloudberry (hjortron) cluster near Abiskojaure / Kaitumjaure */}
+          {/* 3. Golden cloudberry (hjortron) cluster */}
           {!isWinter && (
-            <g transform="translate(226, 548)" opacity="0.82">
-              <circle cx="0" cy="0" r="2.2" fill="#f59e0b" />
-              <circle cx="2.5" cy="1.8" r="1.9" fill="#d97706" />
-              <circle cx="-2.2" cy="1.8" r="1.9" fill="#fbbf24" />
-              <path d="M -3 5 Q 0 2 3 5" fill="none" stroke="#4f7259" strokeWidth="1.1" />
-              <text x="0" y="12.5" textAnchor="middle" fontSize="5.3" fontWeight="700" fontStyle="italic" fill="#92400e" style={{ pointerEvents: "none" }}>
-                hjortron
-              </text>
+            <g transform="translate(216, 548)" opacity="0.86">
+              <circle cx="0" cy="0" r="2.5" fill="#f59e0b" />
+              <circle cx="2.8" cy="2" r="2.1" fill="#d97706" />
+              <circle cx="-2.4" cy="2" r="2.1" fill="#fbbf24" />
+              <path d="M -3.5 5.5 Q 0 2.5 3.5 5.5" fill="none" stroke="#4f7259" strokeWidth="1.2" />
             </g>
           )}
 
           {/* 4. Traditional Sámi goahti */}
-          <g transform="translate(254, 546)" opacity="0.68">
+          <g transform="translate(246, 548)" opacity="0.72">
             <path d="M -8.5 7.5 L 0 -5.5 L 8.5 7.5 Z" fill="#8b6f4e" stroke="#5c4632" strokeWidth="1" />
             <path d="M -2.2 7.5 L 0 2 L 2.2 7.5" fill="#3f3124" />
             <path d="M -2.8 -7.5 L 0 -4.8 M 2.8 -7.5 L 0 -4.8" stroke="#5c4632" strokeWidth="1" strokeLinecap="round" />
           </g>
 
-          {/* 5. Playful summer mosquito joke */}
-          {!isWinter && (
-            <g transform="translate(216, 188)" opacity="0.56">
-              <circle cx="0" cy="0" r="0.9" fill="#334155" />
-              <circle cx="5" cy="-3" r="0.8" fill="#334155" />
-              <circle cx="3" cy="3" r="0.7" fill="#334155" />
-              <text x="8" y="1" fontSize="5.2" fontWeight="700" fontStyle="italic" fill="#475569" style={{ pointerEvents: "none" }}>
-                bzz!
-              </text>
-            </g>
-          )}
-
-          {/* 6. Reindeer burger celebration label at Nikkaluokta */}
-          {!isWinter && (
-            <text x="342" y="528" textAnchor="middle" fontSize="5.8" fontWeight="700" fontStyle="italic" fill="#92400e" opacity="0.88" style={{ pointerEvents: "none" }}>
-              famous reindeer burger!
-            </text>
-          )}
-
-          {/* Vakkotavare & Kebnats road/ferry nodes */}
-          <g transform="translate(192, 658)">
-            <circle cx="0" cy="0" r="3.6" fill={crossingStroke} stroke="white" strokeWidth="1.5" />
-            <text x="0" y="13.5" textAnchor="middle" fontSize="6.7" fontWeight="700" fill="#334155" paintOrder="stroke" stroke="white" strokeWidth="2.6" style={{ pointerEvents: "none" }}>
-              Vakkotavare
-            </text>
-          </g>
+          {/* 5. Kebnats ferry dock dot */}
           <g transform="translate(242, 660)">
             <circle cx="0" cy="0" r="2.8" fill={crossingStroke} stroke="white" strokeWidth="1.2" />
-            <text x="0" y="-6.5" textAnchor="middle" fontSize="5.6" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke="white" strokeWidth="2" style={{ pointerEvents: "none" }}>
+            <text x="0" y="-6.5" textAnchor="middle" fontSize="5.8" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke="white" strokeWidth="2.2" style={{ pointerEvents: "none" }}>
               Kebnats
             </text>
           </g>
