@@ -709,7 +709,12 @@ export function ExploreTab({
               onChangeSubTab("hikes");
               setShowKungsledenGuide(true);
             }}
-            className="flex flex-col items-center justify-center gap-1 rounded-2xl border border-teal-500/40 bg-teal-600/12 py-2.5 px-1 text-[10.5px] leading-tight font-extrabold text-teal-800 transition-all active:scale-95 dark:border-teal-400/35 dark:bg-teal-500/18 dark:text-teal-200"
+            className="flex flex-col items-center justify-center gap-1 rounded-2xl border py-2.5 px-1 text-[10.5px] leading-tight font-extrabold transition-all active:scale-95"
+            style={{
+              background: "rgba(13, 148, 136, 0.14)",
+              borderColor: "rgba(13, 148, 136, 0.42)",
+              color: "#0d9488",
+            }}
           >
             <KungsledenGateIcon strokeWidth={2.1} className="h-4.5 w-4.5" />
             <span>Kungsleden</span>

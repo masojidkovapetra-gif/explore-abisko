@@ -104,11 +104,13 @@ const SHARED_STAGES: StageItem[] = [
   },
   {
     step: "4",
+    mapPinId: "map-salka-cabin",
     title: "STF Tjäktja → STF Sälka",
     distance: "12 km",
     duration: "4–5 h",
     elevation: "+150 / -315 m",
     difficulty: "Moderate",
+    image: "./images/hut-salka.jpg",
     shared: true,
     note: "The dramatic crest! Climb over rocky Tjäktjapasset (1,150 m) with a shelter hut and wide valley views descending into lush Tjäktjavagge.",
     amenities: [
@@ -119,11 +121,13 @@ const SHARED_STAGES: StageItem[] = [
   },
   {
     step: "5",
+    mapPinId: "map-singi-cabin",
     title: "STF Sälka → STF Singi",
     distance: "12 km",
     duration: "3–4 h",
     elevation: "-100 m",
     difficulty: "Easy–Mod",
+    image: "./images/hut-singi.jpg",
     shared: true,
     isFork: true,
     note: "Easy, open valley walk with braided rivers and huge alpine peaks. Singi is the famous fork — turn east to Nikkaluokta or stay south to Salto!",
@@ -137,11 +141,13 @@ const SHARED_STAGES: StageItem[] = [
 const NIKKALUOKTA_BRANCH: StageItem[] = [
   {
     step: "6",
+    mapPinId: "map-kebnekaise-station",
     title: "STF Singi → STF Kebnekaise",
     distance: "14 km",
     duration: "4–5 h",
     elevation: "+50 / -80 m",
     difficulty: "Moderate",
+    image: "./images/hut-kebnekaise.jpg",
     note: "Branches east off Kungsleden through dramatic Ladtjovagge beneath Sweden's highest mountain. Full mountain station with restaurant, shop & sauna.",
     amenities: [
       { label: "Restaurant", icon: "food" },
@@ -151,11 +157,13 @@ const NIKKALUOKTA_BRANCH: StageItem[] = [
   },
   {
     step: "7",
+    mapPinId: "map-nikkaluokta",
     title: "STF Kebnekaise → Nikkaluokta",
     distance: "19 km",
     duration: "5–6 h",
     elevation: "-220 m",
     difficulty: "Easy–Mod",
+    image: "./images/place-nikkaluokta.jpg",
     note: "Walk through birch forests past Lake Láddjujávri (optional boat saves ~5.5 km). Ends at Nikkaluokta with café, famous reindeer burgers & bus to Kiruna.",
     amenities: [
       { label: "Boat shortcut", icon: "boat" },
@@ -168,11 +176,13 @@ const NIKKALUOKTA_BRANCH: StageItem[] = [
 const SALTOLUOKTA_BRANCH: StageItem[] = [
   {
     step: "6",
+    mapPinId: "map-kaitumjaure-cabin",
     title: "STF Singi → STF Kaitumjaure",
     distance: "13 km",
     duration: "4–5 h",
     elevation: "-130 m",
     difficulty: "Moderate",
+    image: "./images/hut-kaitumjaure.jpg",
     note: "Stays on pure Kungsleden south into quieter valleys with big river crossings and birch slopes. Small scenic cabin with wood-fired sauna.",
     amenities: [
       { label: "No shop", icon: "noshop" },
@@ -181,11 +191,13 @@ const SALTOLUOKTA_BRANCH: StageItem[] = [
   },
   {
     step: "7",
+    mapPinId: "map-teusajaure-cabin",
     title: "STF Kaitumjaure → STF Teusajaure",
     distance: "9 km",
     duration: "3 h",
     elevation: "-90 m",
     difficulty: "Easy–Mod",
+    image: "./images/hut-teusajaure.jpg",
     note: "Short, beautiful forest and ridge walk down to Lake Teusajaure. Cross by free rowboat or STF motorboat (always leave at least one boat on each shore!).",
     amenities: [
       { label: "Row / motorboat", icon: "boat" },
@@ -194,11 +206,13 @@ const SALTOLUOKTA_BRANCH: StageItem[] = [
   },
   {
     step: "8",
+    mapPinId: "map-saltoluokta-station",
     title: "STF Teusajaure → Vakkotavare → Salto",
     distance: "15 km + bus/boat",
     duration: "5–6 h",
     elevation: "+450 / -520 m",
     difficulty: "Challenging",
+    image: "./images/hut-saltoluokta.jpg",
     note: "Steep climb over the mountain plateau and down to the road at Vakkotavare. Catch the bus to Kebnats, then the M/S Langas boat to historic STF Saltoluokta!",
     amenities: [
       { label: "Bus to Kebnats", icon: "bus" },
@@ -453,8 +467,8 @@ export function KungsledenEntryCard({
         {/* Title + dual route chips */}
         <div className="relative mt-5 space-y-2.5 text-white">
           <div>
-            <h2 className="font-display text-[21px] leading-tight font-extrabold drop-shadow-xs">
-              Kungsleden from Abisko
+            <h2 className="font-display text-[24px] leading-tight font-extrabold drop-shadow-xs">
+              Kungsleden
             </h2>
             <p className="mt-0.5 text-[12px] font-medium text-white/84">
               Full multi-day stage guide, elevation &amp; STF huts
@@ -798,25 +812,29 @@ export function KungsledenDetailView({
                     ))}
                   </div>
 
-                  {stage.id && (
+                  {(stage.id || (onLocateOnMap && stage.mapPinId)) && (
                     <div className="flex items-center gap-2 pt-0.5">
-                      <button
-                        type="button"
-                        onClick={() => onOpenHike(stage.id!)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold text-white transition-transform active:scale-95"
-                        style={{ background: meta.accent }}
-                      >
-                        <span>Stage details &amp; GPX</span>
-                        <ArrowUpRight strokeWidth={2.2} className="h-3.5 w-3.5" />
-                      </button>
+                      {stage.id && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenHike(stage.id!)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-[12px] font-bold text-white transition-transform active:scale-95"
+                          style={{ background: meta.accent }}
+                        >
+                          <span>Stage details &amp; GPX</span>
+                          <ArrowUpRight strokeWidth={2.2} className="h-3.5 w-3.5" />
+                        </button>
+                      )}
                       {onLocateOnMap && stage.mapPinId && (
                         <button
                           type="button"
                           onClick={() => onLocateOnMap(stage.mapPinId!)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 py-2 text-[12px] font-bold text-[var(--text-primary)] transition-transform active:scale-95"
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-3.5 py-2 text-[12px] font-bold text-[var(--text-primary)] transition-transform active:scale-95 ${
+                            stage.id ? "" : "flex-1"
+                          }`}
                         >
                           <Compass strokeWidth={2} className="h-3.5 w-3.5" />
-                          <span>Map</span>
+                          <span>{stage.id ? "Map" : "View on Map"}</span>
                         </button>
                       )}
                     </div>

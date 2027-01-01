@@ -201,6 +201,90 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     actionUrl: "https://laktatjakko.se/en/",
     actionLabel: "Station Info",
   },
+  "map-salka-cabin": {
+    image: "./images/hut-salka.jpg",
+    badges: [
+      { label: "835 m Elevation", tone: "accent" },
+      { label: "Shop & Sauna", tone: "easy" },
+      { label: "60 km from Abisko", tone: "neutral" },
+    ],
+    about:
+      "Lively STF mountain cabin in Tjäktjavagge right south of Tjäktjapasset (1,150 m) — the highest pass on Kungsleden. Wood-fired sauna and a well-stocked provisions shop.",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
+  "map-singi-cabin": {
+    image: "./images/hut-singi.jpg",
+    badges: [
+      { label: "720 m Elevation", tone: "accent" },
+      { label: "Route Fork", tone: "moderate" },
+      { label: "No shop", tone: "neutral" },
+    ],
+    about:
+      "The famous fork on the northern Kungsleden: branch east into Ladtjovagge toward Kebnekaise & Nikkaluokta, or continue south on pure Kungsleden toward Saltoluokta.",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
+  "map-kebnekaise-station": {
+    image: "./images/hut-kebnekaise.jpg",
+    badges: [
+      { label: "690 m Elevation", tone: "accent" },
+      { label: "Restaurant & Shop", tone: "easy" },
+      { label: "86 km from Abisko", tone: "neutral" },
+    ],
+    about:
+      "Full-service STF mountain station beneath Sweden's highest peak, Kebnekaise. Offers dining, sauna, gear rental, and comfortable beds before the final walk to Nikkaluokta.",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
+  "map-nikkaluokta": {
+    image: "./images/place-nikkaluokta.jpg",
+    badges: [
+      { label: "470 m Elevation", tone: "accent" },
+      { label: "Bus to Kiruna", tone: "easy" },
+      { label: "105 km total", tone: "neutral" },
+    ],
+    about:
+      "Sámi mountain village at the end of the classic 1-week Abisko–Nikkaluokta hike. Grab a meal at the café and catch Länstrafiken bus Line 92 straight to Kiruna (~1 h).",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
+  "map-kaitumjaure-cabin": {
+    image: "./images/hut-kaitumjaure.jpg",
+    badges: [
+      { label: "580 m Elevation", tone: "accent" },
+      { label: "Sauna · No shop", tone: "neutral" },
+      { label: "85 km from Abisko", tone: "neutral" },
+    ],
+    about:
+      "Quiet, picturesque STF hut south of Singi overlooking Kaitumjaure valley. Bring your own food — pure wilderness calm away from the Kebnekaise crowds.",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
+  "map-teusajaure-cabin": {
+    image: "./images/hut-teusajaure.jpg",
+    badges: [
+      { label: "495 m Elevation", tone: "accent" },
+      { label: "Boat crossing", tone: "moderate" },
+      { label: "No shop", tone: "neutral" },
+    ],
+    about:
+      "Scenic lakeside cabins beside Lake Teusajaure. Cross to the southern shore by free STF rowboat (leave at least one boat on each side) or book a motorboat crossing.",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
+  "map-saltoluokta-station": {
+    image: "./images/hut-saltoluokta.jpg",
+    badges: [
+      { label: "390 m Elevation", tone: "accent" },
+      { label: "M/S Langas Boat", tone: "easy" },
+      { label: "109 km total", tone: "neutral" },
+    ],
+    about:
+      "Historic timber STF mountain station across Lake Langas. Reached via the Vakkotavare bus to Kebnats pier and a scenic boat ride — renowned for warm hospitality, dining, and sauna.",
+    actionUrl: "https://www.swedishtouristassociation.com/trails/kungsleden/",
+    actionLabel: "STF Info",
+  },
   "map-bjorkliden-lifts": {
     image: "./images/place-bjorkliden.jpg",
     badges: [
