@@ -1871,7 +1871,7 @@ export function TodayTab({
             onClick={() => onOpenExplore("activities")}
             className="shrink-0 rounded-full border border-sky-600/25 bg-sky-600/12 px-3 py-1.5 text-[11.5px] font-bold text-sky-700 transition-transform active:scale-95 dark:text-sky-300"
           >
-            All {ACTIVITIES.length} →
+            All →
           </button>
         </div>
 
@@ -1940,7 +1940,7 @@ export function TodayTab({
             onClick={() => onOpenExplore("eat")}
             className="shrink-0 rounded-full border border-amber-700/25 bg-amber-600/12 px-3 py-1.5 text-[11.5px] font-bold text-amber-800 transition-transform active:scale-95 dark:text-amber-300"
           >
-            All {EAT_PLACES.length} →
+            All →
           </button>
         </div>
 
@@ -2108,7 +2108,7 @@ export function TodayTab({
                 Find Your Own Abisko
               </h2>
               <p className="mt-0.5 text-[12px] text-[var(--text-secondary)]">
-                Quiet places and local rituals — tap any photo to read more
+                Quiet places and local rituals
               </p>
             </div>
 
