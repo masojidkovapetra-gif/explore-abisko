@@ -320,7 +320,7 @@ async function fetchAbiskoConditions() {
     abiskoAi = {
       capturedAtUtc: Number.isFinite(capturedMs) ? new Date(capturedMs).toISOString() : null,
       ageMinutes,
-      isFresh: ageMinutes <= 30,
+      isFresh: ageMinutes <= 50,
       arc,
       discrete,
       diffuse,
@@ -335,19 +335,20 @@ async function fetchAbiskoConditions() {
   }
 
   // STRONG AURORA ONLY (never faint horizon glow, never daytime, never overcast):
-  // 1. Sky truly dark (sun <= -10 deg) and camera not reporting Dusk/Dawn
-  // 2. Sky clear or mostly clear (blocking low+mid clouds <= 45%) and camera not mostly cloudy
-  // 3. When fresh Abisko AI camera data exists (<=30 min old), require REAL optical detection:
-  //    - Arc + Discrete >= 55%, OR Arc + Discrete + Diffuse >= 75%
-  //    Otherwise fall back to strict solar wind storm conditions.
+  // 1. Sky truly dark (sun <= -10 deg) and camera not reporting Dusk/Dawn/bright sky
+  // 2. When fresh Abisko AI camera data exists (<=50 min old), trust real optical detection:
+  //    - Arc + Discrete >= 50%, OR Arc + Discrete + Diffuse >= 70%
+  //    This overrides MET Norway cloud guesses that often miss Abisko's Blue Hole microclimate.
+  //    Otherwise fall back to strict solar wind storm + clear sky conditions.
   const cameraFresh = Boolean(abiskoAi?.isFresh);
   const cameraTooBright = cameraFresh && (abiskoAi.duskDawn >= 40 || abiskoAi.auroraBright >= 40);
   const cameraTooCloudy = cameraFresh && abiskoAi.cloudy >= 55;
   const cameraConfirmedStrong =
     cameraFresh &&
-    (abiskoAi.strongArcDiscretePct >= 55 || abiskoAi.visibleAuroraPct >= 75);
+    !cameraTooBright &&
+    (abiskoAi.strongArcDiscretePct >= 50 || abiskoAi.visibleAuroraPct >= 70);
 
-  const skiesClearEnough = blockingCloud <= 45 && !cameraTooCloudy;
+  const skiesClearEnough = cameraConfirmedStrong || (blockingCloud <= 45 && !cameraTooCloudy);
   const strongSolar =
     bz !== null &&
     (bz <= -7.5 ||
@@ -453,7 +454,9 @@ async function runAuroraCheck() {
 
     const payload = {
       title: "Strong Aurora Over Abisko!",
-      body: `Clear dark sky (${conditions.clouds.openSkyPct}% open) & strong activity${metricBits ? ` (${metricBits})` : ""}. Step outside and look up!`,
+      body: conditions.cameraConfirmedStrong
+        ? `Seen live on the Abisko all-sky camera (Arc ${conditions.abiskoAi.arc}%, Discrete ${conditions.abiskoAi.discrete}%${metricBits ? ` · ${metricBits}` : ""}). Step outside and look up!`
+        : `Clear dark sky (${conditions.clouds.openSkyPct}% open) & strong activity${metricBits ? ` (${metricBits})` : ""}. Step outside and look up!`,
       tag: "explore-abisko-strong-aurora",
       url: "./?tab=aurora",
     };
