@@ -1092,4 +1092,537 @@ export function AbiskoTimelineSvg() {
   );
 }
 
+/**
+ * Illustrated "Blue Hole" rain-shadow microclimate diagram for Nature -> Aurora Lore.
+ * Shows Atlantic moisture rising over the Scandes (snowing on Riksgränsen) then clearing over Abisko under aurora.
+ */
+export function BlueHoleMicroclimateSvg() {
+  return (
+    <svg
+      viewBox="0 0 360 144"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Diagram of Abisko's Blue Hole rain shadow: Atlantic moist clouds drop snow on the west side over Riksgränsen, then clear up over Abisko revealing Northern Lights"
+    >
+      <defs>
+        <linearGradient id="bh-sky" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#1E293B" />
+          <stop offset="48%" stopColor="#0E2C4A" />
+          <stop offset="100%" stopColor="#07192C" />
+        </linearGradient>
+        <linearGradient id="bh-aurora" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#34D399" stopOpacity="0" />
+          <stop offset="35%" stopColor="#34D399" stopOpacity="0.72" />
+          <stop offset="72%" stopColor="#5EEAD4" stopOpacity="0.58" />
+          <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="144" rx="16" fill="url(#bh-sky)" />
+
+      {/* Clear Blue Hole Aurora ribbon on east side */}
+      <path
+        d="M172 34 C 218 14, 272 44, 344 20"
+        fill="none"
+        stroke="url(#bh-aurora)"
+        strokeWidth="12"
+        strokeLinecap="round"
+      />
+      <circle cx="242" cy="18" r="1.4" fill="#E0F2FE" />
+      <circle cx="294" cy="16" r="1.2" fill="#E0F2FE" />
+      <circle cx="328" cy="44" r="1.1" fill="#A7F3D0" />
+      <circle cx="212" cy="48" r="1.2" fill="#E0F2FE" />
+
+      {/* Dashed oval highlighting the clear "Blue Hole" */}
+      <ellipse
+        cx="266"
+        cy="66"
+        rx="66"
+        ry="24"
+        fill="rgba(56, 189, 248, 0.08)"
+        stroke="rgba(110, 231, 183, 0.45)"
+        strokeWidth="1.2"
+        strokeDasharray="4 3"
+      />
+
+      {/* Heavy Atlantic clouds on the west side */}
+      <g fill="#94A3B8" opacity="0.82">
+        <ellipse cx="46" cy="42" rx="30" ry="13" />
+        <ellipse cx="72" cy="36" rx="28" ry="14" />
+        <ellipse cx="102" cy="44" rx="26" ry="12" />
+        <ellipse cx="128" cy="52" rx="20" ry="9" opacity="0.55" />
+      </g>
+
+      {/* Snowfall dots west of the ridge */}
+      <g fill="#E0F2FE" opacity="0.75">
+        <circle cx="52" cy="64" r="1.5" />
+        <circle cx="66" cy="74" r="1.5" />
+        <circle cx="84" cy="66" r="1.4" />
+        <circle cx="98" cy="78" r="1.5" />
+        <circle cx="76" cy="88" r="1.4" />
+      </g>
+
+      {/* Airflow arrow curving over peak & drying downward */}
+      <path
+        d="M16 58 C 72 52, 114 48, 152 54 C 194 60, 212 88, 250 92"
+        fill="none"
+        stroke="#7DD3FC"
+        strokeWidth="1.5"
+        strokeDasharray="3 3"
+      />
+      <polygon points="254,92 246,88 247,96" fill="#7DD3FC" />
+
+      {/* Mountain ridge (Scandes / Riksgränsen -> Abisko valley -> Torneträsk) */}
+      <path
+        d="M0 144 L0 108 L 54 96 L 116 62 Q 134 50, 152 64 L 204 102 L 360 104 L 360 144 Z"
+        fill="#0B1929"
+      />
+      <path
+        d="M0 108 L 54 96 L 116 62 Q 134 50, 152 64 L 204 102 L 360 104"
+        fill="none"
+        stroke="rgba(186, 230, 253, 0.5)"
+        strokeWidth="1.5"
+      />
+
+      {/* Torneträsk strip */}
+      <rect x="278" y="103" width="82" height="10" fill="#0369A1" opacity="0.85" />
+
+      <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontWeight="700">
+        <text x="64" y="21" textAnchor="middle" fill="#CBD5E1" fontSize="8">
+          Atlantic clouds
+        </text>
+        <text x="64" y="124" textAnchor="middle" fill="#BAE6FD" fontSize="8">
+          Riksgränsen
+        </text>
+        <text x="64" y="134" textAnchor="middle" fill="#94A3B8" fontSize="6.9">
+          &gt;1,000 mm/yr snow
+        </text>
+
+        <text x="136" y="45" textAnchor="middle" fill="#E0F2FE" fontSize="7.4">
+          1,500 m
+        </text>
+
+        <text x="266" y="65" textAnchor="middle" fill="#A7F3D0" fontSize="9">
+          “Blue Hole”
+        </text>
+        <text x="266" y="75" textAnchor="middle" fill="#BAE6FD" fontSize="7.2">
+          Dry sinking air clears sky
+        </text>
+
+        <text x="266" y="124" textAnchor="middle" fill="#5EEAD4" fontSize="8.2">
+          Abisko · ~300 mm/yr
+        </text>
+        <text x="266" y="134" textAnchor="middle" fill="#94A3B8" fontSize="6.9">
+          Sweden&apos;s driest valley
+        </text>
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Illustrated Circular Eight Sámi Seasons Sun-Wheel for Nature -> Sámi.
+ * Highlights the active season wedge respectfully and clearly.
+ */
+export function SamiEightSeasonsWheelSvg({
+  season = "winter",
+}: {
+  season?: "winter" | "spring" | "summer" | "autumn";
+}) {
+  const cx = 180;
+  const cy = 78;
+  const rOut = 60;
+  const rIn = 23;
+
+  const wedges: {
+    sami: string;
+    months: string;
+    match: string[];
+    fill: string;
+    labelR: number;
+  }[] = [
+    { sami: "Dálvi", months: "Dec–Feb", match: ["winter"], fill: "#38BDF8", labelR: 78 },
+    { sami: "Giđđadálvi", months: "Mar–Apr", match: ["spring"], fill: "#7DD3FC", labelR: 80 },
+    { sami: "Giđđa", months: "May", match: ["spring"], fill: "#5EEAD4", labelR: 76 },
+    { sami: "Giđđageassi", months: "Jun", match: ["summer"], fill: "#4ADE80", labelR: 80 },
+    { sami: "Geassi", months: "Jul", match: ["summer"], fill: "#FACC15", labelR: 76 },
+    { sami: "Čakčageassi", months: "Aug", match: ["summer", "autumn"], fill: "#FB923C", labelR: 80 },
+    { sami: "Čakča", months: "Sep–Oct", match: ["autumn"], fill: "#F87171", labelR: 76 },
+    { sami: "Čakčadálvi", months: "Nov", match: ["autumn", "winter"], fill: "#818CF8", labelR: 80 },
+  ];
+
+  const polar = (r: number, deg: number) => {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  };
+
+  return (
+    <svg
+      viewBox="0 0 360 156"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Circular wheel of the Eight Sámi Seasons with the current season highlighted"
+    >
+      <rect width="360" height="156" rx="16" fill="#0E2439" />
+
+      {wedges.map((w, i) => {
+        const a0 = i * 45 - 22.5;
+        const a1 = a0 + 45;
+        const active = w.match.includes(season);
+        const [x0, y0] = polar(rOut, a0);
+        const [x1, y1] = polar(rOut, a1);
+        const [x2, y2] = polar(rIn, a1);
+        const [x3, y3] = polar(rIn, a0);
+        const path = `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${rOut} ${rOut} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)} A ${rIn} ${rIn} 0 0 0 ${x3.toFixed(1)} ${y3.toFixed(1)} Z`;
+
+        const midDeg = i * 45;
+        const [lx, ly] = polar(w.labelR, midDeg);
+        const anchor =
+          midDeg > 20 && midDeg < 160
+            ? "start"
+            : midDeg > 200 && midDeg < 340
+              ? "end"
+              : "middle";
+
+        return (
+          <g key={w.sami}>
+            <path
+              d={path}
+              fill={w.fill}
+              fillOpacity={active ? 0.92 : 0.28}
+              stroke="#0E2439"
+              strokeWidth="2"
+            />
+            <text
+              x={lx}
+              y={ly - 1}
+              textAnchor={anchor}
+              fill={active ? "#F8FAFC" : "#94A3B8"}
+              fontFamily="ui-sans-serif, system-ui, sans-serif"
+              fontSize="7.4"
+              fontWeight={active ? "800" : "600"}
+            >
+              {w.sami}
+            </text>
+            <text
+              x={lx}
+              y={ly + 7.5}
+              textAnchor={anchor}
+              fill={active ? w.fill : "#64748B"}
+              fontFamily="ui-sans-serif, system-ui, sans-serif"
+              fontSize="6.3"
+              fontWeight="700"
+            >
+              {w.months}
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Center sun/compass emblem */}
+      <circle cx={cx} cy={cy} r="17" fill="#0B1929" stroke="#FBBF24" strokeWidth="1.6" />
+      <text
+        x={cx}
+        y={cy + 3}
+        textAnchor="middle"
+        fill="#FDE68A"
+        fontFamily="ui-sans-serif, system-ui, sans-serif"
+        fontSize="8"
+        fontWeight="800"
+      >
+        Sápmi
+      </text>
+    </svg>
+  );
+}
+
+/**
+ * Illustrated 24-Hour Polar Daylight & Aurora Darkness Curve at 68.35° N for Nature -> Seasons.
+ */
+export function ArcticDaylightChartSvg({
+  season = "winter",
+}: {
+  season?: "winter" | "spring" | "summer" | "autumn";
+}) {
+  // Hours of daylight per month at Abisko (68.35° N): approximate astronomical curve
+  const months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+  const hours = [1.5, 7.5, 12, 16.5, 22, 24, 24, 18.5, 13.5, 9, 3.5, 0];
+  const x0 = 28;
+  const x1 = 338;
+  const yTop = 26;
+  const yBot = 112;
+
+  const pts = hours.map((h, i) => {
+    const x = x0 + (i / 11) * (x1 - x0);
+    const y = yBot - (h / 24) * (yBot - yTop);
+    return { x, y, h, m: months[i] };
+  });
+
+  const lineD = pts
+    .map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+    .join(" ");
+  const areaD = `${lineD} L ${x1} ${yBot} L ${x0} ${yBot} Z`;
+
+  const markerX =
+    season === "winter"
+      ? x0 + (0.2 / 11) * (x1 - x0)
+      : season === "spring"
+        ? x0 + (2.5 / 11) * (x1 - x0)
+        : season === "summer"
+          ? x0 + (5.5 / 11) * (x1 - x0)
+          : x0 + (8.5 / 11) * (x1 - x0);
+
+  return (
+    <svg
+      viewBox="0 0 360 136"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Annual daylight curve in Abisko at 68.35° N showing Polar Night (0 h in Dec), Equinoxes (12 h in Mar/Sep), and Midnight Sun (24 h in Jun–Jul)"
+    >
+      <defs>
+        <linearGradient id="dl-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0E2C4A" />
+          <stop offset="100%" stopColor="#091726" />
+        </linearGradient>
+        <linearGradient id="dl-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FDE047" stopOpacity="0.62" />
+          <stop offset="55%" stopColor="#38BDF8" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#1E3A8A" stopOpacity="0.12" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="136" rx="16" fill="url(#dl-bg)" />
+
+      {/* Horizontal hour guides */}
+      {[24, 12, 0].map((h) => {
+        const y = yBot - (h / 24) * (yBot - yTop);
+        return (
+          <g key={h}>
+            <line
+              x1={x0}
+              y1={y}
+              x2={x1}
+              y2={y}
+              stroke="rgba(226, 232, 240, 0.16)"
+              strokeDasharray={h === 12 ? "3 3" : undefined}
+            />
+            <text
+              x={x0 - 5}
+              y={y + 3}
+              textAnchor="end"
+              fill="#94A3B8"
+              fontFamily="ui-sans-serif, system-ui, sans-serif"
+              fontSize="7"
+              fontWeight="700"
+            >
+              {h}h
+            </text>
+          </g>
+        );
+      })}
+
+      {/* Daylight area & stroke */}
+      <path d={areaD} fill="url(#dl-fill)" />
+      <path d={lineD} fill="none" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+
+      {/* Active season indicator line */}
+      <line
+        x1={markerX}
+        y1={yTop - 6}
+        x2={markerX}
+        y2={yBot}
+        stroke="#5EEAD4"
+        strokeWidth="1.6"
+        strokeDasharray="3 2"
+      />
+      <circle cx={markerX} cy={yTop - 6} r="3.2" fill="#5EEAD4" />
+
+      {/* Labels */}
+      <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontWeight="700">
+        <text x="184" y="18" textAnchor="middle" fill="#FEF08A" fontSize="8.2">
+          Midnight Sun (24 h · late May–mid Jul)
+        </text>
+        <text x="56" y="102" textAnchor="middle" fill="#7DD3FC" fontSize="7.2">
+          Polar Night
+        </text>
+        <text x="314" y="102" textAnchor="middle" fill="#7DD3FC" fontSize="7.2">
+          Polar Night
+        </text>
+
+        {pts.map((p, i) => (
+          <text
+            key={i}
+            x={p.x}
+            y="126"
+            textAnchor="middle"
+            fill="#CBD5E1"
+            fontSize="7.4"
+          >
+            {p.m}
+          </text>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Illustrated Arctic Wildlife Habitat Strip for Nature -> Wildlife.
+ */
+export function ArcticHabitatsStripSvg() {
+  const bands = [
+    { x: 10, label: "Lake", elev: "341 m", species: "Arctic char", color: "#0EA5E9" },
+    { x: 96, label: "Birch", elev: "400–600 m", species: "Moose · Ptarmigan", color: "#10B981" },
+    { x: 182, label: "Fell", elev: "600–1,000 m", species: "Reindeer · Fox", color: "#F59E0B" },
+    { x: 268, label: "Peaks", elev: "1,000+ m", species: "Golden eagle", color: "#818CF8" },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 360 92"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Four Abisko wildlife habitats from Lake Torneträsk up through birch forest, open fell, and alpine peaks"
+    >
+      <rect width="360" height="92" rx="16" fill="#0B1D31" />
+      {bands.map((b) => (
+        <g key={b.label}>
+          <rect
+            x={b.x}
+            y="12"
+            width="80"
+            height="68"
+            rx="11"
+            fill={b.color}
+            fillOpacity="0.16"
+            stroke={b.color}
+            strokeOpacity="0.45"
+            strokeWidth="1.2"
+          />
+          <text
+            x={b.x + 40}
+            y="31"
+            textAnchor="middle"
+            fill={b.color}
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+            fontSize="10"
+            fontWeight="800"
+          >
+            {b.label}
+          </text>
+          <text
+            x={b.x + 40}
+            y="45"
+            textAnchor="middle"
+            fill="#CBD5E1"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+            fontSize="7"
+            fontWeight="700"
+          >
+            {b.elev}
+          </text>
+          <text
+            x={b.x + 40}
+            y="65"
+            textAnchor="middle"
+            fill="#F8FAFC"
+            fontFamily="ui-sans-serif, system-ui, sans-serif"
+            fontSize="7.4"
+            fontWeight="700"
+          >
+            {b.species}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Illustrated Alpine Elevation Vegetation Zones along Mt. Njullá for Nature -> Flora.
+ */
+export function AlpineElevationZonesSvg() {
+  return (
+    <svg
+      viewBox="0 0 360 128"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Vegetation zones climbing Mt. Njullá: Mountain Birch Forest (340–600 m), Willow & Cloudberry Mires (600–800 m), and Bare Alpine Tundra (800–1,169 m)"
+    >
+      <defs>
+        <linearGradient id="fl-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0E2C4A" />
+          <stop offset="100%" stopColor="#1B4D74" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="128" rx="16" fill="url(#fl-sky)" />
+
+      {/* Three elevation bands ascending left -> right */}
+      <path
+        d="M0 128 L0 98 L 128 84 L 128 128 Z"
+        fill="#14532D"
+        opacity="0.88"
+      />
+      <path
+        d="M128 128 L128 84 L 242 56 L 242 128 Z"
+        fill="#854D0E"
+        opacity="0.84"
+      />
+      <path
+        d="M242 128 L242 56 Q 286 24, 324 38 L 360 56 L 360 128 Z"
+        fill="#334155"
+        opacity="0.92"
+      />
+
+      {/* Snow/highlight rim */}
+      <path
+        d="M0 98 L 128 84 L 242 56 Q 286 24, 324 38 L 360 56"
+        fill="none"
+        stroke="rgba(224, 242, 254, 0.55)"
+        strokeWidth="1.6"
+      />
+
+      {/* Zone divider dashed lines */}
+      <line x1="128" y1="22" x2="128" y2="128" stroke="rgba(226,232,240,0.22)" strokeDasharray="3 3" />
+      <line x1="242" y1="16" x2="242" y2="128" stroke="rgba(226,232,240,0.22)" strokeDasharray="3 3" />
+
+      <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontWeight="700">
+        <text x="64" y="42" textAnchor="middle" fill="#86EFAC" fontSize="8.8">
+          Birch Forest
+        </text>
+        <text x="64" y="54" textAnchor="middle" fill="#DCFCE7" fontSize="7.4">
+          340–600 m
+        </text>
+        <text x="64" y="112" textAnchor="middle" fill="#F0FDF4" fontSize="7.2">
+          Crowberry · Dwarf birch
+        </text>
+
+        <text x="185" y="32" textAnchor="middle" fill="#FDE047" fontSize="8.8">
+          Mire &amp; Willow
+        </text>
+        <text x="185" y="44" textAnchor="middle" fill="#FEF9C3" fontSize="7.4">
+          600–800 m
+        </text>
+        <text x="185" y="102" textAnchor="middle" fill="#FEFCE8" fontSize="7.2">
+          Cloudberry · Lichen
+        </text>
+
+        <text x="301" y="20" textAnchor="middle" fill="#BAE6FD" fontSize="8.8">
+          Alpine Tundra
+        </text>
+        <text x="301" y="31" textAnchor="middle" fill="#E0F2FE" fontSize="7.4">
+          800–1,169 m
+        </text>
+        <text x="301" y="88" textAnchor="middle" fill="#F8FAFC" fontSize="7.2">
+          Mountain avens
+        </text>
+        <text x="301" y="99" textAnchor="middle" fill="#F8FAFC" fontSize="7.2">
+          Orchids · Saxifrage
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 

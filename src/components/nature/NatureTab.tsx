@@ -49,8 +49,13 @@ import {
 import {
   AbiskoParkZonesSvg,
   AbiskoTimelineSvg,
+  AlpineElevationZonesSvg,
+  ArcticDaylightChartSvg,
+  ArcticHabitatsStripSvg,
+  BlueHoleMicroclimateSvg,
   LapportenCrossSectionSvg,
   SamiDuodjiRibbon,
+  SamiEightSeasonsWheelSvg,
   TornetraskDepthSvg,
 } from "@/components/today/ArcticGraphics";
 
@@ -482,12 +487,31 @@ export function NatureTab({
             })}
           </div>
 
-          <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] leading-snug text-[var(--text-secondary)]">
-            <strong className="font-bold text-[var(--season-primary)]">
-              {season.shortName}:{" "}
-            </strong>
-            {SEASON_WILDLIFE_INTRO[activeSeason]}
-          </p>
+          <article className="surface-card space-y-2.5 p-3.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <ReindeerNatureIcon strokeWidth={2} className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h2 className="font-display text-[15px] leading-tight font-extrabold text-[var(--text-primary)]">
+                  Where to Spot Wildlife
+                </h2>
+                <p className="text-[10.5px] text-[var(--text-muted)]">
+                  From frozen Torneträsk to alpine ridges
+                </p>
+              </div>
+            </div>
+            <ArcticHabitatsStripSvg />
+            <p className="text-[11.5px] leading-snug text-[var(--text-secondary)]">
+              <strong className="font-bold text-[var(--season-primary)]">
+                {season.shortName}:{" "}
+              </strong>
+              {SEASON_WILDLIFE_INTRO[activeSeason]}
+            </p>
+          </article>
 
           {filteredAnimals.map((animal, idx) => {
             const isOpen = expandedId === animal.id;
@@ -615,12 +639,31 @@ export function NatureTab({
       {/* 2. FLORA — Featured Hero + Compact Scannable Alpine Plants */}
       {topic === "flowers" && (
         <section className="space-y-2.5" aria-label="Arctic flora">
-          <p className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] leading-snug text-[var(--text-secondary)]">
-            <strong className="font-bold text-[var(--season-primary)]">
-              {season.shortName} flora:{" "}
-            </strong>
-            {SEASON_FLORA_INTRO[activeSeason]}
-          </p>
+          <article className="surface-card space-y-2.5 p-3.5">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <CloudberryIcon strokeWidth={2} className="h-4.5 w-4.5" />
+              </span>
+              <div>
+                <h2 className="font-display text-[15px] leading-tight font-extrabold text-[var(--text-primary)]">
+                  Elevation Zones on Mt. Njullá
+                </h2>
+                <p className="text-[10.5px] text-[var(--text-muted)]">
+                  Why lime-rich slate grows rare Arctic orchids
+                </p>
+              </div>
+            </div>
+            <AlpineElevationZonesSvg />
+            <p className="text-[11.5px] leading-snug text-[var(--text-secondary)]">
+              <strong className="font-bold text-[var(--season-primary)]">
+                {season.shortName} flora:{" "}
+              </strong>
+              {SEASON_FLORA_INTRO[activeSeason]}
+            </p>
+          </article>
 
           {inSeasonFlora.map((plant, idx) =>
             renderFloraCard(plant, false, idx === 0)
@@ -1047,61 +1090,48 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 5. NORTHERN LIGHTS — SCIENCE & SÁMI SKY LORE */}
+      {/* 5. NORTHERN LIGHTS — BLUE HOLE DIAGRAM, ALTITUDE CURTAIN & SÁMI SKY LORE */}
       {topic === "aurora" && (
         <section
-          className="space-y-3"
+          className="space-y-3.5"
           aria-label="Northern Lights science and legends"
         >
-          {/* Season sky note */}
-          <div
-            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
-            style={{ borderLeftColor: "var(--season-primary)" }}
-          >
-            <strong className="font-extrabold text-[var(--season-primary)]">
-              {season.shortName} sky:{" "}
-            </strong>
-            {activeSeason === "summer"
-              ? "During Midnight Sun (late May – mid-July), aurora still forms 100 km overhead — it's simply hidden by 24-hour daylight until dark nights return in late August."
-              : activeSeason === "spring"
-                ? "Clear spring nights still bring brilliant aurora through late March — after mid-April, skies stay too bright."
-                : activeSeason === "autumn"
-                  ? "Dark skies return from late August — autumn offers the rare magic of Northern Lights reflecting on ice-free Lake Torneträsk."
-                  : "Peak dark-sky season — Abisko's dry Blue Hole microclimate gives some of the clearest aurora viewing odds on Earth."}
-          </div>
-
-          {/* Hero photo card */}
-          <article className="surface-card overflow-hidden">
-            <div className="relative h-52 w-full overflow-hidden">
-              <img
-                src="./images/activity-aurora-tour.jpg"
-                alt="Northern Lights glowing over Abisko"
-                loading="lazy"
-                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(7,15,24,0.18) 15%, rgba(7,15,24,0.88) 100%)",
-                }}
-              />
-              <span className="mono-num absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1 text-[10px] font-bold text-emerald-200 ring-1 ring-emerald-300/25 backdrop-blur-md">
-                <Sparkles strokeWidth={2.2} className="h-3 w-3" />
-                <span>Guovssahasat · 68°N</span>
+          {/* 1. Illustrated Blue Hole Microclimate Overview Card */}
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <AuroraCurtainIcon strokeWidth={2} className="h-5 w-5" />
               </span>
-              <div className="absolute inset-x-4 bottom-3.5 text-white">
-                <h2 className="font-display text-xl leading-tight font-extrabold text-white">
-                  Science, Blue Hole &amp; Guovssahas
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Abisko&apos;s &ldquo;Blue Hole&rdquo; Sky
                 </h2>
-                <p className="mt-0.5 text-[11.5px] text-white/85">
-                  Solar wind physics &amp; Sámi sky traditions in Lapland
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Sámi: <em>Guovssahasat</em> · Why clear skies form over 68°N
                 </p>
               </div>
             </div>
+
+            <BlueHoleMicroclimateSvg />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              <strong className="font-bold text-[var(--season-primary)]">
+                {season.shortName} sky:{" "}
+              </strong>
+              {activeSeason === "summer"
+                ? "During Midnight Sun (late May – mid-July), aurora still forms 100 km overhead — it's simply hidden by 24-hour daylight until dark nights return in late August."
+                : activeSeason === "spring"
+                  ? "Clear spring nights still bring brilliant aurora through late March — after mid-April, skies stay too bright."
+                  : activeSeason === "autumn"
+                    ? "Dark skies return from late August — autumn offers the rare magic of Northern Lights reflecting on ice-free Lake Torneträsk."
+                    : "Peak dark-sky season — Abisko's dry Blue Hole microclimate gives some of the clearest aurora viewing odds on Earth."}
+            </p>
           </article>
 
-          {/* Atmospheric Altitude Curtain Diagram (dark twilight night-sky card) */}
+          {/* 2. Atmospheric Altitude Curtain Diagram (dark twilight night-sky card) */}
           <div
             className="relative overflow-hidden rounded-[22px] border p-4 text-white shadow-sm"
             style={{
@@ -1142,10 +1172,10 @@ export function NatureTab({
                   borderColor: "rgba(251,113,133,0.32)",
                 }}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.9)]" />
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-bold text-white leading-tight">
+                    <p className="text-[12.5px] leading-tight font-bold text-white">
                       Rare Red
                     </p>
                     <p className="text-[10.5px] text-rose-100/75">
@@ -1167,10 +1197,10 @@ export function NatureTab({
                   borderColor: "rgba(110,231,183,0.42)",
                 }}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,0.95)]" />
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-bold text-white leading-tight">
+                    <p className="text-[12.5px] leading-tight font-bold text-white">
                       Classic Green
                     </p>
                     <p className="text-[10.5px] text-emerald-100/80">
@@ -1192,13 +1222,13 @@ export function NatureTab({
                   borderColor: "rgba(216,180,254,0.34)",
                 }}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-fuchsia-300 shadow-[0_0_10px_rgba(232,121,249,0.9)]" />
                   <div className="min-w-0">
-                    <p className="text-[12.5px] font-bold text-white leading-tight">
+                    <p className="text-[12.5px] leading-tight font-bold text-white">
                       Pink Fringe
                     </p>
-                    <p className="text-[10.5px] text-fuchsia-100/75">
+                    <p className="text-[10px] text-fuchsia-100/75">
                       Fast nitrogen · lower edge
                     </p>
                   </div>
@@ -1224,85 +1254,148 @@ export function NatureTab({
             </svg>
           </div>
 
-          {/* 3 Distinct Visual Story Cards */}
-          <div className="space-y-2.5">
-            {AURORA_NATURE_TOPICS.map((entry) => {
-              const isOpen = expandedId === entry.id;
-              const styleMap: Record<
-                string,
-                { Icon: AbiskoIconComponent; bg: string; fg: string }
-              > = {
-                "aurora-science": {
-                  Icon: Sparkles,
-                  bg: "rgba(16, 185, 129, 0.13)",
-                  fg: "#047857",
-                },
-                "aurora-blue-hole": {
-                  Icon: Wind,
-                  bg: "rgba(14, 116, 144, 0.13)",
-                  fg: "#0e7490",
-                },
-                "aurora-sami-legends": {
-                  Icon: MoonStar,
-                  bg: "rgba(126, 34, 206, 0.12)",
-                  fg: "#7e22ce",
-                },
-              };
-              const visual = styleMap[entry.id] ?? {
-                Icon: Sparkles,
-                bg: "color-mix(in srgb, var(--season-primary) 12%, transparent 88%)",
-                fg: "var(--season-primary)",
-              };
-              const TopicIcon = visual.Icon;
+          {/* 3. Unified Hero-Photo Science & Lore Card */}
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-40 w-full overflow-hidden">
+              <img
+                src="./images/activity-aurora-tour.jpg"
+                alt="Northern Lights glowing over Abisko"
+                loading="lazy"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(7,15,24,0.12) 25%, rgba(7,15,24,0.86) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="text-base font-extrabold text-white">
+                  Science, Blue Hole &amp; Guovssahas
+                </h2>
+                <p className="text-[11px] text-white/82">
+                  Solar wind physics &amp; Sámi sky traditions in Lapland
+                </p>
+              </div>
+            </div>
 
-              return (
-                <article key={entry.id} className="surface-card overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(entry.id)}
-                    aria-expanded={isOpen}
-                    className="flex w-full items-center gap-3 p-3.5 text-left"
-                  >
-                    <span
-                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                      style={{ background: visual.bg, color: visual.fg }}
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {AURORA_NATURE_TOPICS.map((entry) => {
+                const isOpen = expandedId === entry.id;
+                const styleMap: Record<
+                  string,
+                  { Icon: AbiskoIconComponent; bg: string; fg: string }
+                > = {
+                  "aurora-science": {
+                    Icon: Sparkles,
+                    bg: "rgba(16, 185, 129, 0.13)",
+                    fg: "#047857",
+                  },
+                  "aurora-blue-hole": {
+                    Icon: Wind,
+                    bg: "rgba(14, 116, 144, 0.13)",
+                    fg: "#0e7490",
+                  },
+                  "aurora-sami-legends": {
+                    Icon: MoonStar,
+                    bg: "rgba(126, 34, 206, 0.12)",
+                    fg: "#7e22ce",
+                  },
+                };
+                const visual = styleMap[entry.id] ?? {
+                  Icon: Sparkles,
+                  bg: "var(--season-primary-soft)",
+                  fg: "var(--season-primary)",
+                };
+                const TopicIcon = visual.Icon;
+
+                return (
+                  <div key={entry.id} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(entry.id)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center gap-3 text-left"
                     >
-                      <TopicIcon strokeWidth={2} className="h-[18px] w-[18px]" />
-                    </span>
-                    <div className="min-w-0 flex-1">
                       <span
-                        className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
                         style={{ background: visual.bg, color: visual.fg }}
                       >
-                        {entry.tag}
+                        <TopicIcon strokeWidth={2} className="h-4 w-4" />
                       </span>
-                      <p className="mt-1 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
-                        {entry.title}
+                      <div className="min-w-0 flex-1">
+                        <span
+                          className="mono-num text-[9.5px] font-bold uppercase tracking-wider"
+                          style={{ color: visual.fg }}
+                        >
+                          {entry.tag}
+                        </span>
+                        <p className="mt-0.5 font-bold text-[var(--text-primary)]">
+                          {entry.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {entry.body}
                       </p>
-                    </div>
-                    <span className="shrink-0 text-[var(--text-muted)]">
-                      {isOpen ? (
-                        <ChevronUp strokeWidth={2} className="h-4 w-4" />
-                      ) : (
-                        <ChevronDown strokeWidth={2} className="h-4 w-4" />
-                      )}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {entry.body}
-                    </div>
-                  )}
-                </article>
-              );
-            })}
-          </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </article>
         </section>
       )}
 
-      {/* 6. SÁMI CULTURE & SÁPMI — Duodji Accent & 8 Sámi Seasons */}
+      {/* 6. SÁMI CULTURE & SÁPMI — Sun-Wheel, Duodji Accent & 8 Sámi Seasons */}
       {topic === "sami" && (
         <section className="space-y-3.5" aria-label="Sámi culture">
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <SamiSunWheelIcon strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  The Eight Sámi Seasons
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  <em>Ábeskovvu · Sápmi</em> — living calendar of reindeer herding
+                </p>
+              </div>
+            </div>
+
+            <SamiEightSeasonsWheelSvg season={activeSeason} />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Rather than four calendar quarters, Sámi life follows{" "}
+              <strong className="text-[var(--text-primary)]">
+                eight shifting seasons
+              </strong>{" "}
+              tied to snow, light, calving, and reindeer grazing across{" "}
+              <strong className="text-[var(--text-primary)]">
+                Gabna &amp; Laevas
+              </strong>{" "}
+              samebyar. Highlighted above:{" "}
+              <strong className="text-[var(--season-primary)]">
+                {season.shortName}
+              </strong>
+              .
+            </p>
+          </article>
+
           <article className="surface-card overflow-hidden">
             <div className="relative h-48 w-full overflow-hidden">
               <img
@@ -1789,17 +1882,41 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 9. SEASONS — Year-Round Arctic Guide */}
+      {/* 9. SEASONS — Polar Daylight Curve & Year-Round Arctic Guide */}
       {topic === "seasons" && (
-        <section className="space-y-3" aria-label="What to expect by season">
-          <div className="px-0.5">
-            <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-              Year-round guide
+        <section className="space-y-3.5" aria-label="What to expect by season">
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <CalendarDays strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Daylight at 68.35° N
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  From Polar Night (0 h) to Midnight Sun (24 h)
+                </p>
+              </div>
+            </div>
+
+            <ArcticDaylightChartSvg season={activeSeason} />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Above the Arctic Circle, the sun swings between weeks of{" "}
+              <strong className="text-[var(--text-primary)]">Polar Night</strong>{" "}
+              (blue twilight, prime aurora) and weeks of{" "}
+              <strong className="text-[var(--text-primary)]">Midnight Sun</strong>{" "}
+              (late May–mid-July). Currently viewing:{" "}
+              <strong className="text-[var(--season-primary)]">
+                {season.shortName}
+              </strong>{" "}
+              ({season.months}).
             </p>
-            <h2 className="font-display mt-0.5 text-[21px] leading-tight font-semibold text-[var(--text-primary)]">
-              What to Expect by Season
-            </h2>
-          </div>
+          </article>
 
           {SEASONS.map((s) => {
             const isActive = s.id === activeSeason;
