@@ -34,6 +34,10 @@ import {
   WinterCrossIcon,
   type AbiskoIconComponent,
 } from "@/components/icons/AbiskoIcons";
+import {
+  KungsledenDetailView,
+  KungsledenEntryCard,
+} from "@/components/explore/KungsledenGuideCard";
 
 interface ExploreTabProps {
   subTab: ExploreSubTabId;
@@ -100,6 +104,8 @@ export function ExploreTab({
   const [showAllSeasonTours, setShowAllSeasonTours] = useState(false);
   const [previewOffSeasonSki, setPreviewOffSeasonSki] = useState(false);
   const [seasonPickerOpen, setSeasonPickerOpen] = useState(false);
+  const [showKungsledenGuide, setShowKungsledenGuide] = useState(false);
+  const [kungsledenStageId, setKungsledenStageId] = useState<string | null>(null);
   const [expandedState, setExpandedState] = useState<{
     focusKey: string | null | undefined;
     id: string | null;
@@ -454,9 +460,10 @@ export function ExploreTab({
     );
   };
 
+  const effectiveFocusedId = kungsledenStageId ?? focusItemId;
   const focusedHike =
-    subTab === "hikes" && focusItemId
-      ? HIKES.find((h) => h.id === focusItemId) ?? null
+    subTab === "hikes" && effectiveFocusedId
+      ? HIKES.find((h) => h.id === effectiveFocusedId) ?? null
       : null;
 
   if (focusedHike) {
@@ -479,11 +486,21 @@ export function ExploreTab({
           <button
             type="button"
             id="focused-hike-back-btn"
-            onClick={() => onClearFocus?.()}
+            onClick={() => {
+              if (kungsledenStageId) {
+                setKungsledenStageId(null);
+              } else {
+                onClearFocus?.();
+              }
+            }}
             className="inline-flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 text-[11.5px] font-bold text-[var(--text-primary)] transition-transform active:scale-95"
           >
             <ChevronLeft strokeWidth={2.2} className="h-3.5 w-3.5" />
-            <span>All {isSnowSeason ? "trails" : "hikes"}</span>
+            <span>
+              {kungsledenStageId
+                ? "Kungsleden"
+                : `All ${isSnowSeason ? "trails" : "hikes"}`}
+            </span>
           </button>
           <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--text-secondary)]">
             {areaLabel}
@@ -559,6 +576,17 @@ export function ExploreTab({
           {renderHikeExpanded(focusedHike, gearLine)}
         </article>
       </div>
+    );
+  }
+
+  if (subTab === "hikes" && showKungsledenGuide) {
+    return (
+      <KungsledenDetailView
+        activeSeason={activeSeason}
+        onBack={() => setShowKungsledenGuide(false)}
+        onOpenHike={(hikeId) => setKungsledenStageId(hikeId)}
+        onLocateOnMap={onLocateOnMap}
+      />
     );
   }
 
@@ -704,6 +732,11 @@ export function ExploreTab({
               </span>
             )}
           </button>
+
+          <KungsledenEntryCard
+            activeSeason={activeSeason}
+            onOpen={() => setShowKungsledenGuide(true)}
+          />
 
           {featuredHike && renderHikeCard(featuredHike, true)}
 
