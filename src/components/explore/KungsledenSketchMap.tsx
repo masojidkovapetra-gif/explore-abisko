@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, Compass, Snowflake, Sun } from "lucide-react";
+import { ArrowDown, Compass, Snowflake, Sun, X } from "lucide-react";
 
 type RouteOption = "nikkaluokta" | "saltoluokta";
 type TrailSeasonMode = "summer" | "winter";
@@ -367,9 +367,9 @@ export function KungsledenSketchMap({
   onJumpToStage,
   onLocateOnMap,
 }: KungsledenSketchMapProps) {
-  const [selectedId, setSelectedId] = useState<string>("singi");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<TrailSeasonMode>("summer");
-  const selected = SKETCH_STOPS.find((s) => s.id === selectedId) ?? SKETCH_STOPS[0];
+  const selected = selectedId ? SKETCH_STOPS.find((s) => s.id === selectedId) ?? null : null;
 
   const isNikka = activeRoute === "nikkaluokta";
   const isWinter = mode === "winter";
@@ -379,7 +379,7 @@ export function KungsledenSketchMap({
   const crossingStroke = isWinter ? "#c8322b" : "#0369a1";
 
   const handleTapStop = (stop: SketchStop) => {
-    setSelectedId(stop.id);
+    setSelectedId((prev) => (prev === stop.id ? null : stop.id));
     if (stop.branch === "nikkaluokta" && activeRoute !== "nikkaluokta") {
       onSelectRoute("nikkaluokta");
     } else if (stop.branch === "saltoluokta" && activeRoute !== "saltoluokta") {
@@ -925,7 +925,7 @@ export function KungsledenSketchMap({
           {/* NON-CLICKABLE TYPOGRAPHY LAYER */}
           <g style={{ pointerEvents: "none" }}>
             {SKETCH_STOPS.map((stop) => {
-              const isSelected = stop.id === selected.id;
+              const isSelected = stop.id === selected?.id;
               const labelColor =
                 stop.kind === "landmark" ? "#475569" : stop.kind === "fork" ? "#6d28d9" : isWinter ? "#c8322b" : "#a93627";
               const isDimmed =
@@ -976,7 +976,7 @@ export function KungsledenSketchMap({
 
           {/* ICON-ONLY CLICK TARGETS (NO browser focus square!) */}
           {SKETCH_STOPS.map((stop) => {
-            const isSelected = stop.id === selected.id;
+            const isSelected = stop.id === selected?.id;
             const haloColor =
               stop.kind === "landmark" ? "#475569" : stop.kind === "fork" ? "#6d28d9" : isWinter ? "#c8322b" : "#a93627";
             const isDimmed =
@@ -1082,60 +1082,70 @@ export function KungsledenSketchMap({
         )}
       </div>
 
-      {/* Selected Stop Preview Card */}
-      <div className="flex items-start gap-3 border-t border-[#cfc8b6] bg-white p-3.5 text-[#1c1917]">
-        {selected.image && (
-          <img
-            src={selected.image}
-            alt={selected.label}
-            className="night-media-filter h-16 w-20 shrink-0 rounded-xl object-cover shadow-xs"
-            loading="lazy"
-          />
-        )}
-        <div className="min-w-0 flex-1 space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <p className="text-[15.5px] leading-tight font-bold text-[#1c1917]" style={{ fontFamily: FONT_SERIF }}>
-              {selected.label}
+      {/* Selected Stop Preview Card (only shown after tapping an icon) */}
+      {selected && (
+        <div className="relative flex items-start gap-3 border-t border-[#cfc8b6] bg-white p-3.5 text-[#1c1917]">
+          <button
+            type="button"
+            onClick={() => setSelectedId(null)}
+            aria-label="Close stop info"
+            className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#f1f5f9] text-[#475569] transition-transform active:scale-90"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+          {selected.image && (
+            <img
+              src={selected.image}
+              alt={selected.label}
+              className="night-media-filter h-16 w-20 shrink-0 rounded-xl object-cover shadow-xs"
+              loading="lazy"
+            />
+          )}
+          <div className="min-w-0 flex-1 space-y-1 pr-6">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="text-[15.5px] leading-tight font-bold text-[#1c1917]" style={{ fontFamily: FONT_SERIF }}>
+                {selected.label}
+              </p>
+              <span
+                className="rounded-full px-2 py-0.5 text-[9.5px] font-semibold"
+                style={{
+                  background: isWinter ? "rgba(200,50,43,0.12)" : "rgba(15,118,110,0.12)",
+                  color: isWinter ? "#b91c1c" : "#0f766e",
+                  fontFamily: FONT_MONO,
+                }}
+              >
+                {selected.km} · {selected.ele}
+              </span>
+            </div>
+            <p className="text-[11.8px] leading-relaxed text-[#475569]">
+              {isWinter ? selected.winterFact : selected.summerFact}
             </p>
-            <span
-              className="rounded-full px-2 py-0.5 text-[9.5px] font-semibold"
-              style={{
-                background: isWinter ? "rgba(200,50,43,0.12)" : "rgba(15,118,110,0.12)",
-                color: isWinter ? "#b91c1c" : "#0f766e",
-                fontFamily: FONT_MONO,
-              }}
-            >
-              {selected.km} · {selected.ele}
-            </span>
-          </div>
-          <p className="text-[11.8px] leading-relaxed text-[#475569]">
-            {isWinter ? selected.winterFact : selected.summerFact}
-          </p>
-          <div className="flex flex-wrap gap-1.5 pt-0.5">
-            {selected.stageStep && (
-              <button
-                type="button"
-                onClick={() => onJumpToStage(selected.stageStep!)}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold text-white transition-transform active:scale-95"
-                style={{ background: accent }}
-              >
-                <ArrowDown strokeWidth={2.2} className="h-3 w-3" />
-                <span>Stage {selected.stageStep}</span>
-              </button>
-            )}
-            {onLocateOnMap && selected.mapPinId && (
-              <button
-                type="button"
-                onClick={() => onLocateOnMap(selected.mapPinId!)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-2.5 py-1 text-[10.5px] font-bold text-[#0f172a] transition-transform active:scale-95"
-              >
-                <Compass strokeWidth={2} className="h-3 w-3" />
-                <span>GPS Map</span>
-              </button>
-            )}
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {selected.stageStep && (
+                <button
+                  type="button"
+                  onClick={() => onJumpToStage(selected.stageStep!)}
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold text-white transition-transform active:scale-95"
+                  style={{ background: accent }}
+                >
+                  <ArrowDown strokeWidth={2.2} className="h-3 w-3" />
+                  <span>Stage {selected.stageStep}</span>
+                </button>
+              )}
+              {onLocateOnMap && selected.mapPinId && (
+                <button
+                  type="button"
+                  onClick={() => onLocateOnMap(selected.mapPinId!)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-2.5 py-1 text-[10.5px] font-bold text-[#0f172a] transition-transform active:scale-95"
+                >
+                  <Compass strokeWidth={2} className="h-3 w-3" />
+                  <span>GPS Map</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
