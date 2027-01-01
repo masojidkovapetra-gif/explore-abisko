@@ -623,15 +623,7 @@ export function KungsledenDetailView({
       <KungsledenSketchMap
         activeRoute={route}
         onSelectRoute={setRoute}
-        onJumpToStage={(step) => {
-          const el = document.getElementById(`kungs-stage-${step}`);
-          if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-            el.classList.add("target-focus-flash");
-            setTimeout(() => el.classList.remove("target-focus-flash"), 1200);
-          }
-        }}
-        onLocateOnMap={onLocateOnMap}
+        onOpenHike={onOpenHike}
       />
 
       {/* Elevation Profile for Active Route */}

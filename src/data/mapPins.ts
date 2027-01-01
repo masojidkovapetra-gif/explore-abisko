@@ -870,8 +870,8 @@ export const EXPLORE_MAP_PINS: MapPin[] = [
     hub: "Saltoluokta Branch (109 km)",
     subtitle: "Historic lodge reached via Vakkotavare bus + M/S Langas boat",
     walkNote: "15 km + bus/boat from Teusajaure",
-    lat: 67.396064,
-    lng: 18.523596,
+    lat: 67.394005,
+    lng: 18.520455,
   },
   {
     id: "map-vistas-cabin",

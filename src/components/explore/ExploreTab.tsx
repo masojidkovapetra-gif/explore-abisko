@@ -608,7 +608,10 @@ export function ExploreTab({
       <KungsledenDetailView
         activeSeason={activeSeason}
         onBack={() => setShowKungsledenGuide(false)}
-        onOpenHike={(hikeId) => setKungsledenStageId(hikeId)}
+        onOpenHike={(hikeId) => {
+          setKungsledenStageId(hikeId);
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }}
         onLocateOnMap={onLocateOnMap}
       />
     );

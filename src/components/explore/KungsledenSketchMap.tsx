@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDown, Compass, Snowflake, Sun, X } from "lucide-react";
+import { Snowflake, Sun } from "lucide-react";
 
 type RouteOption = "nikkaluokta" | "saltoluokta";
 type TrailSeasonMode = "summer" | "winter";
@@ -357,19 +357,15 @@ function BoatGlyph({ x, y, type }: { x: number; y: number; type: "rowboat" | "mo
 interface KungsledenSketchMapProps {
   activeRoute: RouteOption;
   onSelectRoute: (route: RouteOption) => void;
-  onJumpToStage: (step: string) => void;
-  onLocateOnMap?: (mapPinId: string) => void;
+  onOpenHike: (hikeId: string) => void;
 }
 
 export function KungsledenSketchMap({
   activeRoute,
   onSelectRoute,
-  onJumpToStage,
-  onLocateOnMap,
+  onOpenHike,
 }: KungsledenSketchMapProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<TrailSeasonMode>("summer");
-  const selected = selectedId ? SKETCH_STOPS.find((s) => s.id === selectedId) ?? null : null;
 
   const isNikka = activeRoute === "nikkaluokta";
   const isWinter = mode === "winter";
@@ -378,13 +374,13 @@ export function KungsledenSketchMap({
   const waterInk = isWinter ? "#2b5270" : "#0c4e66";
   const crossingStroke = isWinter ? "#c8322b" : "#0369a1";
 
-  const handleTapStop = (stop: SketchStop) => {
-    setSelectedId((prev) => (prev === stop.id ? null : stop.id));
-    if (stop.branch === "nikkaluokta" && activeRoute !== "nikkaluokta") {
+  const handleTapStage = (hikeId: string, branch?: "nikkaluokta" | "saltoluokta") => {
+    if (branch === "nikkaluokta" && activeRoute !== "nikkaluokta") {
       onSelectRoute("nikkaluokta");
-    } else if (stop.branch === "saltoluokta" && activeRoute !== "saltoluokta") {
+    } else if (branch === "saltoluokta" && activeRoute !== "saltoluokta") {
       onSelectRoute("saltoluokta");
     }
+    onOpenHike(hikeId);
   };
 
   // Authentic Swedish red-cross (×) pole markers along the winter ski route
@@ -922,15 +918,96 @@ export function KungsledenSketchMap({
               </g>
             ))}
 
+          {/* CLICKABLE TRAIL-ONLY STAGE SEGMENTS (opens each stage directly!) */}
+          <g fill="none" stroke="transparent" strokeWidth="22" strokeLinecap="round" strokeLinejoin="round">
+            {/* Stage 1: Abisko → Abiskojaure */}
+            <path
+              d={isWinter ? "M 158 92 C 142 124, 132 148, 138 176" : "M 158 92 C 138 124, 128 148, 138 176"}
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-abiskojaure")}
+            >
+              <title>Stage 1: Abisko → Abiskojaure</title>
+            </path>
+            {/* Stage 2: Abiskojaure → Alesjaure */}
+            <path
+              d={isWinter ? "M 138 176 C 148 204, 192 216, 184 236 C 176 252, 162 258, 152 268" : "M 138 176 C 146 202, 140 224, 142 246 C 144 258, 148 262, 152 268"}
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-alesjaure")}
+            >
+              <title>Stage 2: Abiskojaure → Alesjaure</title>
+            </path>
+            {/* Stage 3: Alesjaure → Tjäktja */}
+            <path
+              d={isWinter ? "M 152 268 C 138 292, 118 308, 124 332" : "M 152 268 C 136 292, 118 308, 124 332"}
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-tjaktja")}
+            >
+              <title>Stage 3: Alesjaure → Tjäktja</title>
+            </path>
+            {/* Stage 4: Tjäktja → Tjäktjapasset → Sälka */}
+            <path
+              d={isWinter ? "M 124 332 C 132 352, 156 358, 162 374 C 166 394, 120 404, 126 424" : "M 124 332 C 132 352, 156 358, 162 374 C 168 392, 118 404, 126 424"}
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-salka")}
+            >
+              <title>Stage 4: Tjäktja → Sälka</title>
+            </path>
+            {/* Stage 5: Sälka → Singi */}
+            <path
+              d={isWinter ? "M 126 424 C 132 446, 144 460, 148 480" : "M 126 424 C 134 446, 142 460, 148 480"}
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-singi")}
+            >
+              <title>Stage 5: Sälka → Singi</title>
+            </path>
+            {/* Nikkaluokta Stage 6: Singi → Kebnekaise */}
+            <path
+              d="M 148 480 C 184 472, 206 468, 228 468"
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-kebnekaise", "nikkaluokta")}
+            >
+              <title>Stage 6: Singi → Kebnekaise</title>
+            </path>
+            {/* Nikkaluokta Stage 7: Kebnekaise → Nikkaluokta */}
+            <path
+              d={isWinter ? "M 228 468 C 268 470, 310 476, 350 476" : "M 228 468 C 260 456, 314 456, 350 476"}
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-nikkaluokta", "nikkaluokta")}
+            >
+              <title>Stage 7: Kebnekaise → Nikkaluokta</title>
+            </path>
+            {/* Saltoluokta Stage 6: Singi → Kaitumjaure */}
+            <path
+              d="M 148 480 C 134 504, 112 518, 118 540"
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-kaitumjaure", "saltoluokta")}
+            >
+              <title>Stage 6: Singi → Kaitumjaure</title>
+            </path>
+            {/* Saltoluokta Stage 7: Kaitumjaure → Teusajaure */}
+            <path
+              d="M 118 540 C 124 562, 128 576, 132 594"
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-teusajaure", "saltoluokta")}
+            >
+              <title>Stage 7: Kaitumjaure → Teusajaure</title>
+            </path>
+            {/* Saltoluokta Stage 8: Teusajaure → Vakkotavare → Kebnats → Saltoluokta */}
+            <path
+              d="M 132 594 C 148 604, 166 614, 178 626 L 192 644 C 224 636, 260 634, 296 636 L 296 682"
+              style={{ cursor: "pointer", outline: "none" }}
+              onClick={() => handleTapStage("kungsleden-saltoluokta", "saltoluokta")}
+            >
+              <title>Stage 8: Teusajaure → Saltoluokta</title>
+            </path>
+          </g>
+
           {/* NON-CLICKABLE TYPOGRAPHY LAYER */}
           <g style={{ pointerEvents: "none" }}>
             {SKETCH_STOPS.map((stop) => {
-              const isSelected = stop.id === selected?.id;
-              const labelColor =
-                stop.kind === "landmark" ? "#475569" : stop.kind === "fork" ? "#6d28d9" : isWinter ? "#c8322b" : "#a93627";
               const isDimmed =
-                (stop.branch === "nikkaluokta" && !isNikka && !isSelected) ||
-                (stop.branch === "saltoluokta" && isNikka && !isSelected);
+                (stop.branch === "nikkaluokta" && !isNikka) ||
+                (stop.branch === "saltoluokta" && isNikka);
               const lx = stop.x + (stop.dx ?? 0);
               const ly = stop.y + (stop.dy ?? 0);
               const anchor = stop.labelSide === "left" ? "end" : stop.labelSide === "right" ? "start" : "middle";
@@ -942,7 +1019,7 @@ export function KungsledenSketchMap({
                     y={ly}
                     textAnchor={anchor}
                     fontSize={stop.kind === "landmark" ? "9.2" : "11.4"}
-                    fontWeight={isSelected ? "700" : "600"}
+                    fontWeight="600"
                     fill="#1c1917"
                     paintOrder="stroke"
                     stroke={isWinter ? "#f4f8fc" : "#f7f3ea"}
@@ -959,7 +1036,7 @@ export function KungsledenSketchMap({
                       textAnchor={anchor}
                       fontSize="7.1"
                       fontWeight="600"
-                      fill={isSelected ? labelColor : "#57534e"}
+                      fill="#57534e"
                       paintOrder="stroke"
                       stroke={isWinter ? "#f4f8fc" : "#f7f3ea"}
                       strokeWidth="3.2"
@@ -974,61 +1051,43 @@ export function KungsledenSketchMap({
             })}
           </g>
 
-          {/* ICON-ONLY CLICK TARGETS (NO browser focus square!) */}
-          {SKETCH_STOPS.map((stop) => {
-            const isSelected = stop.id === selected?.id;
-            const haloColor =
-              stop.kind === "landmark" ? "#475569" : stop.kind === "fork" ? "#6d28d9" : isWinter ? "#c8322b" : "#a93627";
-            const isDimmed =
-              (stop.branch === "nikkaluokta" && !isNikka && !isSelected) ||
-              (stop.branch === "saltoluokta" && isNikka && !isSelected);
+          {/* NON-CLICKABLE STOP ICONS (tap trail segments only!) */}
+          <g style={{ pointerEvents: "none" }}>
+            {SKETCH_STOPS.map((stop) => {
+              const isDimmed =
+                (stop.branch === "nikkaluokta" && !isNikka) ||
+                (stop.branch === "saltoluokta" && isNikka);
 
-            return (
-              <g
-                key={stop.id}
-                onClick={() => handleTapStop(stop)}
-                className="outline-none focus:outline-none focus-visible:outline-none"
-                style={{
-                  cursor: "pointer",
-                  opacity: isDimmed ? 0.62 : 1,
-                  outline: "none",
-                  WebkitTapHighlightColor: "transparent",
-                }}
-                aria-label={`${stop.label} — ${stop.km}, ${stop.ele}`}
-                filter={isSelected ? "url(#fj-shadow)" : undefined}
-              >
-                <circle cx={stop.x} cy={stop.y} r="15" fill="transparent" />
-                {isSelected && (
-                  <circle cx={stop.x} cy={stop.y} r="14" fill={haloColor} fillOpacity="0.16" stroke={haloColor} strokeOpacity="0.58" strokeWidth="1.6" />
-                )}
-
-                {stop.kind === "start" ? (
-                  /* Classic Wooden Kungsleden Portal Arch */
-                  <g transform={`translate(${stop.x}, ${stop.y})`}>
-                    <rect x="-10.5" y="-8.5" width="21" height="17" rx="4" fill="#1c1917" stroke="#fffbf4" strokeWidth="1.8" />
-                    <path d="M -5.5 5.2 L -5.5 -3.2 L 5.5 -3.2 L 5.5 5.2" fill="none" stroke="#f59e0b" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-                  </g>
-                ) : stop.kind === "hut" || stop.kind === "end-nikka" || stop.kind === "end-salto" ? (
-                  <g transform={`translate(${stop.x}, ${stop.y})`}>
-                    <StfCabinIcon selected={isSelected} winter={isWinter} isStation={stop.isStation} />
-                  </g>
-                ) : stop.kind === "pass" ? (
-                  /* Classic Swedish mountain cairn / shelter marker */
-                  <g transform={`translate(${stop.x}, ${stop.y})`}>
-                    <path d="M -8.2 6.8 L 0 -6.8 L 8.2 6.8 Z" fill={isSelected ? "#1c1917" : "#fffbf4"} stroke="#1c1917" strokeWidth="1.9" strokeLinejoin="round" />
-                    <line x1="0" y1="-6.8" x2="0" y2="-13.8" stroke="#1c1917" strokeWidth="1.5" />
-                    <path d="M 0 -13.8 L 6.8 -10.8 L 0 -7.8 Z" fill="#c8322b" />
-                  </g>
-                ) : stop.kind === "fork" ? (
-                  <g transform={`translate(${stop.x}, ${stop.y})`}>
-                    <polygon points="0,-9.5 9.5,0 0,9.5 -9.5,0" fill={isSelected ? "#6d28d9" : "#fffbf4"} stroke="#6d28d9" strokeWidth="2.2" strokeLinejoin="round" />
-                  </g>
-                ) : (
-                  <circle cx={stop.x} cy={stop.y} r="5.2" fill={isSelected ? "#475569" : "#fffbf4"} stroke="#475569" strokeWidth="1.8" />
-                )}
-              </g>
-            );
-          })}
+              return (
+                <g key={stop.id} style={{ opacity: isDimmed ? 0.62 : 1 }}>
+                  {stop.kind === "start" ? (
+                    /* Classic Wooden Kungsleden Portal Arch */
+                    <g transform={`translate(${stop.x}, ${stop.y})`}>
+                      <rect x="-10.5" y="-8.5" width="21" height="17" rx="4" fill="#1c1917" stroke="#fffbf4" strokeWidth="1.8" />
+                      <path d="M -5.5 5.2 L -5.5 -3.2 L 5.5 -3.2 L 5.5 5.2" fill="none" stroke="#f59e0b" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                    </g>
+                  ) : stop.kind === "hut" || stop.kind === "end-nikka" || stop.kind === "end-salto" ? (
+                    <g transform={`translate(${stop.x}, ${stop.y})`}>
+                      <StfCabinIcon selected={false} winter={isWinter} isStation={stop.isStation} />
+                    </g>
+                  ) : stop.kind === "pass" ? (
+                    /* Classic Swedish mountain cairn / shelter marker */
+                    <g transform={`translate(${stop.x}, ${stop.y})`}>
+                      <path d="M -8.2 6.8 L 0 -6.8 L 8.2 6.8 Z" fill="#fffbf4" stroke="#1c1917" strokeWidth="1.9" strokeLinejoin="round" />
+                      <line x1="0" y1="-6.8" x2="0" y2="-13.8" stroke="#1c1917" strokeWidth="1.5" />
+                      <path d="M 0 -13.8 L 6.8 -10.8 L 0 -7.8 Z" fill="#c8322b" />
+                    </g>
+                  ) : stop.kind === "fork" ? (
+                    <g transform={`translate(${stop.x}, ${stop.y})`}>
+                      <polygon points="0,-9.5 9.5,0 0,9.5 -9.5,0" fill="#fffbf4" stroke="#6d28d9" strokeWidth="2.2" strokeLinejoin="round" />
+                    </g>
+                  ) : (
+                    <circle cx={stop.x} cy={stop.y} r="5.2" fill="#fffbf4" stroke="#475569" strokeWidth="1.8" />
+                  )}
+                </g>
+              );
+            })}
+          </g>
 
           {/* Sámi-inspired woven bottom trim (duodji palette) */}
           <g transform="translate(0, 720)">
@@ -1059,11 +1118,11 @@ export function KungsledenSketchMap({
                 borderTop: isWinter ? `2.5px dashed ${routeStroke}` : undefined,
               }}
             />
-            {isWinter ? "Winter ski trail (×)" : "Kungsleden"}
+            {isWinter ? "Winter ski trail (×)" : "Tap trail for stage"}
           </span>
           <span className="inline-flex items-center gap-1.5" style={{ color: crossingStroke }}>
             <span className="inline-block w-4 border-t-2 border-dashed" style={{ borderColor: crossingStroke }} />
-            {isWinter ? "Frozen lake crossing" : "Boat / Rowboat / Ferry"}
+            {isWinter ? "Ice / Snowmobile" : "Boat / Ferry"}
           </span>
           <span className="inline-flex items-center gap-1 text-[#a93627]">
             <span className="inline-block h-2 w-2 rounded-[1px] bg-[#a93627]" />
@@ -1081,71 +1140,6 @@ export function KungsledenSketchMap({
           </div>
         )}
       </div>
-
-      {/* Selected Stop Preview Card (only shown after tapping an icon) */}
-      {selected && (
-        <div className="relative flex items-start gap-3 border-t border-[#cfc8b6] bg-white p-3.5 text-[#1c1917]">
-          <button
-            type="button"
-            onClick={() => setSelectedId(null)}
-            aria-label="Close stop info"
-            className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#f1f5f9] text-[#475569] transition-transform active:scale-90"
-          >
-            <X className="h-3.5 w-3.5" />
-          </button>
-          {selected.image && (
-            <img
-              src={selected.image}
-              alt={selected.label}
-              className="night-media-filter h-16 w-20 shrink-0 rounded-xl object-cover shadow-xs"
-              loading="lazy"
-            />
-          )}
-          <div className="min-w-0 flex-1 space-y-1 pr-6">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <p className="text-[15.5px] leading-tight font-bold text-[#1c1917]" style={{ fontFamily: FONT_SERIF }}>
-                {selected.label}
-              </p>
-              <span
-                className="rounded-full px-2 py-0.5 text-[9.5px] font-semibold"
-                style={{
-                  background: isWinter ? "rgba(200,50,43,0.12)" : "rgba(15,118,110,0.12)",
-                  color: isWinter ? "#b91c1c" : "#0f766e",
-                  fontFamily: FONT_MONO,
-                }}
-              >
-                {selected.km} · {selected.ele}
-              </span>
-            </div>
-            <p className="text-[11.8px] leading-relaxed text-[#475569]">
-              {isWinter ? selected.winterFact : selected.summerFact}
-            </p>
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {selected.stageStep && (
-                <button
-                  type="button"
-                  onClick={() => onJumpToStage(selected.stageStep!)}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10.5px] font-bold text-white transition-transform active:scale-95"
-                  style={{ background: accent }}
-                >
-                  <ArrowDown strokeWidth={2.2} className="h-3 w-3" />
-                  <span>Stage {selected.stageStep}</span>
-                </button>
-              )}
-              {onLocateOnMap && selected.mapPinId && (
-                <button
-                  type="button"
-                  onClick={() => onLocateOnMap(selected.mapPinId!)}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#cbd5e1] bg-[#f8fafc] px-2.5 py-1 text-[10.5px] font-bold text-[#0f172a] transition-transform active:scale-95"
-                >
-                  <Compass strokeWidth={2} className="h-3 w-3" />
-                  <span>GPS Map</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }
