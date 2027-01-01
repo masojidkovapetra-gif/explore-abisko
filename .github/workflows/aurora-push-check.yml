@@ -1,9 +1,9 @@
 name: Strong Aurora Push Check
 
 on:
-  schedule:
-    # Runs every 5 minutes 24/7 to catch aurora substorms early
-    - cron: "*/5 * * * *"
+  # Scheduled checks now run on cron-job.org every 5 minutes to avoid
+  # duplicate triggers and GitHub Actions ~43-minute cron throttling.
+  # Keep manual dispatch available for ad-hoc checks.
   workflow_dispatch:
 
 jobs:

@@ -403,31 +403,49 @@ async function sendNotificationToSub(sub, payloadObj) {
   });
 }
 
+const QUIET_RESET_MS = 20 * 60 * 1000; // Require 20 min confirmed quiet sky before resetting cooldown
+
 async function runAuroraCheck() {
   const stateRef = db.collection("_state").doc("aurora_check");
-  const stateSnap = await stateRef.get();
-  const stateData = stateSnap.exists ? stateSnap.data() : {};
-  const nowMs = Date.now();
+  const startNowMs = Date.now();
 
-  const lastCheckedMs = stateData?.lastCheckedAt?.toMillis?.() ?? 0;
-  const lastAlertMs = stateData?.lastAlertSentAt?.toMillis?.() ?? 0;
+  // Atomically claim this check slot so concurrent requests never run duplicate upstream checks or double-send
+  const claim = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(stateRef);
+    const data = snap.exists ? snap.data() : {};
+    const lastCheckedMs = data?.lastCheckedAt?.toMillis?.() ?? 0;
+    const lastAlertMs = data?.lastAlertSentAt?.toMillis?.() ?? 0;
 
-  if (nowMs - lastCheckedMs < CHECK_MIN_INTERVAL_MS && stateData?.lastStatus) {
+    if (startNowMs - lastCheckedMs < CHECK_MIN_INTERVAL_MS && data?.lastStatus) {
+      return {
+        throttled: true,
+        lastStatus: data.lastStatus,
+        cooldownRemainingMin: Math.max(
+          0,
+          Math.round((ALERT_COOLDOWN_MS - (startNowMs - lastAlertMs)) / 60000)
+        ),
+      };
+    }
+
+    tx.set(
+      stateRef,
+      { lastCheckedAt: Timestamp.fromMillis(startNowMs) },
+      { merge: true }
+    );
+    return { throttled: false };
+  });
+
+  if (claim.throttled) {
     return {
       throttled: true,
       sentCount: 0,
-      status: stateData.lastStatus,
-      cooldownRemainingMin: Math.max(
-        0,
-        Math.round((ALERT_COOLDOWN_MS - (nowMs - lastAlertMs)) / 60000)
-      ),
+      status: claim.lastStatus,
+      cooldownRemainingMin: claim.cooldownRemainingMin,
     };
   }
 
   const conditions = await fetchAbiskoConditions();
-  const prevStatus = stateData?.lastStatus ?? null;
-  const lastAlertKind = stateData?.lastAlertKind ?? null;
-  const timeSinceAlertMs = nowMs - lastAlertMs;
+  const afterFetchMs = Date.now();
 
   // Determine alert tier for smart escalation:
   // "discrete" (bright moving curtains) > "active" (camera arc/visible) > "building" (solar wind arriving)
@@ -437,32 +455,74 @@ async function runAuroraCheck() {
       : "active"
     : "building";
 
-  const wasQuiet = prevStatus && prevStatus.isStrongAuroraNow === false;
-  const isEscalation =
-    timeSinceAlertMs >= ESCALATION_COOLDOWN_MS &&
-    ((lastAlertKind === "building" && (alertKind === "active" || alertKind === "discrete")) ||
-      (lastAlertKind === "active" && alertKind === "discrete"));
+  // Atomically decide whether to send this alert and lock cooldown before fanning out pushes
+  const decision = await db.runTransaction(async (tx) => {
+    const snap = await tx.get(stateRef);
+    const data = snap.exists ? snap.data() : {};
+    const lastAlertMs = data?.lastAlertSentAt?.toMillis?.() ?? 0;
+    const lastAlertKind = data?.lastAlertKind ?? null;
+    const quietSinceMs = data?.quietSinceAt?.toMillis?.() ?? null;
+    const timeSinceAlertMs = afterFetchMs - lastAlertMs;
 
-  const cooldownActive =
-    timeSinceAlertMs < ALERT_COOLDOWN_MS && !wasQuiet && !isEscalation;
+    if (!conditions.isStrongAuroraNow) {
+      tx.set(
+        stateRef,
+        {
+          lastCheckedAt: Timestamp.fromMillis(afterFetchMs),
+          lastStatus: conditions,
+          quietSinceAt:
+            quietSinceMs !== null
+              ? Timestamp.fromMillis(quietSinceMs)
+              : Timestamp.fromMillis(afterFetchMs),
+        },
+        { merge: true }
+      );
+      return { shouldSend: false, cooldownActive: timeSinceAlertMs < ALERT_COOLDOWN_MS };
+    }
 
-  let sentCount = 0;
-  let removedCount = 0;
-  let alertTriggered = false;
+    // Require a confirmed quiet gap of >= 20 min before resetting cooldown (ignores 1-check API blips)
+    const confirmedQuietGap =
+      quietSinceMs !== null && afterFetchMs - quietSinceMs >= QUIET_RESET_MS;
+    const isEscalation =
+      timeSinceAlertMs >= ESCALATION_COOLDOWN_MS &&
+      ((lastAlertKind === "building" && (alertKind === "active" || alertKind === "discrete")) ||
+        (lastAlertKind === "active" && alertKind === "discrete"));
 
-  if (conditions.isStrongAuroraNow && !cooldownActive) {
-    // Mark cooldown immediately before fanning out pushes so parallel checks never double-send
-    await stateRef.set(
+    const cooldownActive =
+      timeSinceAlertMs < ALERT_COOLDOWN_MS && !confirmedQuietGap && !isEscalation;
+
+    if (cooldownActive) {
+      tx.set(
+        stateRef,
+        {
+          lastCheckedAt: Timestamp.fromMillis(afterFetchMs),
+          lastStatus: conditions,
+          quietSinceAt: null,
+        },
+        { merge: true }
+      );
+      return { shouldSend: false, cooldownActive: true };
+    }
+
+    tx.set(
+      stateRef,
       {
-        lastCheckedAt: Timestamp.now(),
-        lastAlertSentAt: Timestamp.now(),
+        lastCheckedAt: Timestamp.fromMillis(afterFetchMs),
+        lastAlertSentAt: Timestamp.fromMillis(afterFetchMs),
         lastAlertKind: alertKind,
         lastStatus: conditions,
+        quietSinceAt: null,
       },
       { merge: true }
     );
-    alertTriggered = true;
+    return { shouldSend: true, cooldownActive: false };
+  });
 
+  let sentCount = 0;
+  let removedCount = 0;
+  const alertTriggered = decision.shouldSend;
+
+  if (alertTriggered) {
     const subsSnap = await db.collection("push_subscriptions").get();
     const bzText =
       conditions.aurora.bz !== null ? `${conditions.aurora.bz} nT` : "";
@@ -515,20 +575,12 @@ async function runAuroraCheck() {
     if (deletions.length > 0) {
       await Promise.allSettled(deletions);
     }
-  } else {
-    await stateRef.set(
-      {
-        lastCheckedAt: Timestamp.now(),
-        lastStatus: conditions,
-      },
-      { merge: true }
-    );
   }
 
   return {
     throttled: false,
     alertTriggered,
-    cooldownActive,
+    cooldownActive: decision.cooldownActive,
     sentCount,
     removedCount,
     status: conditions,
