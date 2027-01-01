@@ -771,48 +771,107 @@ export function GuideTab({
           )}
 
           {filteredTransport.length > 0 && (
-            <div className="surface-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {filteredTransport.map((t) => {
                 const isOpen = expandedId === t.id;
                 const ModeIcon = getTransportIcon(t.id, t.category);
+                const modeTheme =
+                  t.category === "train"
+                    ? {
+                        accent: "#0284C7",
+                        soft: "rgba(14, 165, 233, 0.14)",
+                        pillText: "#0369A1",
+                      }
+                    : t.category === "bus"
+                      ? {
+                          accent: "#059669",
+                          soft: "rgba(16, 185, 129, 0.14)",
+                          pillText: "#047857",
+                        }
+                      : t.category === "taxi"
+                        ? {
+                            accent: "#D97706",
+                            soft: "rgba(245, 158, 11, 0.15)",
+                            pillText: "#B45309",
+                          }
+                        : {
+                            accent: "#6366F1",
+                            soft: "rgba(99, 102, 241, 0.14)",
+                            pillText: "#4F46E5",
+                          };
+
                 return (
-                  <article key={t.id} id={`guide-item-${t.id}`}>
+                  <article
+                    key={t.id}
+                    id={`guide-item-${t.id}`}
+                    className={`surface-card overflow-hidden transition-all ${
+                      isOpen ? "md:col-span-2" : ""
+                    }`}
+                  >
+                    <div
+                      className="h-1 w-full"
+                      style={{ background: modeTheme.accent, opacity: 0.78 }}
+                      aria-hidden="true"
+                    />
                     <button
                       type="button"
                       onClick={() => toggleExpand(t.id)}
-                      className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors hover:bg-[var(--bg-surface-subtle)]/50"
+                      className="flex w-full cursor-pointer flex-col gap-2.5 px-3.5 py-3 text-left transition-colors hover:bg-[var(--bg-surface-subtle)]/45"
                     >
-                      <div className="flex min-w-0 items-center gap-3">
-                        <div
-                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                          style={{
-                            background: "var(--season-primary-soft)",
-                            color: "var(--season-primary)",
-                          }}
-                        >
-                          <ModeIcon strokeWidth={1.9} className="h-4 w-4" />
-                        </div>
-                        <div className="min-w-0">
-                          <h4 className="text-[13.5px] leading-snug font-bold text-[var(--text-primary)]">
-                            {t.title}
-                          </h4>
-                          <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                      <div className="flex items-start justify-between gap-2.5">
+                        <div className="flex items-center gap-2.5">
+                          <div
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
+                            style={{
+                              background: modeTheme.soft,
+                              color: modeTheme.accent,
+                            }}
+                          >
+                            <ModeIcon strokeWidth={2} className="h-4.5 w-4.5" />
+                          </div>
+                          <span
+                            className="rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+                            style={{
+                              background: modeTheme.soft,
+                              color: modeTheme.accent,
+                            }}
+                          >
                             {t.mode}
-                            {t.priceHint ? ` · ${t.priceHint}` : ""}
-                          </p>
+                          </span>
                         </div>
+                        {isOpen ? (
+                          <ChevronUp
+                            strokeWidth={2}
+                            className="mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                          />
+                        ) : (
+                          <ChevronDown
+                            strokeWidth={2}
+                            className="mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                          />
+                        )}
                       </div>
-                      {isOpen ? (
-                        <ChevronUp
-                          strokeWidth={1.9}
-                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                        />
-                      ) : (
-                        <ChevronDown
-                          strokeWidth={1.9}
-                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                        />
-                      )}
+
+                      <h4 className="font-display text-[15px] leading-snug font-bold text-[var(--text-primary)]">
+                        {t.title}
+                      </h4>
+
+                      <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
+                        {t.priceHint && (
+                          <span
+                            className="mono-num rounded-full px-2.5 py-0.5"
+                            style={{
+                              background: "var(--bg-surface-elevated)",
+                              color: "var(--text-primary)",
+                            }}
+                          >
+                            {t.priceHint}
+                          </span>
+                        )}
+                        <span className="rounded-full bg-[var(--bg-surface-subtle)] px-2.5 py-0.5 text-[var(--text-secondary)]">
+                          {t.frequency}
+                        </span>
+                      </div>
                     </button>
 
                     {isOpen && (
@@ -820,9 +879,6 @@ export function GuideTab({
                         <div className="flex flex-wrap gap-1.5 text-[10.5px] font-semibold text-[var(--text-secondary)]">
                           <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
                             {t.duration}
-                          </span>
-                          <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
-                            {t.frequency}
                           </span>
                         </div>
 
