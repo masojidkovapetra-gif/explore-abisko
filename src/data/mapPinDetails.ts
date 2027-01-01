@@ -399,7 +399,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   "map-train-stf": {
     image: "./images/place-stf.jpg",
     badges: [
-      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "SJ Train", tone: "accent" },
       { label: "2 min to STF", tone: "easy" },
       { label: "No ticket booth", tone: "neutral" },
     ],
@@ -412,7 +412,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   "map-train-ostra": {
     image: "./images/place-abisko-village.jpg",
     badges: [
-      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "SJ Train", tone: "accent" },
       { label: "Village Stop", tone: "easy" },
       { label: "No ticket booth", tone: "neutral" },
     ],
@@ -425,7 +425,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   "map-train-bjorkliden": {
     image: "./images/place-bjorkliden.jpg",
     badges: [
-      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "SJ Train", tone: "accent" },
       { label: "10 min from Abisko", tone: "easy" },
       { label: "Ski & Silverfallet", tone: "neutral" },
     ],
@@ -451,7 +451,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   "map-train-laktatjakka": {
     image: "./images/place-trollsjon.jpg",
     badges: [
-      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "SJ Train", tone: "accent" },
       { label: "20 min W of Abisko", tone: "neutral" },
       { label: "Trollsjön Start", tone: "easy" },
     ],
@@ -464,7 +464,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
   "map-train-riksgransen": {
     image: "./images/place-riksgransen.jpg",
     badges: [
-      { label: "SJ & Vy Train", tone: "accent" },
+      { label: "SJ Train", tone: "accent" },
       { label: "30 min W of Abisko", tone: "neutral" },
       { label: "Norway Border", tone: "neutral" },
     ],

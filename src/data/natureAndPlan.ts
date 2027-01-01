@@ -157,14 +157,14 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     mode: "Night Train",
     title: "SJ Night Train (Stockholm ⇄ Abisko ⇄ Narvik)",
     duration: "~17h from Stockholm C / Arlanda",
-    frequency: "Daily direct overnight sleeper (Trains 94 & 93)",
+    frequency: "Daily direct overnight sleeper (Trains 94 & 93, no change at Boden since Dec 2026)",
     priceHint: "Book early",
     summary:
-      "The classic Arctic railway journey across Sweden into Lapland. Direct sleeper Train 94 departs Stockholm C in the evening (also stops at Arlanda C) and arrives in Abisko the next morning.",
+      "The classic Arctic railway journey across Sweden into Lapland. Direct sleeper Train 94 departs Stockholm C in the evening (also stops at Arlanda C) and arrives in Abisko the next morning — with through service restored from Dec 13, 2026.",
     details: [
       "Choose between reclining seats, 6-bed couchettes, 2/3-bed sleepers, or 1st-class private compartments with shower.",
       "Stops at both Abisko Östra and Abisko Turiststation — pick the right stop on your ticket.",
-      "Check SJ.se before summer travel: planned track work on Malmbanan can occasionally require a transfer at Boden or replacement bus.",
+      "Check SJ.se before summer travel: planned track maintenance on Malmbanan can occasionally affect schedules or require a replacement bus.",
     ],
     bookingTip:
       "Book 2–3 months ahead for Dec–Mar aurora season. Booking your whole route on one SJ ticket includes SJ's travel guarantee if delays happen.",
