@@ -51,6 +51,7 @@ import {
 import {
   LapportenCrossSectionSvg,
   SamiDuodjiRibbon,
+  TornetraskDepthSvg,
 } from "@/components/today/ArcticGraphics";
 
 interface NatureTabProps {
@@ -816,170 +817,233 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 4. WATERS & HYDROLOGY — Season-Aware, Clean Photo Cards */}
+      {/* 4. WATERS & HYDROLOGY — Mirrors Peaks layout with bathymetry diagram, Signature Waters & Ice Safety */}
       {topic === "water" && (
-        <section className="space-y-3" aria-label="Waters and hydrology">
-          <div
-            className="surface-card border-l-4 px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]"
-            style={{ borderLeftColor: "var(--season-primary)" }}
-          >
-            <strong className="font-extrabold text-[var(--season-primary)]">
-              {season.shortName} waters:{" "}
-            </strong>
-            {SEASON_WATER_INTRO[activeSeason]}
-          </div>
-
-          <div className="surface-card grid grid-cols-4 gap-1.5 p-3 text-center">
-            {TORNETRASK_STATS.map((st) => (
-              <div
-                key={st.label}
-                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2.5"
+        <section className="space-y-3.5" aria-label="Waters and hydrology">
+          {/* Illustrated Lake Torneträsk (Duortnosjávri) Glacial Basin Card */}
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
               >
-                <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
-                  {st.value}
-                </div>
-                <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
-                  {st.label}
-                </div>
+                <Waves strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Lake Torneträsk — Glacial Basin
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Sámi: <em>Duortnosjávri</em> · Sweden&apos;s 2nd deepest lake
+                  &amp; 6th largest
+                </p>
               </div>
-            ))}
-          </div>
+            </div>
 
-          {WATER_FEATURES.map((wf, idx) => {
-            const isOpen = expandedId === wf.name;
-            if (idx === 0) {
-              return (
-                <article key={wf.name} className="surface-card overflow-hidden">
-                  <button
-                    type="button"
-                    onClick={() => toggleExpand(wf.name)}
-                    aria-expanded={isOpen}
-                    className="group block w-full text-left"
-                  >
-                    <div className="relative h-56 w-full overflow-hidden">
+            <TornetraskDepthSvg season={activeSeason} />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              <strong className="font-bold text-[var(--text-primary)]">
+                {season.shortName} waters:{" "}
+              </strong>
+              {SEASON_WATER_INTRO[activeSeason]}
+            </p>
+
+            <div className="grid grid-cols-4 gap-1.5 pt-0.5 text-center">
+              {TORNETRASK_STATS.map((st) => (
+                <div
+                  key={st.label}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2"
+                >
+                  <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
+                    {st.value}
+                  </div>
+                  <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                    {st.label}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          {/* Four Signature Waters Around Abisko (matching Peaks card!) */}
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-40 w-full overflow-hidden">
+              <img
+                src={getSeasonalPhoto(
+                  "./images/nature-tornetrask.jpg",
+                  activeSeason
+                )}
+                alt="Lake Torneträsk shoreline and Arctic mountains"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, transparent 28%, rgba(12,14,18,0.86) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="text-base font-extrabold text-white">
+                  Four Signature Waters Around Abisko
+                </h2>
+                <p className="text-[11px] text-white/82">
+                  Glacial lakes, canyons &amp; Northern Sámi names
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)]">
+              {WATER_FEATURES.map((wf) => {
+                const isOpen = expandedId === wf.name;
+                return (
+                  <div key={wf.name} className="px-4 py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(wf.name)}
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center gap-3 text-left"
+                    >
                       <img
                         src={getSeasonalPhoto(wf.image, activeSeason)}
                         alt={wf.name}
-                        className="night-media-filter animate-photo-reveal h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="lazy"
+                        className="night-media-filter h-14 w-14 shrink-0 rounded-xl object-cover"
                       />
-                      <div
-                        className="absolute inset-0"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, rgba(10,12,16,0.12) 25%, rgba(10,12,16,0.88) 100%)",
-                        }}
-                      />
-                      <span
-                        className="mono-num absolute top-3.5 left-3.5 rounded-full px-2.5 py-1 text-[10.5px] font-bold backdrop-blur-md"
-                        style={{
-                          background: "var(--season-primary)",
-                          color: "var(--season-ink)",
-                        }}
-                      >
-                        Landscape · {wf.stat}
-                      </span>
-                      <div className="absolute inset-x-4 bottom-3.5 flex items-end justify-between gap-3 text-white">
-                        <div className="min-w-0">
-                          <h2 className="font-display text-xl leading-tight font-extrabold text-white drop-shadow-xs">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="truncate font-extrabold text-[var(--text-primary)]">
                             {wf.name}
-                          </h2>
-                          {wf.samiName && (
-                            <p className="mt-0.5 text-xs font-medium text-white/85">
-                              {wf.samiName}
-                            </p>
-                          )}
+                          </span>
+                          <span className="mono-num shrink-0 rounded-full bg-[var(--season-primary-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--season-primary)]">
+                            {wf.stat}
+                          </span>
                         </div>
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/48 text-white ring-1 ring-white/25 backdrop-blur-md">
-                          {isOpen ? (
-                            <ChevronUp strokeWidth={2.2} className="h-4 w-4" />
-                          ) : (
-                            <ChevronDown strokeWidth={2.2} className="h-4 w-4" />
-                          )}
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-
-                  {isOpen && (
-                    <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      <p
-                        className="font-bold leading-snug"
-                        style={{ color: "var(--season-primary)" }}
-                      >
-                        {season.shortName}: {wf.seasonState[activeSeason]}
-                      </p>
-                      <p>{wf.summary}</p>
-                    </div>
-                  )}
-                </article>
-              );
-            }
-
-            return (
-              <article key={wf.name} className="surface-card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(wf.name)}
-                  aria-expanded={isOpen}
-                  className="flex w-full items-stretch text-left"
-                >
-                  <div className="relative h-28 w-28 shrink-0 overflow-hidden">
-                    <img
-                      src={getSeasonalPhoto(wf.image, activeSeason)}
-                      alt={wf.name}
-                      loading="lazy"
-                      className="night-media-filter animate-photo-reveal h-full w-full object-cover"
-                    />
-                    <span className="mono-num absolute bottom-1.5 left-1.5 rounded-full bg-black/62 px-2 py-0.5 text-[9.5px] font-semibold text-white backdrop-blur-xs">
-                      {wf.stat}
-                    </span>
-                  </div>
-                  <div className="flex min-w-0 flex-1 flex-col justify-between p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="line-clamp-1 text-[13.5px] font-extrabold text-[var(--text-primary)]">
-                          {wf.name}
-                        </h3>
                         {wf.samiName && (
-                          <p className="truncate text-[11px] text-[var(--text-muted)]">
+                          <p className="truncate text-[10.5px] font-medium text-[var(--text-muted)]">
                             {wf.samiName}
                           </p>
                         )}
+                        <p
+                          className="mt-1 line-clamp-1 text-[11px] font-semibold"
+                          style={{ color: "var(--season-primary)" }}
+                        >
+                          {season.shortName}: {wf.seasonTag[activeSeason]}
+                        </p>
                       </div>
-                      <span className="mt-0.5 shrink-0 text-[var(--text-muted)]">
+                      <span className="shrink-0 text-[var(--text-muted)]">
                         {isOpen ? (
-                          <ChevronUp strokeWidth={1.9} className="h-4 w-4" />
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
                         ) : (
-                          <ChevronDown strokeWidth={1.9} className="h-4 w-4" />
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
                         )}
                       </span>
-                    </div>
-                    <span
-                      className="inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
-                      style={{
-                        background: "color-mix(in srgb, var(--season-primary) 11%, transparent 89%)",
-                        color: "var(--season-primary)",
-                      }}
-                    >
-                      {wf.seasonTag[activeSeason]}
-                    </span>
+                    </button>
+                    {isOpen && (
+                      <div className="mt-2.5 space-y-1.5 rounded-xl bg-[var(--bg-surface-subtle)] p-3 leading-relaxed text-[var(--text-secondary)]">
+                        <p className="font-semibold text-[var(--text-primary)]">
+                          {wf.seasonState[activeSeason]}
+                        </p>
+                        <p>{wf.summary}</p>
+                      </div>
+                    )}
                   </div>
-                </button>
+                );
+              })}
+            </div>
+          </article>
 
-                {isOpen && (
-                  <div className="space-y-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    <p
-                      className="font-bold leading-snug"
-                      style={{ color: "var(--season-primary)" }}
-                    >
-                      {season.shortName}: {wf.seasonState[activeSeason]}
-                    </p>
-                    <p>{wf.summary}</p>
-                  </div>
+          {/* Water Science & Ice Safety (matching Geology & Geomorphology card!) */}
+          <article className="surface-card overflow-hidden">
+            <div className="relative h-44 w-full overflow-hidden">
+              <img
+                src={getSeasonalPhoto(
+                  "./images/nature-canyon.jpg",
+                  activeSeason
                 )}
-              </article>
-            );
-          })}
+                alt="Abiskojåkka Canyon river and ice"
+                loading="lazy"
+                className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "linear-gradient(180deg, rgba(16,16,14,0.08) 32%, rgba(16,16,14,0.84) 100%)",
+                }}
+              />
+              <div className="absolute inset-x-4 bottom-3 text-white">
+                <h2 className="font-display text-lg font-extrabold text-white">
+                  Water Science &amp; Ice Safety
+                </h2>
+                <p className="text-[11px] text-white/82">
+                  Thermal lag, moving currents &amp; drinkable mountain streams
+                </p>
+              </div>
+            </div>
+
+            <div className="divide-y divide-[var(--border-subtle)] px-4">
+              {[
+                {
+                  stat: "Safety rule",
+                  title: "Solid Lake Ice vs. Moving River Ice",
+                  summary:
+                    "Even at -25°C, fast water flows underneath Abiskojåkka Canyon's frozen cascades — river ice and canyon edges are never safe. Always check locally at STF or Naturum before venturing onto Lake Torneträsk, and stay well clear of river mouths where warm currents thin the ice.",
+                },
+                {
+                  stat: "17.1 km³ thermal mass",
+                  title: "Why Torneträsk Freezes So Late",
+                  summary:
+                    "Because Torneträsk averages 51 m deep (max 168 m), it holds enormous summer heat. It stays ice-free well into late December — creating mirror-calm autumn aurora reflections long after smaller mountain lakes have locked up — then stays frozen until June.",
+                },
+                {
+                  stat: "34 m visibility",
+                  title: "Sweden's Clearest Glacial Tarn (Trollsjön)",
+                  summary:
+                    "Tucked inside the boulder-strewn Kärkevagge valley west of Abisko, Trollsjön (Rissájávri) is fed purely by snowmelt with almost zero nutrients or sediment — letting you see straight down to the rocky lakebed 34 meters below in summer.",
+                },
+                {
+                  stat: "Pure Arctic source",
+                  title: "Drinking Water in Abisko",
+                  summary:
+                    "Tap water across Abisko is pure mountain water straight from the fells — refill a bottle or thermos instead of buying plastic. In summer, fast-flowing clear alpine streams above trails and cabins are generally safe to drink.",
+                },
+              ].map((item) => {
+                const isOpen = expandedId === item.title;
+                return (
+                  <div key={item.title} className="py-3 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(item.title)}
+                      className="flex w-full items-center justify-between gap-2 text-left"
+                    >
+                      <div className="min-w-0">
+                        <span className="mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
+                          {item.stat}
+                        </span>
+                        <p className="mt-0.5 font-bold text-[var(--text-primary)]">
+                          {item.title}
+                        </p>
+                      </div>
+                      <span className="shrink-0 text-[var(--text-muted)]">
+                        {isOpen ? (
+                          <ChevronUp strokeWidth={2} className="h-4 w-4" />
+                        ) : (
+                          <ChevronDown strokeWidth={2} className="h-4 w-4" />
+                        )}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
+                        {item.summary}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </article>
         </section>
       )}
 

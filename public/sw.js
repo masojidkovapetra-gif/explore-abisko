@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v109";
-const API_CACHE = "explore-abisko-api-v109";
+const STATIC_CACHE = "explore-abisko-pwa-v110";
+const API_CACHE = "explore-abisko-api-v110";
 
 const PRECACHE_URLS = [
   "./",
@@ -8,6 +8,7 @@ const PRECACHE_URLS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/notification-badge-96.png",
   "./images/season-winter.jpg",
   "./images/season-spring.jpg",
   "./images/season-summer.jpg",
@@ -178,8 +179,8 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let data = {
-    title: "Strong Aurora Over Abisko!",
-    body: "Clear dark sky and strong aurora activity right now. Step outside and look up!",
+    title: "Strong Aurora",
+    body: "Go outside now!",
     tag: "explore-abisko-strong-aurora",
     url: "./?tab=aurora",
   };
@@ -199,7 +200,7 @@ self.addEventListener("push", (event) => {
   const options = {
     body: data.body,
     icon: "./icons/icon-192.png",
-    badge: "./icons/icon-192.png",
+    badge: "./icons/notification-badge-96.png",
     tag: data.tag || "explore-abisko-strong-aurora",
     renotify: true,
     vibrate: [200, 100, 200],

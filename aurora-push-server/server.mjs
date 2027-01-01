@@ -524,30 +524,12 @@ async function runAuroraCheck() {
 
   if (alertTriggered) {
     const subsSnap = await db.collection("push_subscriptions").get();
-    const bzText =
-      conditions.aurora.bz !== null ? `${conditions.aurora.bz} nT` : "";
-    const kpText =
-      conditions.aurora.kp !== null ? `Kp ${conditions.aurora.kp}` : "";
-    const metricBits = [kpText, bzText ? `Bz ${bzText}` : ""]
-      .filter(Boolean)
-      .join(" · ");
-
-    const speedText =
-      conditions.aurora.speed !== null ? `${conditions.aurora.speed} km/s` : "";
-    const detailBits = [kpText, bzText ? `Bz ${bzText}` : "", speedText]
-      .filter(Boolean)
-      .join(" · ");
 
     const payload = {
-      title:
-        alertKind === "discrete"
-          ? "BIG Aurora Over Abisko!"
-          : alertKind === "active"
-            ? "Aurora Active Over Abisko!"
-            : "Aurora Building Over Abisko!",
+      title: "Strong Aurora",
       body: conditions.cameraConfirmedStrong
-        ? `Confirmed on the Abisko camera (Arc ${conditions.abiskoAi.arc}%, Discrete ${conditions.abiskoAi.discrete}%${metricBits ? ` · ${metricBits}` : ""}). Step outside and look up!`
-        : `Solar wind arriving now${detailBits ? ` (${detailBits})` : ""} — check the north sky in ~20–40 min!`,
+        ? "Go outside now!"
+        : "Strong aurora building — go outside and check the sky!",
       tag: "explore-abisko-strong-aurora",
       url: "./?tab=aurora",
     };

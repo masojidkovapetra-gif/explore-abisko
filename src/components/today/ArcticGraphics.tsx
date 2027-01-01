@@ -682,4 +682,168 @@ export function LapportenCrossSectionSvg() {
   );
 }
 
+/**
+ * Illustrated Glacial Basin Bathymetry Cross-Section of Lake Torneträsk (Duortnosjávri)
+ * for Nature -> Waters, matching LapportenCrossSectionSvg.
+ */
+export function TornetraskDepthSvg({
+  season = "winter",
+}: {
+  season?: "winter" | "spring" | "summer" | "autumn";
+}) {
+  const isFrozen = season === "winter" || season === "spring";
+  const isAutumn = season === "autumn";
+
+  return (
+    <svg
+      viewBox="0 0 360 144"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Cross-section of Lake Torneträsk glacial basin: 341 m surface elevation, 51 m average depth, 168 m max depth, 70 km length"
+    >
+      <defs>
+        <linearGradient id="trn-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={isAutumn ? "#101E38" : "#0E2C4A"} />
+          <stop offset="100%" stopColor={isAutumn ? "#1E436A" : "#1E5B88"} />
+        </linearGradient>
+        <linearGradient id="trn-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0EA5E9" stopOpacity="0.88" />
+          <stop offset="48%" stopColor="#0369A1" stopOpacity="0.94" />
+          <stop offset="100%" stopColor="#082F49" />
+        </linearGradient>
+        <linearGradient id="trn-ice" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E0F2FE" />
+          <stop offset="100%" stopColor="#7DD3FC" stopOpacity="0.85" />
+        </linearGradient>
+        <linearGradient id="trn-aurora" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#2DD4BF" stopOpacity="0" />
+          <stop offset="50%" stopColor="#5EEAD4" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#38BDF8" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="144" rx="16" fill="url(#trn-sky)" />
+
+      {isAutumn && (
+        <path
+          d="M52 24 C 122 8, 226 30, 308 14"
+          fill="none"
+          stroke="url(#trn-aurora)"
+          strokeWidth="12"
+          strokeLinecap="round"
+        />
+      )}
+
+      <path
+        d="M0 44 L 0 28 L 28 18 L 62 36 L 86 44 Z"
+        fill="#0B1D31"
+        opacity="0.72"
+      />
+      <path
+        d="M276 44 L 304 32 L 334 22 L 360 30 L 360 44 Z"
+        fill="#0B1D31"
+        opacity="0.72"
+      />
+
+      <path
+        d="M36 44 L 324 44 L 308 66 Q 268 78, 226 98 Q 186 122, 152 120 Q 116 116, 86 84 Q 60 62, 36 44 Z"
+        fill="url(#trn-water)"
+      />
+
+      <path
+        d="M0 144 L 0 42 L 36 44 Q 60 62, 86 84 Q 116 116, 152 120 Q 186 122, 226 98 Q 268 78, 308 66 L 324 44 L 360 42 L 360 144 Z"
+        fill="#0B1929"
+      />
+      <path
+        d="M36 44 Q 60 62, 86 84 Q 116 116, 152 120 Q 186 122, 226 98 Q 268 78, 308 66 L 324 44"
+        fill="none"
+        stroke="rgba(125, 211, 252, 0.42)"
+        strokeWidth="1.4"
+      />
+
+      {isFrozen ? (
+        <rect
+          x="36"
+          y="41.5"
+          width="288"
+          height="5.5"
+          rx="2.5"
+          fill="url(#trn-ice)"
+        />
+      ) : (
+        <path
+          d="M36 44 Q 72 41, 108 44 T 180 44 T 252 44 T 324 44"
+          fill="none"
+          stroke={isAutumn ? "#99F6E4" : "#BAE6FD"}
+          strokeWidth="2"
+        />
+      )}
+
+      <line
+        x1="64"
+        y1="67"
+        x2="306"
+        y2="67"
+        stroke="rgba(224, 242, 254, 0.55)"
+        strokeWidth="1"
+        strokeDasharray="4 3"
+      />
+
+      <line
+        x1="168"
+        y1="47"
+        x2="168"
+        y2="119"
+        stroke="#7DD3FC"
+        strokeWidth="1.2"
+        strokeDasharray="2.5 2.5"
+      />
+      <circle cx="168" cy="119" r="3" fill="#38BDF8" />
+
+      <g
+        fill="#F8FAFC"
+        fontFamily="ui-sans-serif, system-ui, sans-serif"
+        fontSize="8.5"
+        fontWeight="700"
+      >
+        <text x="180" y="34" textAnchor="middle" fill="#E0F2FE" fontSize="9">
+          {isFrozen
+            ? season === "spring"
+              ? "341 m a.s.l. · Softening ice lid"
+              : "341 m a.s.l. · Solid ice lid (Feb–Apr)"
+            : isAutumn
+              ? "341 m a.s.l. · Open aurora mirror"
+              : "341 m a.s.l. · Open glacial water"}
+        </text>
+
+        <text x="20" y="58" textAnchor="start" fill="#7DD3FC" fontSize="7.8">
+          ← Abisko
+        </text>
+        <text x="342" y="58" textAnchor="end" fill="#7DD3FC" fontSize="7.8">
+          Torneälven →
+        </text>
+
+        <text x="256" y="63" textAnchor="middle" fill="#BAE6FD" fontSize="8">
+          51 m avg depth
+        </text>
+
+        <text x="168" y="135" textAnchor="middle" fill="#7DD3FC" fontSize="9">
+          Max depth: 168 m · 2nd deepest in Sweden
+        </text>
+
+        <text
+          x="118"
+          y="88"
+          textAnchor="middle"
+          fill="#E0F2FE"
+          fontSize="8"
+          opacity="0.9"
+        >
+          17.1 km³
+        </text>
+      </g>
+    </svg>
+  );
+}
+
 
