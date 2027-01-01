@@ -119,7 +119,7 @@ export function AuroraHubTab({
           const ai = aurora.abiskoCameraAi;
           const cameraSeesAurora = Boolean(
             ai &&
-              ai.ageMinutes <= 30 &&
+              ai.ageMinutes <= 50 &&
               ai.duskDawn < 40 &&
               ai.auroraTotalPct >= 40
           );

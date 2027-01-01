@@ -354,7 +354,7 @@ export const TRANSPORT_OPTIONS: TransportOption[] = [
     bookingCta: { label: "Kiruna Airport", url: "https://www.swedavia.com/kiruna/" },
     links: [
       { label: "Kiruna Airport (KRN)", url: "https://www.swedavia.com/kiruna/" },
-      { label: "Evenes Airport (EVE)", url: "https://avinor.no/en/airport/harstadnarvik-airport/" },
+      { label: "Evenes Airport (EVE)", url: "https://www.avinor.no/en/airport/harstad-narvik/" },
       { label: "SAS Flights", url: "https://www.flysas.com/" },
     ],
   },

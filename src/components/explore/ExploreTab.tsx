@@ -805,7 +805,7 @@ export function ExploreTab({
           ) : (
             <>
               <a
-                href="https://www.lavinprognoser.se/en/"
+                href="https://www.lavinprognoser.se/en/current-avalanche-bulletins/abisko_riksgransfjallen/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11.5px]"

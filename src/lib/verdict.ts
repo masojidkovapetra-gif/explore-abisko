@@ -144,8 +144,58 @@ export function evaluateVerdict(
     };
   }
 
-  // Gate 2: Thick Low / Mid Clouds Blocking Sky
-  if (!skiesClear && !skiesPatchy) {
+  const ai = aurora.abiskoCameraAi;
+  const aiFresh = Boolean(
+    ai && ai.ageMinutes <= 50 && ai.duskDawn < 40 && ai.auroraBright < 40
+  );
+  const aiArcDiscrete = aiFresh ? ai!.arc + ai!.discrete : 0;
+  const aiVisibleTotal = aiFresh ? ai!.arc + ai!.discrete + ai!.diffuse : 0;
+  const aiConfirmedStrong =
+    aiFresh && (aiArcDiscrete >= 50 || aiVisibleTotal >= 70);
+  const aiConfirmedPossible =
+    aiFresh &&
+    !aiConfirmedStrong &&
+    (aiVisibleTotal >= 30 || ai!.auroraCloudy >= 40);
+
+  // Override: Real optical aurora seen directly on the Abisko all-sky camera!
+  if (isDark && aiConfirmedStrong && ai) {
+    const camDetail =
+      ai.arc >= ai.discrete && ai.arc >= ai.diffuse
+        ? `Arc ${ai.arc}%`
+        : ai.discrete >= ai.diffuse
+          ? `Discrete ${ai.discrete}%`
+          : `Diffuse ${ai.diffuse}%`;
+    const isStormLevel = kp >= 5 || bz <= -8;
+
+    return {
+      tone: "go",
+      skyVisual: isStormLevel ? "storm" : "aurora",
+      statusLabel: "Seen Live on Cam!",
+      headline: isStormLevel
+        ? "Strong aurora seen live over Abisko!"
+        : "Aurora seen live over Abisko right now!",
+      subline: `Abisko all-sky camera detects ${camDetail} (${ai.ageMinutes}m ago) — step outside and look up!`,
+      checks: [
+        darkCheck,
+        { label: "Sky Clarity", value: "Open (Cam)", status: "pass" },
+        { label: "Aurora Now", value: camDetail, status: "pass" },
+      ],
+      where:
+        "Step outside now! STF Backyard Knoll, Torneträsk shore, or any dark spot away from village lights.",
+      how: "Look overhead and across the northern horizon. Your camera will pick up extra detail in 2–4s night mode.",
+      why: `Verified optically on the Abisko AI all-sky camera (${camDetail}, Kp ${kp.toFixed(1)}, wind ${Math.round(speed)} km/s, Bz ${bzText}).`,
+      compass: {
+        headingDeg: 0,
+        primaryLabel: "Up & North",
+        landmark: "Over Lake Torneträsk",
+        elevationNote: "Scan from the northern horizon up toward zenith",
+        spreadArcDeg: 110,
+      },
+    };
+  }
+
+  // Gate 2: Thick Low / Mid Clouds Blocking Sky (unless Abisko AI camera sees aurora through breaks)
+  if (!skiesClear && !skiesPatchy && !aiConfirmedPossible) {
     return {
       tone: "poor",
       skyVisual: "cloudy",
@@ -164,6 +214,33 @@ export function evaluateVerdict(
         landmark: "Watch gaps over Torneträsk",
         elevationNote: "Clear breaks usually open first right above the lake",
         spreadArcDeg: 45,
+      },
+    };
+  }
+
+  // Soft Camera Override: faint/partial/cloud-filtered aurora detected on Abisko camera
+  if (isDark && aiConfirmedPossible && ai) {
+    return {
+      tone: "wait",
+      skyVisual: "aurora",
+      statusLabel: "Worth a Quick Look",
+      headline: "Aurora glow spotted on Abisko camera",
+      subline: `Abisko all-sky camera sees ${ai.topLabel} (${ai.topPct}%, ${ai.ageMinutes}m ago). Worth checking the sky outside!`,
+      checks: [
+        darkCheck,
+        skyCheck,
+        { label: "Aurora Now", value: `${ai.topLabel}`, status: "warn" },
+      ],
+      where:
+        "Step out to a nearby open spot away from streetlights to check the northern sky and cloud breaks.",
+      how: "Let your eyes adjust for 2–3 minutes — arcs often brighten quickly over Abisko.",
+      why: `Abisko AI camera detected faint or cloud-filtered aurora (${ai.auroraTotalPct}% total, Kp ${kp.toFixed(1)}, Bz ${bzText}).`,
+      compass: {
+        headingDeg: 0,
+        primaryLabel: "North",
+        landmark: "Over Lake Torneträsk",
+        elevationNote: "Watch for faint green arcs brightening in clear breaks",
+        spreadArcDeg: 75,
       },
     };
   }

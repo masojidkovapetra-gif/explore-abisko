@@ -235,7 +235,7 @@ export const STAY_PLACES: StayPlace[] = [
       "Spring ski tourers, strong day hikers & overnight high-alpine guests (book rooms or snowcat transfer ahead)",
     coordinates: { lat: 68.39859, lng: 18.46086 },
     mapPointId: "map-laktatjakko-stuga",
-    url: "https://bjorkliden.com/en/boende/laktatjakko-fjallstation/",
+    url: "https://laktatjakko.se/en/",
   },
   {
     id: "stf-alesjaure",

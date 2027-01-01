@@ -1451,7 +1451,7 @@ export function NatureTab({
               </p>
 
               <a
-                href="https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/"
+                href="https://www.sverigesnationalparker.se/en/parks/abisko-national-park"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold transition-transform active:scale-95"

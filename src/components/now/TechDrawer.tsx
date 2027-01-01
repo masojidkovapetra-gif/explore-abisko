@@ -24,7 +24,7 @@ const LIVE_LINKS = [
   {
     title: "IRF Kiruna All-Sky Camera",
     subtitle: "Live scientific fisheye sky dome photo",
-    url: "https://www2.irf.se/allsky/rtasc.php",
+    url: "https://www.irf.se/allsky/rtasc.php",
     icon: Radio,
   },
 ];

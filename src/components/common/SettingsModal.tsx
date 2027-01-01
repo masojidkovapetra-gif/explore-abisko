@@ -505,7 +505,7 @@ export function SettingsModal({
                 {
                   category: "Aurora & solar wind",
                   name: "NOAA SWPC (Kp, Bz, speed)",
-                  url: "https://www.swpc.noaa.gov/",
+                  url: "https://www.spaceweather.gov/",
                 },
                 {
                   category: "Abisko all-sky AI",

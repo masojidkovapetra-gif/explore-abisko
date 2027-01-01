@@ -48,7 +48,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     about:
       "Abisko National Park's official visitor center with exhibitions, a shop, a library, and rangers giving live route tips. Outside you'll find park info boards and a 3-D terrain model of the national park.",
     note: "Midwinter (1 Dec–13 Feb): Tue, Thu & Sat 14:00–17:00 · Late winter (from 15 Feb): 13:00–17:00 · Autumn (1–26 Sep): Tue–Sat 09:00–17:00.",
-    actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
+    actionUrl: "https://www.sverigesnationalparker.se/en/parks/abisko-national-park",
     actionLabel: "National Park",
   },
   "map-explorer-points": {
@@ -61,7 +61,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     about:
       "Nine official Abisko National Park Explorer Points scattered around STF, Abisko Canyon, the Torneträsk shore, and the Sami Camp — helping you spot tracks, geology, flora, and Arctic life up close.",
     note: "Pick up a free trail brochure at Naturum Abisko right next door.",
-    actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
+    actionUrl: "https://www.sverigesnationalparker.se/en/parks/abisko-national-park",
     actionLabel: "Sveriges Nationalparker",
   },
   "map-delta-sanctuary": {
@@ -74,7 +74,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     about:
       "Sensitive Arctic wetland where the Abiskojåkka river empties into Lake Torneträsk. Protected breeding ground for migratory birds — strictly closed to all entry from 1 May through 31 July.",
     note: "Observe from the Fågelkullen overlook and the Torneträsk shore trail instead.",
-    actionUrl: "https://www.sverigesnationalparker.se/en/choose-park---list/abisko-national-park/",
+    actionUrl: "https://www.sverigesnationalparker.se/en/parks/abisko-national-park",
     actionLabel: "National Park Rules",
   },
   "map-fjallboden": {
@@ -198,7 +198,7 @@ const SIGHT_AND_EXTRA_DETAILS: Record<
     about:
       "Sweden's highest mountain station, nestled in a dramatic alpine saddle above Björkliden — famous for warm cloudberry waffles, cozy rooms, sauna, and guided winter snowcat or ski-touring trips.",
     note: "Check seasonal opening dates (spring ski season & summer) before heading up.",
-    actionUrl: "https://bjorkliden.com/en/boende/laktatjakko-fjallstation/",
+    actionUrl: "https://laktatjakko.se/en/",
     actionLabel: "Station Info",
   },
   "map-bjorkliden-lifts": {
