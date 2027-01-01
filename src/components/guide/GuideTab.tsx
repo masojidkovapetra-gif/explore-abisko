@@ -712,16 +712,11 @@ export function GuideTab({
           {/* 3. Direct Booking Links & Operators */}
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center justify-between gap-2 px-0.5">
-              <div>
-                <p className="mono-num text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--season-primary)]">
-                  Direct booking
-                </p>
-                <h3 className="font-display text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
-                  Operators &amp; Tickets
-                </h3>
-              </div>
+              <h3 className="font-display text-[19px] leading-tight font-semibold text-[var(--text-primary)]">
+                Operators &amp; Tickets
+              </h3>
               <span className="mono-num text-[10.5px] font-semibold text-[var(--text-muted)]">
-                {filteredTransport.length} services
+                {filteredTransport.length}
               </span>
             </div>
 
@@ -775,93 +770,68 @@ export function GuideTab({
             </div>
           )}
 
-          {filteredTransport.map((t) => {
-            const isOpen = expandedId === t.id;
-            const ModeIcon = getTransportIcon(t.id, t.category);
-            return (
-              <article
-                key={t.id}
-                id={`guide-item-${t.id}`}
-                className="surface-card overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => toggleExpand(t.id)}
-                  className="flex w-full items-center justify-between gap-2.5 px-3.5 py-3 text-left"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5">
-                    <div
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                      style={{
-                        background: "var(--season-primary-soft)",
-                        color: "var(--season-primary)",
-                      }}
+          {filteredTransport.length > 0 && (
+            <div className="surface-card divide-y divide-[var(--border-subtle)] overflow-hidden">
+              {filteredTransport.map((t) => {
+                const isOpen = expandedId === t.id;
+                const ModeIcon = getTransportIcon(t.id, t.category);
+                return (
+                  <article key={t.id} id={`guide-item-${t.id}`}>
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(t.id)}
+                      className="flex w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors hover:bg-[var(--bg-surface-subtle)]/50"
                     >
-                      <ModeIcon strokeWidth={1.9} className="h-4 w-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h3 className="truncate text-[13px] font-bold text-[var(--text-primary)]">
-                        {t.title}
-                      </h3>
-                      <p className="mono-num mt-0.5 truncate text-[10.5px] text-[var(--text-muted)]">
-                        {t.mode} · {t.duration}
-                        {t.priceHint ? ` · ${t.priceHint}` : ""}
-                      </p>
-                    </div>
-                  </div>
-                  {isOpen ? (
-                    <ChevronUp
-                      strokeWidth={1.8}
-                      className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                    />
-                  ) : (
-                    <ChevronDown
-                      strokeWidth={1.8}
-                      className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
-                    />
-                  )}
-                </button>
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
+                          style={{
+                            background: "var(--season-primary-soft)",
+                            color: "var(--season-primary)",
+                          }}
+                        >
+                          <ModeIcon strokeWidth={1.9} className="h-4 w-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <h4 className="text-[13.5px] leading-snug font-bold text-[var(--text-primary)]">
+                            {t.title}
+                          </h4>
+                          <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">
+                            {t.mode}
+                            {t.priceHint ? ` · ${t.priceHint}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                      {isOpen ? (
+                        <ChevronUp
+                          strokeWidth={1.9}
+                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                        />
+                      ) : (
+                        <ChevronDown
+                          strokeWidth={1.9}
+                          className="h-4 w-4 shrink-0 text-[var(--text-muted)]"
+                        />
+                      )}
+                    </button>
 
-                {/* Direct Booking Bar */}
-                <div className="flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/55 px-3.5 py-2 text-xs">
-                  <span className="truncate text-[10.5px] text-[var(--text-muted)]">
-                    {t.frequency}
-                  </span>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {t.phone && (
-                      <a
-                        href={`tel:${t.phone}`}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-2.5 py-1.5 text-[11px] font-semibold text-[var(--text-primary)]"
-                      >
-                        <PhoneCall strokeWidth={1.8} className="h-3 w-3" />
-                        <span>Call</span>
-                      </a>
-                    )}
-                    <a
-                      href={t.bookingCta.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-semibold"
-                      style={{
-                        background: "var(--season-primary)",
-                        color: "var(--season-ink)",
-                      }}
-                    >
-                      <Ticket strokeWidth={1.9} className="h-3 w-3" />
-                      <span>{t.bookingCta.label}</span>
-                      <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
-                    </a>
-                  </div>
-                </div>
+                    {isOpen && (
+                      <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
+                        <div className="flex flex-wrap gap-1.5 text-[10.5px] font-semibold text-[var(--text-secondary)]">
+                          <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
+                            {t.duration}
+                          </span>
+                          <span className="rounded-full bg-[var(--bg-surface-solid)] px-2.5 py-0.5">
+                            {t.frequency}
+                          </span>
+                        </div>
 
-                {isOpen && (
-                  <div className="space-y-3 border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3.5 text-xs">
-                    <p className="leading-relaxed text-[var(--text-secondary)]">
-                      {t.summary}
-                    </p>
+                        <p className="leading-relaxed text-[var(--text-secondary)]">
+                          {t.summary}
+                        </p>
 
-                    {t.details.length > 0 && (
-                      <ul className="space-y-1.5 text-[var(--text-secondary)]">
+                        {t.details.length > 0 && (
+                          <ul className="space-y-1.5 text-[var(--text-secondary)]">
                         {t.details.map((point) => (
                           <li key={point} className="flex items-start gap-2">
                             <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--season-primary)]" />
@@ -878,27 +848,51 @@ export function GuideTab({
                       {t.bookingTip}
                     </p>
 
-                    {t.links.length > 1 && (
-                      <div className="flex flex-wrap gap-2 pt-0.5">
-                        {t.links.map((link) => (
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
                           <a
-                            key={link.label}
-                            href={link.url}
+                            href={t.bookingCta.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-1.5 font-semibold text-[var(--season-primary)]"
+                            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-[11.5px] font-semibold"
+                            style={{
+                              background: "var(--season-primary)",
+                              color: "var(--season-ink)",
+                            }}
                           >
-                            <span>{link.label}</span>
+                            <Ticket strokeWidth={1.9} className="h-3.5 w-3.5" />
+                            <span>{t.bookingCta.label}</span>
                             <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
                           </a>
-                        ))}
+                          {t.phone && (
+                            <a
+                              href={`tel:${t.phone}`}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11.5px] font-semibold text-[var(--text-primary)]"
+                            >
+                              <PhoneCall strokeWidth={1.8} className="h-3.5 w-3.5" />
+                              <span>Call</span>
+                            </a>
+                          )}
+                          {t.links.length > 1 &&
+                            t.links.map((link) => (
+                              <a
+                                key={link.label}
+                                href={link.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3 py-2 text-[11px] font-semibold text-[var(--season-primary)]"
+                              >
+                                <span>{link.label}</span>
+                                <ExternalLink strokeWidth={1.8} className="h-3 w-3" />
+                              </a>
+                            ))}
+                        </div>
                       </div>
                     )}
-                  </div>
-                )}
-              </article>
-            );
-          })}
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </section>
       )}
 
