@@ -69,7 +69,7 @@ const SHARED_STAGES: StageItem[] = [
   {
     step: "2",
     id: "kungsleden-alesjaure",
-    mapPinId: "map-kungsleden-alesjaure",
+    mapPinId: "map-alesjaure-cabin",
     title: "STF Abiskojaure → STF Alesjaure",
     distance: "20.4 km",
     duration: "6–8 h",
@@ -88,7 +88,7 @@ const SHARED_STAGES: StageItem[] = [
   {
     step: "3",
     id: "kungsleden-tjaktja",
-    mapPinId: "map-kungsleden-tjaktja",
+    mapPinId: "map-tjaktja-cabin",
     title: "STF Alesjaure → STF Tjäktja",
     distance: "12.6 km",
     duration: "4–5 h",

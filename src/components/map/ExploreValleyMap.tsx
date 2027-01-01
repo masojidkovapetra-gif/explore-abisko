@@ -871,7 +871,11 @@ export function ExploreValleyMap({
           });
           hitTarget.on("click", (e) => {
             L.DomEvent.stopPropagation(e);
-            const pin = EXPLORE_MAP_PINS.find((p) => p.hikeId === route.hikeId);
+            const pin =
+              (route.targetPinId
+                ? EXPLORE_MAP_PINS.find((p) => p.id === route.targetPinId)
+                : undefined) ??
+              EXPLORE_MAP_PINS.find((p) => p.hikeId === route.hikeId);
             if (pin) {
               setInternalPinId(pin.id);
               setShowHikesSheet(false);

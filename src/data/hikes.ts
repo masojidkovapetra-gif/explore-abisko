@@ -662,7 +662,7 @@ export const HIKES: HikeTrail[] = [
     localTip:
       "In summer (Jul–early Sep), local Sámi hosts run a morning/afternoon boat shuttle across Lake Alesjaure that trims the last ~5.5 km if your legs want an early sauna!",
     coordinates: { lat: 68.13649, lng: 18.41547 },
-    mapPointId: "map-kungsleden-alesjaure",
+    mapPointId: "map-alesjaure-cabin",
   },
   {
     id: "kungsleden-tjaktja",
@@ -699,7 +699,7 @@ export const HIKES: HikeTrail[] = [
     localTip:
       "Buy your dinner and breakfast supplies at STF Alesjaure's shop before setting out — STF Tjäktja is pure self-catering with no provisions shop.",
     coordinates: { lat: 68.05155, lng: 18.24161 },
-    mapPointId: "map-kungsleden-tjaktja",
+    mapPointId: "map-tjaktja-cabin",
   },
   {
     id: "abiskojaure-unna-allakas",
