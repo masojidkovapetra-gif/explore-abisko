@@ -638,7 +638,7 @@ export function KungsledenDetailView({
           <div className="surface-card overflow-hidden rounded-[20px] border border-[var(--border-subtle)]">
             <div className="relative h-24 w-full">
               <img
-                src="./images/place-kungsleden-winter-v2.jpg"
+                src="./images/place-kungsleden-winter-v3.jpg"
                 alt="Kungsleden in spring ski touring season"
                 className="night-media-filter h-full w-full object-cover"
                 loading="lazy"

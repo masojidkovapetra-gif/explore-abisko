@@ -685,7 +685,7 @@ export const ACTIVITIES: ActivityItem[] = [
   {
     id: "abisko-adventure-aurora-snowshoe",
     name: "Aurora Snowshoeing",
-    image: "./images/place-kungsleden-winter-v2.jpg",
+    image: "./images/place-kungsleden-winter-v3.jpg",
     category: "Winter",
     hub: "turiststation",
     duration: "~3 h (evening)",
