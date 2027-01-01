@@ -22,6 +22,7 @@ import {
 import { KungsledenGateIcon } from "@/components/icons/AbiskoIcons";
 import { getSeasonalPhoto } from "@/lib/seasons";
 import type { SeasonId } from "@/lib/types";
+import { KungsledenSketchMap } from "@/components/explore/KungsledenSketchMap";
 
 type RouteOption = "nikkaluokta" | "saltoluokta";
 
@@ -611,6 +612,21 @@ export function KungsledenDetailView({
         </div>
       </article>
 
+      {/* Charming Interactive Hand-Drawn Trail Map */}
+      <KungsledenSketchMap
+        activeRoute={route}
+        onSelectRoute={setRoute}
+        onJumpToStage={(step) => {
+          const el = document.getElementById(`kungs-stage-${step}`);
+          if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            el.classList.add("target-focus-flash");
+            setTimeout(() => el.classList.remove("target-focus-flash"), 1200);
+          }
+        }}
+        onLocateOnMap={onLocateOnMap}
+      />
+
       {/* Elevation Profile for Active Route */}
       <ElevationProfileSvg route={route} />
 
@@ -698,6 +714,7 @@ export function KungsledenDetailView({
             const hasPhoto = Boolean(stage.image);
             return (
               <article
+                id={`kungs-stage-${stage.step}`}
                 key={`${route}-${stage.step}`}
                 className="surface-card overflow-hidden rounded-[22px] border border-[var(--border-subtle)] shadow-xs"
               >
