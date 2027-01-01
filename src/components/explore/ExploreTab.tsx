@@ -214,13 +214,21 @@ export function ExploreTab({
         <p className="leading-relaxed text-[var(--text-secondary)]">
           {hike.summary}
         </p>
-        <div className="rounded-xl bg-[var(--bg-surface-solid)] p-2.5 text-[11.5px] text-[var(--text-secondary)]">
-          <strong className="font-semibold text-[var(--text-primary)]">
-            {isSnowSeason
-              ? `${season.shortName} gear & safety: `
-              : "Gear & trailhead: "}
-          </strong>
-          {isSnowSeason ? hike.winterNote : gearLine}
+        <div className="space-y-2 rounded-xl bg-[var(--bg-surface-solid)] p-2.5 text-[11.5px] text-[var(--text-secondary)]">
+          <div>
+            <strong className="font-semibold text-[var(--text-primary)]">
+              Summer / Spring gear:{" "}
+            </strong>
+            {hike.gearBySeason.summer ?? hike.gearBySeason.spring ?? gearLine}
+          </div>
+          {hike.winterNote && (
+            <div className="border-t border-[var(--border-subtle)] pt-2">
+              <strong className="font-semibold text-[var(--text-primary)]">
+                Winter conditions:{" "}
+              </strong>
+              {hike.winterNote}
+            </div>
+          )}
         </div>
         <p className="text-[11.5px] text-[var(--text-secondary)]">
           <strong className="font-semibold text-[var(--text-primary)]">

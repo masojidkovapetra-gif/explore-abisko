@@ -866,11 +866,25 @@ export function ExploreValleyMap({
             lineJoin: "round",
             interactive: true,
           });
-          hitTarget.bindTooltip(`${route.name} · ${route.distanceKm} km`, {
-            sticky: true,
-          });
+          hitTarget.bindTooltip(
+            route.hikeId.startsWith("kungsleden-")
+              ? `${route.name} · ${route.distanceKm} km (tap for stage)`
+              : `${route.name} · ${route.distanceKm} km`,
+            {
+              sticky: true,
+            }
+          );
           hitTarget.on("click", (e) => {
             L.DomEvent.stopPropagation(e);
+            if (route.hikeId.startsWith("kungsleden-") && onOpenInApp) {
+              onOpenInApp({
+                kind: "explore",
+                sub: "hikes",
+                itemId: route.hikeId,
+                label: route.name,
+              });
+              return;
+            }
             const pin =
               (route.targetPinId
                 ? EXPLORE_MAP_PINS.find((p) => p.id === route.targetPinId)
@@ -900,7 +914,7 @@ export function ExploreValleyMap({
         map.removeLayer(trailsGroup);
       }
     }
-  }, [visiblePins, selectedPin, showPinCard, activeLayer, mapZoom, onSelectPin]);
+  }, [visiblePins, selectedPin, showPinCard, activeLayer, mapZoom, onSelectPin, onOpenInApp]);
 
   // Frame the full trail route (for hikes) or pan smoothly (for non-hike pins)
   useEffect(() => {
