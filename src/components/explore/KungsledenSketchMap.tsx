@@ -186,7 +186,7 @@ const SKETCH_STOPS: SketchStop[] = [
     stageStep: "6",
     mapPinId: "map-kebnekaise-station",
     labelSide: "top",
-    dy: -18,
+    dy: -24,
     isStation: true,
   },
   {
@@ -254,12 +254,12 @@ const SKETCH_STOPS: SketchStop[] = [
     branch: "saltoluokta",
     image: "./images/hut-saltoluokta.jpg",
     summerFact: "Small STF cabin right by the road! Catch Bus 93 here to Kebnats, then board M/S Langas ferry to Saltoluokta.",
-    winterFact: "STF cabin by the road (open late Feb – late Apr). Ski/walk the marked ice trail from Kebnats across frozen Lake Langas.",
+    winterFact: "STF cabin by the road (late Feb – late Apr). From Kebnats, ski across frozen Lake Langas or book STF's snowmobile transfer.",
     stageStep: "8",
     mapPinId: "map-saltoluokta-station",
     labelSide: "left",
     dx: -16,
-    dy: 4,
+    dy: 2,
   },
   {
     id: "saltoluokta",
@@ -272,12 +272,12 @@ const SKETCH_STOPS: SketchStop[] = [
     branch: "saltoluokta",
     image: "./images/hut-saltoluokta.jpg",
     summerFact: "Walk to Vakkotavare, Bus 93 to Kebnats, then sail the historic M/S Langas ferry across Lake Langas.",
-    winterFact: "No ferry in winter! Ski or walk the marked red-cross (×) ice trail across frozen Lake Langas from Kebnats.",
+    winterFact: "No ferry in winter! Ski/walk the marked ice trail across frozen Lake Langas from Kebnats — or book STF's snowmobile service over the lake.",
     stageStep: "8",
     mapPinId: "map-saltoluokta-station",
     labelSide: "top",
     dx: -4,
-    dy: -18,
+    dy: -25,
     isStation: true,
   },
 ];
@@ -617,11 +617,11 @@ export function KungsledenSketchMap({
               strokeWidth="1.2"
             />
             <path d="M 164 218 C 186 212, 212 210, 228 216" fill="none" stroke="white" strokeOpacity="0.35" strokeWidth="1" strokeLinecap="round" />
-            <text x="250" y="218" textAnchor="start" fontSize="8.6" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="250" y="218" textAnchor="start" fontSize="9.2" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Álesjávri
             </text>
-            <text x="250" y="229" textAnchor="start" fontSize="6.4" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice trail ×" : "Boat service"}
+            <text x="250" y="230" textAnchor="start" fontSize="7" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice ×" : "Boat"}
             </text>
             {!isWinter && (
               <>
@@ -631,7 +631,7 @@ export function KungsledenSketchMap({
             )}
           </g>
 
-          {/* 3. LAKE LÁDDJUJÁVRI — organic narrow delta lake (label above, ZERO overlap with Nikkaluokta!) */}
+          {/* 3. LAKE LÁDDJUJÁVRI — label BELOW lake in wide open space (zero overlap with trail!) */}
           <g>
             <path
               d="M 248 474 C 262 464, 286 462, 312 466 C 328 469, 336 476, 330 484 C 322 492, 294 490, 272 487 C 254 485, 240 480, 248 474 Z"
@@ -640,11 +640,11 @@ export function KungsledenSketchMap({
               strokeWidth="1.2"
             />
             <ellipse cx="268" cy="477" rx="4.5" ry="1.8" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
-            <text x="292" y="450" textAnchor="middle" fontSize="8.3" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="282" y="504" textAnchor="middle" fontSize="9.1" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Láddjujávri
             </text>
-            <text x="292" y="459" textAnchor="middle" fontSize="6.2" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice trail ×" : "Boat service"}
+            <text x="282" y="515" textAnchor="middle" fontSize="6.9" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice ×" : "Boat"}
             </text>
           </g>
 
@@ -656,11 +656,11 @@ export function KungsledenSketchMap({
               stroke={isWinter ? "#8db3d0" : "#3d7f98"}
               strokeWidth="1.2"
             />
-            <text x="234" y="608" textAnchor="start" fontSize="8.3" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="234" y="608" textAnchor="start" fontSize="9" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Teusajaure
             </text>
-            <text x="234" y="618" textAnchor="start" fontSize="6.3" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice trail ×" : "STF Boat · Rowboat"}
+            <text x="234" y="619" textAnchor="start" fontSize="6.9" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice ×" : "Boat · Rowboat"}
             </text>
             {!isWinter && (
               <>
@@ -679,11 +679,11 @@ export function KungsledenSketchMap({
               strokeWidth="1.2"
             />
             <ellipse cx="322" cy="664" rx="5.5" ry="2.2" fill={isWinter ? "#dce7f2" : "#cfd6c4"} stroke="#6b7280" strokeWidth="0.4" />
-            <text x="288" y="694" textAnchor="middle" fontSize="8.5" fontWeight="600" fontStyle="italic" fill={waterInk} style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="288" y="695" textAnchor="middle" fontSize="9.2" fontWeight="600" fontStyle="italic" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="3.2" strokeLinejoin="round" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Lake Langas
             </text>
-            <text x="288" y="704" textAnchor="middle" fontSize="6.2" fontWeight="700" fill={crossingStroke} style={{ pointerEvents: "none" }}>
-              {isWinter ? "Ice trail ×" : "Bus · Ferry"}
+            <text x="288" y="707" textAnchor="middle" fontSize="6.9" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke={isWinter ? "#f4f8fc" : "#f3ede0"} strokeWidth="2.8" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
+              {isWinter ? "Ice × · Snowmobile" : "Bus · Ferry"}
             </text>
           </g>
 
@@ -715,10 +715,10 @@ export function KungsledenSketchMap({
             <path d="M 13 17 L 22 4 L 30 16 L 23 13 Z" fill="white" />
             <path d="M 48 18 L 54 10 L 60 19 L 54 17 Z" fill="white" opacity="0.88" />
             <path d="M 26 16 L 32 28 M 50 18 L 46 30" stroke="#475569" strokeWidth="0.6" opacity="0.4" />
-            <text x="38" y="-5" textAnchor="middle" fontSize="9.2" fontWeight="700" fill="#1e293b" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
+            <text x="38" y="-5" textAnchor="middle" fontSize="9.8" fontWeight="700" fill="#1e293b" style={{ fontFamily: FONT_SERIF, pointerEvents: "none" }}>
               Kebnekaise
             </text>
-            <text x="38" y="4.5" textAnchor="middle" fontSize="6.4" fontWeight="600" fill="#475569" style={{ fontFamily: FONT_MONO, pointerEvents: "none" }}>
+            <text x="38" y="5" textAnchor="middle" fontSize="6.8" fontWeight="600" fill="#475569" style={{ fontFamily: FONT_MONO, pointerEvents: "none" }}>
               2,096 m
             </text>
           </g>
@@ -762,10 +762,10 @@ export function KungsledenSketchMap({
             <path d="M -2.8 -7.5 L 0 -4.8 M 2.8 -7.5 L 0 -4.8" stroke="#5c4632" strokeWidth="1" strokeLinecap="round" />
           </g>
 
-          {/* 5. Kebnats ferry dock dot */}
+          {/* 5. Kebnats ferry dock dot (label below line so line NEVER cuts text!) */}
           <g transform="translate(242, 660)">
-            <circle cx="0" cy="0" r="2.8" fill={crossingStroke} stroke="white" strokeWidth="1.2" />
-            <text x="0" y="-6.5" textAnchor="middle" fontSize="5.8" fontWeight="700" fill={crossingStroke} paintOrder="stroke" stroke="white" strokeWidth="2.2" style={{ pointerEvents: "none" }}>
+            <circle cx="0" cy="0" r="2.9" fill={crossingStroke} stroke="white" strokeWidth="1.2" />
+            <text x="0" y="11" textAnchor="middle" fontSize="6.1" fontWeight="700" fill={waterInk} paintOrder="stroke" stroke={isWinter ? "#dfedf8" : "#d8edf4"} strokeWidth="2.4" strokeLinejoin="round" style={{ pointerEvents: "none" }}>
               Kebnats
             </text>
           </g>
@@ -923,12 +923,12 @@ export function KungsledenSketchMap({
                     x={lx}
                     y={ly}
                     textAnchor={anchor}
-                    fontSize={stop.kind === "landmark" ? "8.8" : "10.8"}
+                    fontSize={stop.kind === "landmark" ? "9.2" : "11.4"}
                     fontWeight={isSelected ? "700" : "600"}
                     fill="#1c1917"
                     paintOrder="stroke"
                     stroke={isWinter ? "#f4f8fc" : "#f7f3ea"}
-                    strokeWidth="3.8"
+                    strokeWidth="4"
                     strokeLinejoin="round"
                     style={{ fontFamily: FONT_SERIF }}
                   >
@@ -937,14 +937,14 @@ export function KungsledenSketchMap({
                   {stop.kind !== "landmark" && (
                     <text
                       x={lx}
-                      y={ly + 10.6}
+                      y={ly + 11.2}
                       textAnchor={anchor}
-                      fontSize="6.7"
+                      fontSize="7.1"
                       fontWeight="600"
                       fill={isSelected ? labelColor : "#57534e"}
                       paintOrder="stroke"
                       stroke={isWinter ? "#f4f8fc" : "#f7f3ea"}
-                      strokeWidth="3"
+                      strokeWidth="3.2"
                       strokeLinejoin="round"
                       style={{ fontFamily: FONT_MONO }}
                     >
