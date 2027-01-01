@@ -888,7 +888,7 @@ export function TodayTab({
     <div className="space-y-6">
       {/* 1. Cinematic Live-Atmosphere Hero + Rich Color-Coded 2x2 Conditions Hub */}
       <section className="surface-card overflow-hidden">
-        <div className="relative h-[410px] w-full overflow-hidden sm:h-[445px]">
+        <div className="relative h-[410px] w-full overflow-hidden sm:h-[445px] lg:h-[480px]">
           <img
             key={`${season.id}-${heroScene.image}`}
             src={getSeasonalPhoto(heroScene.image, activeSeason)}

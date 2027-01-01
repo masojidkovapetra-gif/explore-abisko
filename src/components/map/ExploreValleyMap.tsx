@@ -1291,7 +1291,7 @@ export function ExploreValleyMap({
           <div
             role="dialog"
             aria-label="All Abisko hikes and GPX tracks"
-            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[460] mx-auto flex max-h-[60%] max-w-lg flex-col overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] shadow-2xl"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[460] mx-auto flex max-h-[60%] max-w-lg flex-col overflow-hidden rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:max-h-[70%] lg:w-[400px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center pt-2">
@@ -1379,7 +1379,7 @@ export function ExploreValleyMap({
           <div
             role="dialog"
             aria-label={selectedDetail.title}
-            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:w-[400px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex justify-center">

@@ -49,7 +49,7 @@ export function TopBar({
   // Main Today Page: non-sticky full-width 4-season switcher at the very top
   if (isToday) {
     return (
-      <header className="mx-auto max-w-lg px-4 pt-2.5 pb-1">
+      <header className="mx-auto max-w-lg px-4 pt-2.5 pb-1 md:max-w-3xl md:px-6 lg:max-w-5xl">
         <div className="glass-bar flex items-center gap-1 rounded-2xl p-1">
           <div
             className="grid flex-1 grid-cols-4 gap-0.5"
@@ -73,7 +73,7 @@ export function TopBar({
                       ? `${s.name} (current Abisko season)`
                       : `Preview ${s.name}`
                   }
-                  className="relative flex items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all"
+                  className="relative flex cursor-pointer items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all lg:py-2 lg:text-xs"
                   style={{
                     background: isActive
                       ? "var(--season-primary)"
@@ -83,7 +83,7 @@ export function TopBar({
                       : "var(--text-secondary)",
                   }}
                 >
-                  <Icon strokeWidth={1.85} className="h-3 w-3 shrink-0" />
+                  <Icon strokeWidth={1.85} className="h-3 w-3 shrink-0 lg:h-3.5 lg:w-3.5" />
                   <span>{s.shortName}</span>
                   {isCurrentReal && !isActive && (
                     <span
@@ -112,11 +112,11 @@ export function TopBar({
               onClick={onOpenSettings}
               title="Settings"
               aria-label="Open Settings"
-              className="flex h-7 w-7 items-center justify-center rounded-xl bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-opacity hover:opacity-80 active:scale-95"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-xl bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-opacity hover:opacity-80 active:scale-95 lg:h-8 lg:w-8"
             >
               <Settings
                 strokeWidth={1.9}
-                className="h-3.5 w-3.5 text-[var(--season-primary)]"
+                className="h-3.5 w-3.5 text-[var(--season-primary)] lg:h-4 lg:w-4"
               />
             </button>
           </div>
@@ -131,7 +131,7 @@ export function TopBar({
       className={
         isMap
           ? "mx-auto flex w-full items-center justify-between gap-2 px-3 py-1.5"
-          : "mx-auto flex max-w-lg items-center justify-between gap-2 px-4 pt-2.5 pb-1"
+          : "mx-auto flex max-w-lg items-center justify-between gap-2 px-4 pt-2.5 pb-1 md:max-w-3xl md:px-6 lg:max-w-5xl"
       }
     >
       <button

@@ -33,9 +33,9 @@ export function BottomNav({
   return (
     <nav
       aria-label="Primary navigation"
-      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+      className="fixed inset-x-0 bottom-0 z-50 mx-auto max-w-lg px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:max-w-xl lg:pb-4"
     >
-      <div className="glass-bar grid grid-cols-5 gap-1 rounded-[24px] p-1.5">
+      <div className="glass-bar grid grid-cols-5 gap-1 rounded-[24px] p-1.5 lg:shadow-2xl">
         {TABS.map(({ id, label, Icon }) => {
           const isActive = activeTab === id;
           return (
@@ -45,7 +45,7 @@ export function BottomNav({
               type="button"
               onClick={() => onChangeTab(id)}
               aria-current={isActive ? "page" : undefined}
-              className="relative flex flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-2 text-[10.5px] font-semibold transition-all"
+              className="relative flex cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[18px] px-1 py-2 text-[10.5px] font-semibold transition-all hover:opacity-90 lg:flex-row lg:gap-2 lg:py-2.5 lg:text-xs"
               style={{
                 background: isActive ? "var(--bg-surface-elevated)" : "transparent",
                 color: isActive ? "var(--text-primary)" : "var(--text-muted)",

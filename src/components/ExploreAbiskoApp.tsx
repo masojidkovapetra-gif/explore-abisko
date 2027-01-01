@@ -551,7 +551,7 @@ export function ExploreAbiskoApp() {
         className={
           isMapTab
             ? "mx-auto w-full px-0 pt-0 pb-0"
-            : "mx-auto max-w-lg px-4 pt-2 pb-6"
+            : "mx-auto max-w-lg px-4 pt-2 pb-6 md:max-w-3xl md:px-6 lg:max-w-5xl"
         }
       >
 

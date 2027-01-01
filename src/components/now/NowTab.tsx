@@ -159,20 +159,22 @@ export function NowTab({
         </>
       ) : (
         <>
-          {/* 1. Unified Hero Card: Live Lapporten Sky + Verdict + 3-Check Gate + 12h Timeline + Spots */}
-          <AuroraTimelineCard
-            plan={tonightPlan}
-            verdict={verdict}
-            weather={weather}
-            tempUnit={tempUnit}
-            windUnit={windUnit}
-            onOpenSpots={onOpenSpots}
-            isRefreshing={isRefreshing}
-            onRefreshLive={isLive ? onRefreshLive : undefined}
-          />
+          <div className="space-y-4 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-5 lg:space-y-0">
+            {/* 1. Unified Hero Card: Live Lapporten Sky + Verdict + 3-Check Gate + 12h Timeline + Spots */}
+            <AuroraTimelineCard
+              plan={tonightPlan}
+              verdict={verdict}
+              weather={weather}
+              tempUnit={tempUnit}
+              windUnit={windUnit}
+              onOpenSpots={onOpenSpots}
+              isRefreshing={isRefreshing}
+              onRefreshLive={isLive ? onRefreshLive : undefined}
+            />
 
-          {/* 2. Live Sky Webcams (IRF All-Sky + Björkliden Video + Lights Over Lapland) */}
-          <LiveWebcamCard />
+            {/* 2. Live Abisko AI All-Sky Camera + Lights Over Lapland */}
+            <LiveWebcamCard />
+          </div>
 
           {/* 3. Clean Collapsible Sky Details Drawer (hides technical MET/NOAA feed metadata & telemetry by default) */}
           <section
