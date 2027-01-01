@@ -639,12 +639,24 @@ export function TodayTab({
     a.seasons.includes(activeSeason)
   ).slice(0, 5);
 
-  const hungryPicks = [
-    EAT_PLACES.find((e) => e.id === "bistro-storstugan"),
-    EAT_PLACES.find((e) => e.id === "restaurant-kungsleden"),
-    EAT_PLACES.find((e) => e.id === "brasserie-fjallkoket"),
-    EAT_PLACES.find((e) => e.id === "godisfabriken"),
-  ].filter((e): e is NonNullable<typeof e> => Boolean(e));
+  const hungryIds =
+    activeSeason === "winter"
+      ? [
+          "restaurant-kungsleden",
+          "brasserie-fjallkoket",
+          "sky-station-cafe",
+          "godisfabriken",
+        ]
+      : [
+          "restaurant-kungsleden",
+          "bistro-storstugan",
+          "brasserie-fjallkoket",
+          "godisfabriken",
+        ];
+
+  const hungryPicks = hungryIds
+    .map((id) => EAT_PLACES.find((e) => e.id === id))
+    .filter((e): e is NonNullable<typeof e> => Boolean(e));
 
   const savedLookup = savedIds
     .map((id) => {

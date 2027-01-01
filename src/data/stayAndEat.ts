@@ -364,11 +364,11 @@ export const EAT_PLACES: EatPlace[] = [
     hubLabel: "Abisko Turiststation",
     kind: "Bistro & Fika",
     booking: "Drop-in",
-    hoursNote: "Café 14:30–16:00 · Dinner 16:00–22:00 (kitchen 21:00; merges 28 Sep–13 Dec)",
+    hoursNote: "Peak season only (closed in winter) · Check STF for current opening dates",
     summary:
       "Relaxed drop-in bistro downstairs at STF Turiststation with stone-baked pizzas, burgers, hot chocolate, cinnamon buns (fika), and craft beer.",
     mustKnow:
-      "No reservation needed — your best easy walk-in dinner if full-service dining rooms are booked out.",
+      "Closed in winter — check STF Abisko Turiststation's opening hours before visiting. Outside peak season, dine upstairs at Restaurant Kungsleden.",
     coordinates: { lat: 68.35857, lng: 18.78367 },
     mapPointId: "map-stf",
   },
