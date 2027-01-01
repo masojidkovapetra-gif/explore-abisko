@@ -12,7 +12,7 @@ const VAPID_SUBJECT =
 const ABISKO_LAT = 68.355;
 const ABISKO_LON = 18.784;
 const ALERT_COOLDOWN_MS = 2.5 * 60 * 60 * 1000; // 2.5 hours anti-spam cooldown
-const CHECK_MIN_INTERVAL_MS = 4 * 60 * 1000; // Rate-limit live upstream polls to once per 4 min
+const CHECK_MIN_INTERVAL_MS = 2 * 60 * 1000; // Rate-limit live upstream polls to once per 2 min
 const MAX_BODY_BYTES = 16 * 1024;
 
 const ALLOWED_ORIGINS = new Set([
@@ -320,7 +320,7 @@ async function fetchAbiskoConditions() {
     abiskoAi = {
       capturedAtUtc: Number.isFinite(capturedMs) ? new Date(capturedMs).toISOString() : null,
       ageMinutes,
-      isFresh: ageMinutes <= 50,
+      isFresh: ageMinutes <= 25,
       arc,
       discrete,
       diffuse,
@@ -334,32 +334,33 @@ async function fetchAbiskoConditions() {
     };
   }
 
-  // STRONG AURORA ONLY (never faint horizon glow, never daytime, never overcast):
+  // ABISKO (68.35° N) — EARLY-WARNING + LIVE CAMERA AURORA ALERTS:
+  // Waiting ONLY for Tromsø AI camera JSON introduces a 25–60 min delay (too late for substorm peaks!).
   // 1. Sky truly dark (sun <= -10 deg) and camera not reporting Dusk/Dawn/bright sky
-  // 2. When fresh Abisko AI camera data exists (<=50 min old), trust real optical detection:
-  //    - Arc + Discrete >= 50%, OR Arc + Discrete + Diffuse >= 70%
-  //    This overrides MET Norway cloud guesses that often miss Abisko's Blue Hole microclimate.
-  //    Otherwise fall back to strict solar wind storm + clear sky conditions.
+  // 2. Solar wind L1 early warning (arrives 25–50 min BEFORE hitting Abisko!):
+  //    - Bz <= -5.0 nT, OR (speed >= 500 km/s AND Bz <= -2.5 nT), OR (Kp >= 3.5 AND Bz <= -1.5 nT), OR Kp >= 4.5
+  // 3. Fresh Abisko AI camera confirmation (ONLY when <= 25 min old so stale images never fire late alerts!)
+  // 4. Respect Abisko's Blue Hole microclimate: only block solar early-warnings when solidly overcast (>= 85%).
   const cameraFresh = Boolean(abiskoAi?.isFresh);
   const cameraTooBright = cameraFresh && (abiskoAi.duskDawn >= 40 || abiskoAi.auroraBright >= 40);
-  const cameraTooCloudy = cameraFresh && abiskoAi.cloudy >= 55;
+  const cameraTooCloudy = cameraFresh && abiskoAi.cloudy >= 70;
   const cameraConfirmedStrong =
     cameraFresh &&
     !cameraTooBright &&
     (abiskoAi.strongArcDiscretePct >= 50 || abiskoAi.visibleAuroraPct >= 70);
 
-  const skiesClearEnough = cameraConfirmedStrong || (blockingCloud <= 45 && !cameraTooCloudy);
+  const skiesClearEnough = cameraConfirmedStrong || (blockingCloud < 85 && !cameraTooCloudy);
   const strongSolar =
-    bz !== null &&
-    (bz <= -7.5 ||
-      (bz <= -5.5 && (speed ?? 0) >= 500) ||
-      ((kp ?? 0) >= 4.5 && bz <= -4.0));
+    (bz !== null && bz <= -5.0) ||
+    (bz !== null && bz <= -2.5 && (speed ?? 0) >= 500) ||
+    ((kp ?? 0) >= 3.5 && bz !== null && bz <= -1.5) ||
+    (kp ?? 0) >= 4.5;
 
   const isStrongAuroraNow =
     isDark &&
     !cameraTooBright &&
     skiesClearEnough &&
-    (cameraFresh ? cameraConfirmedStrong : strongSolar);
+    (cameraConfirmedStrong || strongSolar);
 
   let reason = "Conditions checked";
   if (!isDark || cameraTooBright) {
@@ -368,16 +369,14 @@ async function fetchAbiskoConditions() {
       : `Sky too bright (sun at ${sunAltitudeDeg}°)`;
   } else if (!skiesClearEnough) {
     reason = cameraTooCloudy
-      ? `Abisko camera reports clouds (${abiskoAi.cloudy}%)`
-      : `Too cloudy (${blockingCloud}% blocking low/mid clouds)`;
-  } else if (cameraFresh && !cameraConfirmedStrong) {
-    reason = `Abisko AI camera sees no strong aurora yet (Arc ${abiskoAi.arc}%, Discrete ${abiskoAi.discrete}%, Clear ${abiskoAi.clear}%)`;
-  } else if (!cameraFresh && !strongSolar) {
-    reason = `Activity too faint/quiet (Bz ${bz ?? "?"} nT, Kp ${kp ?? "?"}, wind ${speed ?? "?"} km/s)`;
+      ? `Abisko camera reports solid clouds (${abiskoAi.cloudy}%)`
+      : `Solidly overcast (${blockingCloud}% blocking low/mid clouds)`;
+  } else if (cameraConfirmedStrong) {
+    reason = `AURORA ACTIVE ON ABISKO CAMERA! (Arc ${abiskoAi.arc}%, Discrete ${abiskoAi.discrete}%, Kp ${kp ?? "?"})`;
+  } else if (strongSolar) {
+    reason = `AURORA BUILDING — SOLAR WIND ARRIVING! (Bz ${bz ?? "?"} nT, Kp ${kp ?? "?"}, wind ${speed ?? "?"} km/s)`;
   } else {
-    reason = cameraConfirmedStrong
-      ? `STRONG AURORA CONFIRMED ON ABISKO CAMERA! (Arc ${abiskoAi.arc}%, Discrete ${abiskoAi.discrete}%, Kp ${kp ?? "?"})`
-      : `STRONG AURORA ACTIVE! (${openSkyPct}% clear sky, Bz ${bz} nT, Kp ${kp ?? "?"}, ${speed ?? "?"} km/s)`;
+    reason = `Activity quiet right now (Bz ${bz ?? "?"} nT, Kp ${kp ?? "?"}, wind ${speed ?? "?"} km/s)`;
   }
 
   return {
@@ -452,11 +451,19 @@ async function runAuroraCheck() {
       .filter(Boolean)
       .join(" · ");
 
+    const speedText =
+      conditions.aurora.speed !== null ? `${conditions.aurora.speed} km/s` : "";
+    const detailBits = [kpText, bzText ? `Bz ${bzText}` : "", speedText]
+      .filter(Boolean)
+      .join(" · ");
+
     const payload = {
-      title: "Strong Aurora Over Abisko!",
+      title: conditions.cameraConfirmedStrong
+        ? "Aurora Active Over Abisko!"
+        : "Aurora Building Over Abisko!",
       body: conditions.cameraConfirmedStrong
-        ? `Seen live on the Abisko all-sky camera (Arc ${conditions.abiskoAi.arc}%, Discrete ${conditions.abiskoAi.discrete}%${metricBits ? ` · ${metricBits}` : ""}). Step outside and look up!`
-        : `Clear dark sky (${conditions.clouds.openSkyPct}% open) & strong activity${metricBits ? ` (${metricBits})` : ""}. Step outside and look up!`,
+        ? `Confirmed on the Abisko all-sky camera (Arc ${conditions.abiskoAi.arc}%${metricBits ? ` · ${metricBits}` : ""}). Step outside and look up!`
+        : `Solar wind arriving now${detailBits ? ` (${detailBits})` : ""} — check the north sky in ~20–40 min!`,
       tag: "explore-abisko-strong-aurora",
       url: "./?tab=aurora",
     };

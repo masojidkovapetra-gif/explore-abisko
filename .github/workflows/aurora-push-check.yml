@@ -2,8 +2,8 @@ name: Strong Aurora Push Check
 
 on:
   schedule:
-    # Runs every 15 minutes 24/7 to check Abisko dark sky, clouds & strong aurora
-    - cron: "*/15 * * * *"
+    # Runs every 5 minutes 24/7 to catch aurora substorms early
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
