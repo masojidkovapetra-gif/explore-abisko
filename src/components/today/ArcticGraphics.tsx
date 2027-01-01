@@ -988,4 +988,108 @@ export function AbiskoParkZonesSvg({
   );
 }
 
+/**
+ * Illustrated Timeline of Abisko (Sámi homeland, 1902 railway & STF, 1903 ANS, 1909 National Park, Today)
+ * for Nature -> History, matching LapportenCrossSectionSvg, TornetraskDepthSvg & AbiskoParkZonesSvg.
+ */
+export function AbiskoTimelineSvg() {
+  const milestones = [
+    { x: 36, year: "Sápmi", label: "Homeland", sub: "Millennia", color: "#FBBF24" },
+    { x: 108, year: "1902", label: "Rail & STF", sub: "Malmbanan", color: "#7DD3FC" },
+    { x: 180, year: "1903", label: "ANS Lab", sub: "Climate data", color: "#5EEAD4" },
+    { x: 252, year: "1909", label: "Nat. Park", sub: "1st in Europe", color: "#86EFAC" },
+    { x: 324, year: "Today", label: "~150 locals", sub: "68.35° N", color: "#F8FAFC" },
+  ];
+
+  return (
+    <svg
+      viewBox="0 0 360 128"
+      className="h-auto w-full"
+      role="img"
+      aria-label="Timeline of Abisko: Sámi homeland, 1902 Malmbanan railway and STF Turiststation, 1903 Abisko Scientific Research Station, 1909 National Park founded, and today's village of ~150 residents"
+    >
+      <defs>
+        <linearGradient id="hist-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#0E2C4A" />
+          <stop offset="100%" stopColor="#1B4D74" />
+        </linearGradient>
+        <linearGradient id="hist-line" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.85" />
+          <stop offset="35%" stopColor="#7DD3FC" stopOpacity="0.9" />
+          <stop offset="70%" stopColor="#86EFAC" stopOpacity="0.9" />
+          <stop offset="100%" stopColor="#F8FAFC" stopOpacity="0.9" />
+        </linearGradient>
+      </defs>
+
+      <rect width="360" height="128" rx="16" fill="url(#hist-sky)" />
+
+      {/* Subtle Lapporten backdrop silhouette */}
+      <path
+        d="M0 128 L0 98 L 62 76 L 118 46 Q 134 38, 148 54 Q 178 86, 206 54 Q 222 36, 238 48 L 302 80 L 360 98 L 360 128 Z"
+        fill="#0B1929"
+        opacity="0.52"
+      />
+
+      {/* Horizontal timeline track */}
+      <line
+        x1="36"
+        y1="64"
+        x2="324"
+        y2="64"
+        stroke="url(#hist-line)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+
+      {/* Milestone nodes and labels */}
+      <g fontFamily="ui-sans-serif, system-ui, sans-serif">
+        {milestones.map((m) => (
+          <g key={m.year}>
+            <circle
+              cx={m.x}
+              cy="64"
+              r="7.5"
+              fill="#0B1929"
+              stroke={m.color}
+              strokeWidth="2.2"
+            />
+            <circle cx={m.x} cy="64" r="3" fill={m.color} />
+
+            <text
+              x={m.x}
+              y="44"
+              textAnchor="middle"
+              fill={m.color}
+              fontSize="10.2"
+              fontWeight="800"
+            >
+              {m.year}
+            </text>
+            <text
+              x={m.x}
+              y="88"
+              textAnchor="middle"
+              fill="#F8FAFC"
+              fontSize="8.8"
+              fontWeight="700"
+            >
+              {m.label}
+            </text>
+            <text
+              x={m.x}
+              y="101"
+              textAnchor="middle"
+              fill="#CBD5E1"
+              fontSize="7.4"
+              fontWeight="600"
+            >
+              {m.sub}
+            </text>
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+
 

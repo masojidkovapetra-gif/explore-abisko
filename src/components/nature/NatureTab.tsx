@@ -48,6 +48,7 @@ import {
 } from "@/components/icons/AbiskoIcons";
 import {
   AbiskoParkZonesSvg,
+  AbiskoTimelineSvg,
   LapportenCrossSectionSvg,
   SamiDuodjiRibbon,
   TornetraskDepthSvg,
@@ -1660,68 +1661,108 @@ export function NatureTab({
         </section>
       )}
 
-      {/* 8. HISTORY & LOCALS — Village Life, Railway & STF Heritage */}
+      {/* 8. HISTORY & LOCALS — Mirrors Peaks, Waters & National Park layout */}
       {topic === "history" && (
-        <section className="space-y-3.5" aria-label="Abisko history and local life">
-          {ABISKO_STORIES.map((chapter) => (
-            <div key={chapter.id} className="space-y-2.5">
-              <article className="surface-card overflow-hidden">
-                <div className="relative h-48 w-full overflow-hidden">
-                  <img
-                    src={getSeasonalPhoto(chapter.image, activeSeason)}
-                    alt={chapter.title}
-                    loading="lazy"
-                    className="night-media-filter animate-photo-reveal h-full w-full object-cover"
-                  />
-                  <div
-                    className="absolute inset-0"
-                    style={{
-                      background:
-                        "linear-gradient(180deg, rgba(10,12,16,0.12) 25%, rgba(10,12,16,0.86) 100%)",
-                    }}
-                  />
-                  <span className="mono-num absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/52 px-2.5 py-1 text-[10px] font-bold text-white ring-1 ring-white/20 backdrop-blur-md">
-                    <Landmark strokeWidth={2} className="h-3 w-3 text-amber-200" />
-                    <span>
-                      {chapter.id === "locals-village-life"
-                        ? "Local Life · 68°N"
-                        : "Since 1902"}
-                    </span>
-                  </span>
-                  <div className="absolute inset-x-4 bottom-3.5 text-white">
-                    <h2 className="font-display text-xl leading-tight font-extrabold text-white">
-                      {chapter.title}
-                    </h2>
-                    <p className="mt-0.5 text-[11.5px] text-white/85">
-                      {chapter.subtitle}
-                    </p>
+        <section
+          className="space-y-3.5"
+          aria-label="Abisko history and local life"
+        >
+          {/* 1. Illustrated Abisko Through Time Card (matching Peaks, Waters & National Park!) */}
+          <article className="surface-card space-y-3 p-4">
+            <div className="flex items-center gap-2.5">
+              <span
+                className="today-vivid-card flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+                style={{ background: "var(--season-primary)" }}
+              >
+                <Landmark strokeWidth={2} className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="font-display text-base leading-tight font-extrabold text-[var(--text-primary)]">
+                  Abisko Through Time
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Sámi homeland · Iron Ore Railway · Arctic science
+                </p>
+              </div>
+            </div>
+
+            <AbiskoTimelineSvg />
+
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Long before the railway arrived in{" "}
+              <strong className="text-[var(--text-primary)]">1902</strong>, this
+              valley was living reindeer-herding land of{" "}
+              <strong className="text-[var(--text-primary)]">Sápmi</strong>.
+              Today Abisko blends railway heritage, a century of climate
+              research, Sweden&apos;s first national parks, and a quiet
+              year-round village of roughly 150 locals.
+            </p>
+
+            <div className="grid grid-cols-4 gap-1.5 pt-0.5 text-center">
+              {[
+                { value: "1902", label: "Railway" },
+                { value: "1903", label: "ANS Lab" },
+                { value: "1909", label: "Nat. Park" },
+                { value: "~150", label: "Locals" },
+              ].map((st) => (
+                <div
+                  key={st.label}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-1.5 py-2"
+                >
+                  <div className="mono-num text-xs font-extrabold text-[var(--season-primary)]">
+                    {st.value}
+                  </div>
+                  <div className="mt-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                    {st.label}
                   </div>
                 </div>
-              </article>
+              ))}
+            </div>
+          </article>
 
-              <div className="space-y-2">
+          {/* 2 & 3. Unified Hero-Photo Story Cards (Locals & Village Life + STF Heritage) */}
+          {ABISKO_STORIES.map((chapter) => (
+            <article key={chapter.id} className="surface-card overflow-hidden">
+              <div className="relative h-40 w-full overflow-hidden">
+                <img
+                  src={getSeasonalPhoto(chapter.image, activeSeason)}
+                  alt={chapter.title}
+                  loading="lazy"
+                  className="night-media-filter animate-photo-reveal h-full w-full object-cover"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, transparent 28%, rgba(12,14,18,0.86) 100%)",
+                  }}
+                />
+                <div className="absolute inset-x-4 bottom-3 text-white">
+                  <h2 className="text-base font-extrabold text-white">
+                    {chapter.title}
+                  </h2>
+                  <p className="text-[11px] text-white/82">
+                    {chapter.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              <div className="divide-y divide-[var(--border-subtle)] px-4">
                 {chapter.entries.map((entry) => {
                   const isOpen = expandedId === entry.id;
                   return (
-                    <article key={entry.id} className="surface-card overflow-hidden">
+                    <div key={entry.id} className="py-3 text-xs">
                       <button
                         type="button"
                         onClick={() => toggleExpand(entry.id)}
                         aria-expanded={isOpen}
-                        className="flex w-full items-center justify-between gap-3 p-3.5 text-left"
+                        className="flex w-full items-center justify-between gap-2 text-left"
                       >
-                        <div className="min-w-0 flex-1">
-                          <span
-                            className="mono-num inline-block rounded-full px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-[0.08em]"
-                            style={{
-                              background:
-                                "color-mix(in srgb, var(--season-primary) 12%, transparent 88%)",
-                              color: "var(--season-primary)",
-                            }}
-                          >
+                        <div className="min-w-0">
+                          <span className="mono-num text-[10px] font-bold uppercase tracking-wider text-[var(--season-primary)]">
                             {entry.tag}
                           </span>
-                          <p className="mt-1 text-[13.5px] leading-snug font-extrabold text-[var(--text-primary)]">
+                          <p className="mt-0.5 font-bold text-[var(--text-primary)]">
                             {entry.title}
                           </p>
                         </div>
@@ -1735,15 +1776,15 @@ export function NatureTab({
                       </button>
 
                       {isOpen && (
-                        <div className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        <p className="mt-2 leading-relaxed text-[var(--text-secondary)]">
                           {entry.body}
-                        </div>
+                        </p>
                       )}
-                    </article>
+                    </div>
                   );
                 })}
               </div>
-            </div>
+            </article>
           ))}
         </section>
       )}
