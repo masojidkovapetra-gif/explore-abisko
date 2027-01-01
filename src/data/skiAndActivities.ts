@@ -276,6 +276,8 @@ export const ACTIVITIES: ActivityItem[] = [
     noCarNeeded: true,
     familyFriendly: true,
     provider: "STF · Abisko Guesthouse · Mountain Lodge",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/activities/abisko-wood-heated-sauna-by-tornetrask/",
     summary:
       "Warm up in a steaming wood-fired Nordic sauna overlooking Lake Torneträsk, then brave a quick plunge into crystal-clear Arctic water (or roll in fresh powder snow!).",
     insiderTip:
@@ -294,6 +296,8 @@ export const ACTIVITIES: ActivityItem[] = [
     noCarNeeded: true,
     familyFriendly: true,
     provider: "STF Abisko · Abisko Adventure",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/activities/abisko-snowshoe-hike/",
     summary:
       "Step off the packed paths into deep untouched powder to track moose, arctic hare, and ptarmigan through silent snow-laden mountain birch forests.",
     insiderTip:
@@ -312,6 +316,7 @@ export const ACTIVITIES: ActivityItem[] = [
     noCarNeeded: true,
     familyFriendly: true,
     provider: "Abisko Guesthouse · Local Guides",
+    bookingUrl: "https://abiskoguesthouse.com/project/ice-fishing/",
     summary:
       "Drill a hole through a meter of crystal-clear Torneträsk ice, sit on a reindeer hide with hot lingonberry juice, and jig for wild Arctic char.",
     insiderTip:
@@ -330,6 +335,8 @@ export const ACTIVITIES: ActivityItem[] = [
     noCarNeeded: true,
     familyFriendly: true,
     provider: "STF Abisko · Local Guides",
+    bookingUrl:
+      "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/discover/",
     summary:
       "Paddle calm morning bays or take a boat shuttle across Lake Torneträsk under golden 24-hour summer light or crisp autumn skies.",
     insiderTip:
