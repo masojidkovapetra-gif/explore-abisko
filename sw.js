@@ -1,5 +1,5 @@
-const STATIC_CACHE = "explore-abisko-pwa-v102";
-const API_CACHE = "explore-abisko-api-v102";
+const STATIC_CACHE = "explore-abisko-pwa-v103";
+const API_CACHE = "explore-abisko-api-v103";
 
 const PRECACHE_URLS = [
   "./",
@@ -39,7 +39,7 @@ const PRECACHE_URLS = [
   "./images/nature-sami.jpg",
   "./images/nature-sami-winter.jpg",
   "./images/place-kungsleden-v2.jpg",
-  "./images/place-kungsleden-winter-v2.jpg",
+  "./images/place-kungsleden-winter-v3.jpg",
   "./images/place-kungsleden-autumn.jpg",
   "./images/place-stornabben.jpg",
   "./images/place-stornabben-summer.jpg",
