@@ -137,7 +137,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "Lights Over Lapland · Abisko Guesthouse · STF",
+    provider: "Lights Over Lapland",
     bookingUrl: "https://lightsoverlapland.com/",
     summary:
       "Join expert local aurora photographers and guides in Abisko National Park or on a minibus aurora chase toward clear skies along Lake Torneträsk, with warm expedition suits, hot drinks, and camera setup help.",
@@ -176,7 +176,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: false,
-    provider: "STF Abisko · Abisko Adventure · Mountain Lodge",
+    provider: "STF Abisko Turiststation",
     bookingUrl:
       "https://www.swedishtouristassociation.com/activities/abisko-ice-climbing-in-morning/",
     summary:
@@ -196,7 +196,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: false,
-    provider: "Abisko Guesthouse · Visit Abisko",
+    provider: "Abisko Guesthouse",
     bookingUrl: "https://abiskoguesthouse.com/snowmobile-tour/",
     summary:
       "Drive your own snowmobile (or ride cozy in a passenger sled) along designated mountain corridors outside Abisko Östra into wide Arctic valleys, frozen highland lakes, or toward Låktatjåkko.",
@@ -215,7 +215,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "Nutti Sámi Siida · Visit Abisko · Abisko Guesthouse",
+    provider: "Abisko Guesthouse",
     bookingUrl:
       "https://abiskoguesthouse.com/project/visit-the-sami-and-reindeer-in-jukkasjarvi/",
     summary:
@@ -255,7 +255,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "Abisko Guesthouse · Kiruna Husky Operators",
+    provider: "Abisko Guesthouse",
     bookingUrl:
       "https://abiskoguesthouse.com/project/dog-sledding-excursion-to-kiruna/",
     summary:
@@ -275,7 +275,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "STF · Abisko Guesthouse · Mountain Lodge",
+    provider: "STF Abisko Turiststation",
     bookingUrl:
       "https://www.swedishtouristassociation.com/activities/abisko-wood-heated-sauna-by-tornetrask/",
     summary:
@@ -295,7 +295,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: false,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "STF Abisko · Abisko Adventure",
+    provider: "STF Abisko Turiststation",
     bookingUrl:
       "https://www.swedishtouristassociation.com/activities/abisko-snowshoe-hike/",
     summary:
@@ -315,7 +315,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: false,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "Abisko Guesthouse · Local Guides",
+    provider: "Abisko Guesthouse",
     bookingUrl: "https://abiskoguesthouse.com/project/ice-fishing/",
     summary:
       "Drill a hole through a meter of crystal-clear Torneträsk ice, sit on a reindeer hide with hot lingonberry juice, and jig for wild Arctic char.",
@@ -334,7 +334,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: false,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "STF Abisko · Local Guides",
+    provider: "STF Abisko Turiststation",
     bookingUrl:
       "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/discover/",
     summary:
@@ -354,7 +354,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: false,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "STF Abisko · Naturum Rangers",
+    provider: "STF Abisko Turiststation",
     bookingUrl:
       "https://www.swedishtouristassociation.com/facilities/stf-abisko-turiststation/",
     summary:
@@ -546,7 +546,7 @@ export const ACTIVITIES: ActivityItem[] = [
     bookAhead: true,
     noCarNeeded: true,
     familyFriendly: true,
-    provider: "Visit Abisko · Lights Over Lapland",
+    provider: "Visit Abisko",
     bookingUrl: "https://visitabisko.com/activities/",
     summary:
       "Scenic guided transfer east past Torneträsk and Kiruna to explore the world-famous hand-carved ICEHOTEL art suites, ice bar, and historic Jukkasjärvi wooden church.",
