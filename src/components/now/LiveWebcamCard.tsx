@@ -90,7 +90,7 @@ export function LiveWebcamCard() {
     <section
       id="lights-over-lapland-webcam"
       aria-label="Live Abisko sky camera"
-      className="surface-card scroll-mt-16 overflow-hidden"
+      className="surface-card flex h-full scroll-mt-16 flex-col overflow-hidden"
     >
       <div className="flex items-center justify-between gap-2 px-4 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
@@ -135,7 +135,7 @@ export function LiveWebcamCard() {
       </div>
 
       {/* Single Clean Abisko AI All-Sky Viewport */}
-      <div className="relative flex aspect-[4/3] max-h-[260px] w-full items-center justify-center overflow-hidden bg-black">
+      <div className="relative flex aspect-[4/3] max-h-[260px] w-full flex-1 items-center justify-center overflow-hidden bg-black lg:max-h-none">
         {imgError ? (
           <div className="space-y-2 p-6 text-center text-xs text-white/80">
             <p>Could not load the Abisko AI snapshot right now.</p>
@@ -167,15 +167,6 @@ export function LiveWebcamCard() {
           />
         )}
 
-        {abiskoAi && (
-          <span
-            className="pointer-events-none absolute top-2.5 left-3 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold backdrop-blur-md"
-            style={{ background: aiToneStyle.bg, color: aiToneStyle.fg }}
-          >
-            {abiskoAi.topLabel} {abiskoAi.topPct}%
-          </span>
-        )}
-
         <span className="pointer-events-none absolute bottom-2 left-3 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-semibold text-white/90 backdrop-blur-sm">
           {isRefreshing
             ? "Updating Abisko AI…"
@@ -185,6 +176,15 @@ export function LiveWebcamCard() {
                 ? `Checked ${lastUpdated}`
                 : "Abisko all-sky · Tromsø AI"}
         </span>
+
+        {abiskoAi && (
+          <span
+            className="pointer-events-none absolute right-3 bottom-2 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold backdrop-blur-md"
+            style={{ background: aiToneStyle.bg, color: aiToneStyle.fg }}
+          >
+            {abiskoAi.topLabel} {abiskoAi.topPct}%
+          </span>
+        )}
       </div>
 
       {/* Subtle Lights Over Lapland (STF Abisko) row link */}

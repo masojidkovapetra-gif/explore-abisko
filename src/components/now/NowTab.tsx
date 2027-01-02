@@ -159,7 +159,7 @@ export function NowTab({
         </>
       ) : (
         <>
-          <div className="space-y-4 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-5 lg:space-y-0">
+          <div className="space-y-4 lg:grid lg:grid-cols-[1.15fr_0.85fr] lg:items-stretch lg:gap-5 lg:space-y-0">
             {/* 1. Unified Hero Card: Live Lapporten Sky + Verdict + 3-Check Gate + 12h Timeline + Spots */}
             <AuroraTimelineCard
               plan={tonightPlan}

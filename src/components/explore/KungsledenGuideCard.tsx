@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ArrowLeft,
   ArrowUpRight,
   Bus,
   Clock,
@@ -501,14 +500,13 @@ export function KungsledenEntryCard({
 
 interface KungsledenDetailViewProps {
   activeSeason: SeasonId;
-  onBack: () => void;
+  onBack?: () => void;
   onOpenHike: (hikeId: string) => void;
   onLocateOnMap?: (mapPinId: string) => void;
 }
 
 export function KungsledenDetailView({
   activeSeason,
-  onBack,
   onOpenHike,
   onLocateOnMap,
 }: KungsledenDetailViewProps) {
@@ -519,17 +517,9 @@ export function KungsledenDetailView({
 
   return (
     <div className="space-y-4">
-      {/* Top action bar */}
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Back to trails"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] text-[var(--text-primary)] shadow-xs transition-transform active:scale-95"
-        >
-          <ArrowLeft strokeWidth={2.2} className="h-4 w-4" />
-        </button>
-        {onLocateOnMap && (
+      {/* Top action bar (back button lives in TopBar to avoid duplicate arrows) */}
+      {onLocateOnMap && (
+        <div className="flex items-center justify-end">
           <button
             type="button"
             onClick={() => onLocateOnMap("map-kungsleden")}
@@ -539,8 +529,8 @@ export function KungsledenDetailView({
             <MapPin strokeWidth={2.2} className="h-3.5 w-3.5" />
             <span>Open on Map</span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Cinematic Hero */}
       <article className="surface-card overflow-hidden rounded-[24px] border border-[var(--border-subtle)] shadow-md">
