@@ -528,7 +528,7 @@ export const ACTIVITIES: ActivityItem[] = [
     noCarNeeded: true,
     familyFriendly: true,
     provider: "Abisko Fjällturer AB (Abisko.net)",
-    bookingUrl: "https://abisko.net/",
+    bookingUrl: "https://www.abisko.net/",
     summary:
       "Meet the kennel team, learn to steer your own sled behind energetic huskies across frozen forest trails, then warm up with coffee and cinnamon buns by an open fire.",
     insiderTip:

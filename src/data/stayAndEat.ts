@@ -79,7 +79,7 @@ export const STAY_PLACES: StayPlace[] = [
     bestFor: "Budget travelers, solo aurora chasers & backpackers",
     coordinates: { lat: 68.3472, lng: 18.83468 },
     mapPointId: "map-abiskonet",
-    url: "https://abisko.net/",
+    url: "https://www.abisko.net/",
   },
   {
     id: "hotell-fjallet",

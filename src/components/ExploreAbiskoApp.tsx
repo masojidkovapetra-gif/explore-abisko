@@ -415,13 +415,19 @@ export function ExploreAbiskoApp() {
 
   useEffect(() => {
     try {
+      const url = new URL(window.location.href);
+      const hadTabParam = url.searchParams.has("tab");
+      if (hadTabParam) {
+        url.searchParams.delete("tab");
+      }
+      const cleanUrl = `${url.pathname}${url.search}${url.hash}`;
       const rootPayload: HistoryPayload = {
         exploreAbiskoNav: true,
         depth: 0,
         view: INITIAL_NAV,
         stack: [],
       };
-      window.history.replaceState(rootPayload, "");
+      window.history.replaceState(rootPayload, "", hadTabParam ? cleanUrl : undefined);
     } catch {
       // Ignore History API restrictions
     }
