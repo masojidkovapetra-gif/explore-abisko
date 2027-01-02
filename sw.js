@@ -1,9 +1,15 @@
-const STATIC_CACHE = "explore-abisko-pwa-v116";
-const API_CACHE = "explore-abisko-api-v116";
+const STATIC_CACHE = "explore-abisko-pwa-v117";
+const API_CACHE = "explore-abisko-api-v117";
 
 const PRECACHE_URLS = [
   "./",
   "./manifest.webmanifest",
+  "./fonts/fraunces-latin.woff2",
+  "./fonts/fraunces-latin-ext.woff2",
+  "./fonts/plus-jakarta-sans-latin.woff2",
+  "./fonts/plus-jakarta-sans-latin-ext.woff2",
+  "./fonts/jetbrains-mono-latin.woff2",
+  "./fonts/jetbrains-mono-latin-ext.woff2",
   "./icons/icon.svg",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
