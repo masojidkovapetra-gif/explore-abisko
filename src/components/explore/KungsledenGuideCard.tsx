@@ -620,11 +620,13 @@ export function KungsledenDetailView({
       </article>
 
       {/* Charming Interactive Hand-Drawn Trail Map */}
-      <KungsledenSketchMap
-        activeRoute={route}
-        onSelectRoute={setRoute}
-        onOpenHike={onOpenHike}
-      />
+      <div className="mx-auto max-w-[520px]">
+        <KungsledenSketchMap
+          activeRoute={route}
+          onSelectRoute={setRoute}
+          onOpenHike={onOpenHike}
+        />
+      </div>
 
       {/* Elevation Profile for Active Route */}
       <ElevationProfileSvg route={route} />
@@ -708,7 +710,7 @@ export function KungsledenDetailView({
           </span>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-2.5 md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
           {meta.stages.map((stage) => {
             const hasPhoto = Boolean(stage.image);
             return (

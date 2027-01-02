@@ -258,8 +258,8 @@ const SKETCH_STOPS: SketchStop[] = [
     stageStep: "8",
     mapPinId: "map-saltoluokta-station",
     labelSide: "left",
-    dx: -16,
-    dy: 2,
+    dx: -10,
+    dy: 18,
   },
   {
     id: "saltoluokta",

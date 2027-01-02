@@ -1016,7 +1016,7 @@ export function ExploreValleyMap({
           isFullscreen
             ? "min-h-0 flex-1"
             : fullBleed
-              ? "h-[calc(100dvh-124px)] min-h-[540px]"
+              ? "h-[calc(100dvh-56px)] min-h-[540px]"
               : "h-[70dvh] min-h-[500px] sm:h-[620px]"
         }`}
       >
@@ -1027,13 +1027,13 @@ export function ExploreValleyMap({
         />
 
         {/* Top Floating Search Bar + Category Filter Pills */}
-        <div className="pointer-events-none absolute top-2.5 inset-x-2.5 z-[430] mx-auto max-w-lg space-y-2">
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-[430] mx-auto max-w-lg space-y-2 md:max-w-2xl">
           {/* Frosted Search Pill */}
           <div className="pointer-events-auto relative">
-            <div className="flex items-center gap-2 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-lg ring-1 ring-black/8 backdrop-blur-xl">
+            <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)]/95 px-3.5 py-2.5 shadow-lg backdrop-blur-xl">
               <Search
                 strokeWidth={2.1}
-                className="h-4 w-4 shrink-0 text-[#57544C]"
+                className="h-4 w-4 shrink-0 text-[var(--text-secondary)]"
               />
               <input
                 type="search"
@@ -1044,14 +1044,14 @@ export function ExploreValleyMap({
                   setShowStylePicker(false);
                 }}
                 placeholder="Search Abisko hikes, spots, stays, train…"
-                className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[#1C1B18] placeholder-[#848076] focus:outline-none"
+                className="min-w-0 flex-1 bg-transparent text-[13px] font-medium text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
               />
               {searchQuery ? (
                 <button
                   type="button"
                   aria-label="Clear search"
                   onClick={() => setSearchQuery("")}
-                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-black/8 text-[#1C1B18]"
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
                 >
                   <X strokeWidth={2.2} className="h-3.5 w-3.5" />
                 </button>
@@ -1079,15 +1079,15 @@ export function ExploreValleyMap({
             {/* Instant Search Dropdown */}
             {searchQuery.trim().length > 0 && (
               <div
-                className="mt-1.5 max-h-64 overflow-y-auto rounded-2xl bg-white/98 p-1.5 shadow-2xl ring-1 ring-black/10 backdrop-blur-xl"
+                className="mt-1.5 max-h-64 overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)]/98 p-1.5 shadow-2xl backdrop-blur-xl"
                 onClick={(e) => e.stopPropagation()}
               >
                 {searchMatches.length === 0 ? (
-                  <p className="px-3 py-3 text-center text-xs text-[#848076]">
+                  <p className="px-3 py-3 text-center text-xs text-[var(--text-muted)]">
                     No Abisko spots matching &ldquo;{searchQuery}&rdquo;
                   </p>
                 ) : (
-                  <div className="divide-y divide-black/6">
+                  <div className="divide-y divide-[var(--border-subtle)]">
                     {searchMatches.map((pin) => {
                       const dist = userPos
                         ? formatDistanceAway(
@@ -1099,7 +1099,7 @@ export function ExploreValleyMap({
                           key={pin.id}
                           type="button"
                           onClick={() => handleSelectSearchResult(pin)}
-                          className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-black/5"
+                          className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-[var(--bg-surface-elevated)]"
                         >
                           <span
                             className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-xs"
@@ -1111,10 +1111,10 @@ export function ExploreValleyMap({
                             />
                           </span>
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-bold text-[#1C1B18]">
+                            <p className="truncate text-xs font-bold text-[var(--text-primary)]">
                               {shortPinTitle(pin.label)}
                             </p>
-                            <p className="truncate text-[10.5px] text-[#57544C]">
+                            <p className="truncate text-[10.5px] text-[var(--text-secondary)]">
                               {pin.hub}
                               {dist ? ` · ${dist}` : ` · ${pin.walkNote}`}
                             </p>
@@ -1130,7 +1130,7 @@ export function ExploreValleyMap({
 
           {/* Clean Horizontal Category Chips */}
           {!searchQuery.trim() && (
-            <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <div className="no-scrollbar pointer-events-auto flex items-center gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap md:justify-center md:overflow-visible">
               {LAYERS.map((l) => {
                 const active = activeLayer === l.id;
                 const LayerIcon = l.Icon;
@@ -1139,13 +1139,17 @@ export function ExploreValleyMap({
                     key={l.id}
                     type="button"
                     onClick={() => handleSelectLayer(l.id)}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] font-semibold shadow-sm backdrop-blur-md transition-all active:scale-95"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11.5px] font-semibold shadow-sm backdrop-blur-md transition-all active:scale-95"
                     style={{
-                      background: active ? "#1C1B18" : "rgba(255, 255, 255, 0.94)",
-                      color: active ? "#FFFFFF" : "#1C1B18",
-                      border: active
-                        ? "1px solid #1C1B18"
-                        : "1px solid rgba(28, 27, 24, 0.08)",
+                      background: active
+                        ? "var(--text-primary)"
+                        : "var(--bg-surface-solid)",
+                      color: active
+                        ? "var(--bg-surface-solid)"
+                        : "var(--text-primary)",
+                      borderColor: active
+                        ? "var(--text-primary)"
+                        : "var(--border-subtle)",
                     }}
                   >
                     {LayerIcon && (
@@ -1406,7 +1410,7 @@ export function ExploreValleyMap({
           <div
             role="dialog"
             aria-label={selectedStage.name}
-            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[455] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:w-[400px]"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[455] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:w-[450px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex justify-center">
@@ -1501,7 +1505,7 @@ export function ExploreValleyMap({
           <div
             role="dialog"
             aria-label={selectedDetail.title}
-            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:w-[400px]"
+            className="pointer-events-auto absolute inset-x-2.5 bottom-2.5 z-[450] mx-auto max-w-lg rounded-[24px] border border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-3.5 pt-2 pb-3.5 shadow-2xl lg:right-auto lg:bottom-4 lg:left-4 lg:mx-0 lg:w-[450px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex justify-center">

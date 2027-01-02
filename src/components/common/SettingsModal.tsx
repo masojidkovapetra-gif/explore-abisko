@@ -135,9 +135,10 @@ export function SettingsModal({
     >
       <div
         id="settings-modal"
-        className="surface-card max-h-[88vh] w-full max-w-md overflow-y-auto shadow-2xl"
+        className="surface-card flex max-h-[88vh] w-full max-w-md flex-col overflow-hidden shadow-2xl sm:max-h-[84vh] sm:max-w-[580px]"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex-1 overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface-solid)] px-4 py-3.5">
           <div className="flex items-center gap-2.5">
@@ -581,6 +582,7 @@ export function SettingsModal({
               </p>
             </div>
           </section>
+        </div>
         </div>
       </div>
     </div>

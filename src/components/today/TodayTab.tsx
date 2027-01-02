@@ -1875,13 +1875,13 @@ export function TodayTab({
           </button>
         </div>
 
-        <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex gap-3 overflow-x-auto pb-1 md:grid md:grid-cols-5 md:overflow-visible">
           {featuredTours.map((tour) => (
             <button
               key={tour.id}
               type="button"
               onClick={() => onOpenExplore("activities", tour.id)}
-              className="surface-card group relative h-56 w-44 shrink-0 overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98]"
+              className="surface-card group relative h-56 w-44 shrink-0 overflow-hidden text-left shadow-sm transition-transform active:scale-[0.98] md:w-auto"
             >
               <img
                 src={getSeasonalPhoto(tour.image, activeSeason, tour.seasonalImages)}

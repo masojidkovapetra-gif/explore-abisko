@@ -790,7 +790,7 @@ export function ExploreTab({
           {featuredHike && renderHikeCard(featuredHike, true)}
 
           {remainingHikes.length > 0 && (
-            <div className="space-y-2 pt-0.5">
+            <div className="space-y-2 pt-0.5 md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
               {remainingHikes.map((hike) => renderHikeCard(hike, false))}
             </div>
           )}
@@ -1007,7 +1007,7 @@ export function ExploreTab({
                 );
               })()}
 
-              <div className="space-y-2">
+              <div className="space-y-2 md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
                 {remainingSki.map((ski) => {
                   const isOpen = expandedId === ski.id;
                   const skiPhotoSeason = isSkiSeason ? activeSeason : "winter";
@@ -1253,7 +1253,7 @@ export function ExploreTab({
             );
           })()}
 
-          <div className="space-y-2">
+          <div className="space-y-2 md:grid md:grid-cols-2 md:gap-2.5 md:space-y-0">
             {remainingTours.map((act) => {
               const isOpen = expandedId === act.id;
               const inSeason = act.seasons.includes(activeSeason);

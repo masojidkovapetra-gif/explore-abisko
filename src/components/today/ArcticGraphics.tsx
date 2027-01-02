@@ -823,7 +823,7 @@ export function TornetraskDepthSvg({
           Torneälven →
         </text>
 
-        <text x="256" y="63" textAnchor="middle" fill="#BAE6FD" fontSize="8">
+        <text x="218" y="62" textAnchor="middle" fill="#BAE6FD" fontSize="7.8">
           51 m avg depth
         </text>
 
@@ -980,7 +980,7 @@ export function AbiskoParkZonesSvg({
           1,169 m · Alpine flora
         </text>
 
-        <text x="180" y="135" textAnchor="middle" fill="#7DD3FC" fontSize="8.6">
+        <text x="214" y="135" textAnchor="middle" fill="#7DD3FC" fontSize="8.4">
           77 km² · Founded 1909 · Gabna Sámi homeland
         </text>
       </g>
@@ -1230,9 +1230,9 @@ export function SamiEightSeasonsWheelSvg({
   season?: "winter" | "spring" | "summer" | "autumn";
 }) {
   const cx = 180;
-  const cy = 78;
-  const rOut = 60;
-  const rIn = 23;
+  const cy = 92;
+  const rOut = 50;
+  const rIn = 19;
 
   const wedges: {
     sami: string;
@@ -1241,14 +1241,14 @@ export function SamiEightSeasonsWheelSvg({
     fill: string;
     labelR: number;
   }[] = [
-    { sami: "Dálvi", months: "Dec–Feb", match: ["winter"], fill: "#38BDF8", labelR: 78 },
-    { sami: "Giđđadálvi", months: "Mar–Apr", match: ["spring"], fill: "#7DD3FC", labelR: 80 },
-    { sami: "Giđđa", months: "May", match: ["spring"], fill: "#5EEAD4", labelR: 76 },
-    { sami: "Giđđageassi", months: "Jun", match: ["summer"], fill: "#4ADE80", labelR: 80 },
-    { sami: "Geassi", months: "Jul", match: ["summer"], fill: "#FACC15", labelR: 76 },
-    { sami: "Čakčageassi", months: "Aug", match: ["summer", "autumn"], fill: "#FB923C", labelR: 80 },
-    { sami: "Čakča", months: "Sep–Oct", match: ["autumn"], fill: "#F87171", labelR: 76 },
-    { sami: "Čakčadálvi", months: "Nov", match: ["autumn", "winter"], fill: "#818CF8", labelR: 80 },
+    { sami: "Dálvi", months: "Dec–Feb", match: ["winter"], fill: "#38BDF8", labelR: 69 },
+    { sami: "Giđđadálvi", months: "Mar–Apr", match: ["spring"], fill: "#7DD3FC", labelR: 68 },
+    { sami: "Giđđa", months: "May", match: ["spring"], fill: "#5EEAD4", labelR: 66 },
+    { sami: "Giđđageassi", months: "Jun", match: ["summer"], fill: "#4ADE80", labelR: 68 },
+    { sami: "Geassi", months: "Jul", match: ["summer"], fill: "#FACC15", labelR: 69 },
+    { sami: "Čakčageassi", months: "Aug", match: ["summer", "autumn"], fill: "#FB923C", labelR: 68 },
+    { sami: "Čakča", months: "Sep–Oct", match: ["autumn"], fill: "#F87171", labelR: 66 },
+    { sami: "Čakčadálvi", months: "Nov", match: ["autumn", "winter"], fill: "#818CF8", labelR: 68 },
   ];
 
   const polar = (r: number, deg: number) => {
@@ -1258,12 +1258,12 @@ export function SamiEightSeasonsWheelSvg({
 
   return (
     <svg
-      viewBox="0 0 360 156"
+      viewBox="0 0 360 184"
       className="h-auto w-full"
       role="img"
       aria-label="Circular wheel of the Eight Sámi Seasons with the current season highlighted"
     >
-      <rect width="360" height="156" rx="16" fill="#0E2439" />
+      <rect width="360" height="184" rx="16" fill="#0E2439" />
 
       {wedges.map((w, i) => {
         const a0 = i * 45 - 22.5;
@@ -1363,14 +1363,20 @@ export function ArcticDaylightChartSvg({
     .join(" ");
   const areaD = `${lineD} L ${x1} ${yBot} L ${x0} ${yBot} Z`;
 
-  const markerX =
+  const markerIdx =
     season === "winter"
-      ? x0 + (0.2 / 11) * (x1 - x0)
+      ? 0.2
       : season === "spring"
-        ? x0 + (2.5 / 11) * (x1 - x0)
+        ? 2.5
         : season === "summer"
-          ? x0 + (5.5 / 11) * (x1 - x0)
-          : x0 + (8.5 / 11) * (x1 - x0);
+          ? 5.5
+          : 8.5;
+  const idxLo = Math.floor(markerIdx);
+  const idxHi = Math.min(11, idxLo + 1);
+  const frac = markerIdx - idxLo;
+  const markerHours = hours[idxLo] * (1 - frac) + hours[idxHi] * frac;
+  const markerX = x0 + (markerIdx / 11) * (x1 - x0);
+  const markerY = yBot - (markerHours / 24) * (yBot - yTop);
 
   return (
     <svg
@@ -1423,29 +1429,43 @@ export function ArcticDaylightChartSvg({
 
       {/* Daylight area & stroke */}
       <path d={areaD} fill="url(#dl-fill)" />
-      <path d={lineD} fill="none" stroke="#FDE047" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={lineD}
+        fill="none"
+        stroke="#FDE047"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
 
-      {/* Active season indicator line */}
+      {/* Active season indicator line + dot on curve */}
       <line
         x1={markerX}
-        y1={yTop - 6}
+        y1={markerY}
         x2={markerX}
         y2={yBot}
         stroke="#5EEAD4"
-        strokeWidth="1.6"
+        strokeWidth="1.5"
         strokeDasharray="3 2"
       />
-      <circle cx={markerX} cy={yTop - 6} r="3.2" fill="#5EEAD4" />
+      <circle
+        cx={markerX}
+        cy={markerY}
+        r="4"
+        fill="#5EEAD4"
+        stroke="#0B1929"
+        strokeWidth="1.4"
+      />
 
       {/* Labels */}
       <g fontFamily="ui-sans-serif, system-ui, sans-serif" fontWeight="700">
         <text x="184" y="18" textAnchor="middle" fill="#FEF08A" fontSize="8.2">
           Midnight Sun (24 h · late May–mid Jul)
         </text>
-        <text x="56" y="102" textAnchor="middle" fill="#7DD3FC" fontSize="7.2">
+        <text x="48" y="42" textAnchor="start" fill="#7DD3FC" fontSize="6.9">
           Polar Night
         </text>
-        <text x="314" y="102" textAnchor="middle" fill="#7DD3FC" fontSize="7.2">
+        <text x="336" y="42" textAnchor="end" fill="#7DD3FC" fontSize="6.9">
           Polar Night
         </text>
 
